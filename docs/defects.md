@@ -592,3 +592,7 @@ What went right, kept to be done again.
   processes by PID, never by matching command lines) was loaded. Cause: a habit typed over a written
   rule. Check: find processes with `ps -eo pid,args` and read the PIDs; a hook refusing `pgrep
   -f`/`pkill -f` in Bash would catch it.
+
+- [D-0045] webm-avif-tooling; reasoning; fixed: Stopped with parallel work left (2026-12-16, while
+  the guard's tests ran): the README the user asked about did not wait on the guard.
+  Fixed: the stop hook blocked the stop; the README draft was written then
