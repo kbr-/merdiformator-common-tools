@@ -1546,3 +1546,8 @@ What went right, kept to be done again.
   which does not import re; the assertion put there for it stopped the script with the file already
   changed.
   Fixed: in the copy, before any commit
+
+- [D-0203] merdiformator-common-tools; result; open: The script of the broken versions went on and
+  said "0 alive" although it had just found the unbroken code failing, so its answer meant nothing.
+  The same could pass for a success at a glance. Check: the script stops when the unbroken code does
+  not pass.
