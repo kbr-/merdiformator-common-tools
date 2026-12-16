@@ -724,3 +724,6 @@ What went right, kept to be done again.
   transcript times).
 
 - [F-0010] fixes D-0061: the probe is the editor-probe command, typed and tested
+
+- [F-0011] fixes D-0064: Enter sent apart from the text; a run with no file and no editor call is
+  UNDECIDED
