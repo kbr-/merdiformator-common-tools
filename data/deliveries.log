@@ -24,3 +24,4 @@
 2026-12-16T23:23:46+0100	merdiformator-idle finds its own call at once, and reads only what is appended while it waits
 2026-12-16T23:24:42+0100	The certificate sees defects logged through a shell variable
 2026-12-16T23:36:28+0100	The impairment hook passes over a quoted question
+2026-12-16T23:50:12+0100	MCP calls longer than 5 s go to the background, with the message, and the stop hook sees them
