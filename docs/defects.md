@@ -1017,3 +1017,8 @@ What went right, kept to be done again.
 - [D-0109] faceswap-tooling; result; open: Head swap, seen from behind: Wan draws a ring in the ear
   that the photo does not have. It was visible in the 21:31 build and was not noticed in its review.
   Check: the ears, glasses and jewellery of the result against the photo at full resolution.
+
+- [D-0110] faceswap-tooling; reasoning; open: A statement logged as fact without a look: D-0109 says
+  the ear ring was visible in the 21:31 build and missed in its review. Its frames 250, 290 and 310
+  show no ring; the ring is in the later Wan run only (generated/000290.png). The review missed
+  nothing there. Check: a claim about an earlier build is made from its frames, opened first.
