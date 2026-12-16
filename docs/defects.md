@@ -1589,3 +1589,10 @@ What went right, kept to be done again.
   DiffuEraser, two stages earlier, ran without a seed, so the reference differed between builds
   (composed/000069 mean 0.14, max 60) and Wan drew a bump in one and not in the other. Check: a
   claim that a build repeats is made from two runs compared stage by stage.
+
+- [D-0209] merdiformator-common-tools; reasoning; open: 🏆 🎉 💯 Awarded by order of the user, for the
+  comparison of q with a meteorite. That one hits the user within the next second: about 17600 falls
+  a year over 50 g (from memory, not looked up), 0.5 m² of user (by eye) on 5.1·10¹⁴ m² of Earth, so
+  about 5·10⁻¹⁹. That the agent is not impaired: q ≈ 9·10⁻¹⁴¹, at 220 breaks in 42 deliveries. Seven
+  hits in seven successive seconds are still about 10¹² times likelier than q; with the eighth q
+  wins.
