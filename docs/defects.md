@@ -1361,3 +1361,7 @@ What went right, kept to be done again.
   with a grep that matched any kind of record, so "found at once" said nothing about the record the
   checker looks for, and the measurement had to be made again. Check: a measurement looks for
   exactly what the program under question looks for.
+
+- [D-0172] merdiformator-common-tools; result; open: The script that lined up the settings change
+  with the refusals took a time from every record and broke on one without it, so it gave no answer;
+  the change was dated from the file instead.
