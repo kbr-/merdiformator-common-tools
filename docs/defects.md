@@ -1508,3 +1508,9 @@ What went right, kept to be done again.
 - [F-0039] fixes D-0192: only what is appended is read while waiting, a890731
 
 - [F-0040] fixes D-0182: a variable that holds the program counts, 7b37f4d
+
+- [D-0200] faceswap-tooling; result; open: Head swap, seen from behind: the collected background
+  beside the head trembles. Each frame is aligned on its own by ORB matches, stepping 0.39 px a
+  frame in the median and up to 2.1 px, where the camera moves 23 px over 178 frames; still pictures
+  do not show it. Check: the frame-to-frame change of the uncovered background beside the same
+  measure in the source, and the steps of the alignment.
