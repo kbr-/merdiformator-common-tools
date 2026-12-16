@@ -814,3 +814,8 @@ What went right, kept to be done again.
 - [D-0081] merdiformator-common-tools; result; open: A hook test looked for the multi-line answer in
   json.dumps of the hook's output, where its new lines are written as \n, so it could not be found;
   a test that could only fail once the answer had more than one line.
+
+- [D-0082] merdiformator-common-tools; result; open: The digits test took the float model's q as the
+  reference; for no deliveries and some 67 breaks q is below 1e-300, where the float loses its
+  digits or is 0, and the test failed on correct digits. The reference must be computed at higher
+  precision than the digits checked.
