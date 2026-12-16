@@ -927,3 +927,5 @@ What went right, kept to be done again.
   shell looked for a program named $D and the chain stopped before appending the fixes and the
   delivery; the agent saw it only after starting the chain.
   Fixed: the steps rerun with $D unescaped
+
+- [F-0027] fixes D-0093: 73da956: the alert for a README-only lag says render
