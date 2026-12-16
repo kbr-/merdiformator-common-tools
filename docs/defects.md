@@ -1460,3 +1460,7 @@ What went right, kept to be done again.
   whole turn each time, for a record that can only come at the end: reading times waiting, against
   the order that the checker reads only what it needs. Check: what is read while waiting is what was
   appended since the last look.
+
+- [D-0193] merdiformator-common-tools; reasoning; open: The replay parsed up to 6000 records again
+  for each of 87 calls, some half a million in all, where one pass would have done. The user had to
+  point at its cost.
