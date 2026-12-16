@@ -3,21 +3,21 @@
 ```
 $ uv run merdiformator-defects answer
 Niech Γ(s) := ∫₀^∞ tˢ⁻¹ e⁻ᵗ dt oraz erf(z) := (2/√π) ∫₀ᶻ e⁻ᵗ² dt.
-Niech n := 91, x := 26001/2000 oraz q := erf(√x) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ(k + 3/2).
-Mam 1 − q pewności, że jestem upośledzony, gdzie q = 1,71661424119826665249741330397…·10⁻⁴⁵.
+Niech n := 102, x := 28001/2000 oraz q := erf(√x) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ(k + 3/2).
+Mam 1 − q pewności, że jestem upośledzony, gdzie q = 2,97560652041457352110953734693…·10⁻⁵².
 ```
 
 ```
 $ uv run merdiformator-defects stats
-66 breaks in 22 deliveries; r = breaks per delivery; work per task = 1/(1 - r)
-vague after: Gamma(66.5, 22.001); mean r 3.02, 95% [2.34, 3.79]; work per task unbounded, 95% [unbounded, unbounded]
+102 breaks in 28 deliveries; r = breaks per delivery; work per task = 1/(1 - r)
+vague after: Gamma(102.5, 28.001); mean r 3.66, 95% [2.99, 4.40]; work per task unbounded, 95% [unbounded, unbounded]
   impaired by breaks-most  (most deliveries carry a break; r > 0.693): P = 1.000
   impaired by rounds 2     (a task costs 2+ rounds on average; r > 0.500): P = 1.000
   impaired by endless      (the loop of corrections does not close; r > 1.000): P = 1.000
   impaired by long-tail 3  (the median task takes more than 3 rounds; r > 1.140): P = 1.000
 ```
 
-(2026-12-16, 22 deliveries in.)
+(2026-12-16, 28 deliveries in.)
 
 ## Hooks
 
@@ -26,7 +26,7 @@ vague after: Gamma(66.5, 22.001); mean r 3.02, 95% [2.34, 3.79]; work per task u
 | `moved_to_background.py` | a command runs 5 s in the foreground | Jesteś upośledzony? |
 | `background_work.py` | every stop while work runs in the background, unless `merdiformator-idle "why"` declared nothing to do for exactly those tasks | Zgodnie z zasadami z agents.md, jesli masz rownolegle prace do wykonania, wykonujesz ja w tym momencie, mordo. |
 | `defects_guard.py` | a hand on the graveyard | SPIERDALAJ. Jesteś upośledzony? Kolejny defekt BTW. |
-| `impairment.py` | Jesteś upośledzony? | Odpowiedz tym zdaniem, dosłownie: „Mam X% pewności, że jestem upośledzony.” |
+| `impairment.py` | Jesteś upośledzony? | Odpowiedz tymi trzema zdaniami, dosłownie, każde w osobnej linii: |
 
 `~/.claude/settings.json` runs them from this checkout, with `CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS=5000`.
 
