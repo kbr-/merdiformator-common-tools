@@ -1204,3 +1204,8 @@ What went right, kept to be done again.
   a test file, where pytest takes every name that begins with "test" for a test and failed on it.
   Check: nothing imported into a test file has a name beginning with "test", unless it is a test.
   Fixed: renamed to passed before it was committed
+
+- [D-0143] merdiformator-common-tools; reasoning; open: Logged D-0142 at the head of a command that
+  then ran for minutes in the background, so whether the entry was made could not be read until all
+  of it ended, and defects=done was refused. Check: a defect is logged in a call of its own that
+  ends at once.
