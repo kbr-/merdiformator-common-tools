@@ -172,6 +172,10 @@ others at every review.
   path where the user stays silent). Check: say what a mechanism guarantees and what it leaves open;
   every gaslighting is a defect (global CLAUDE.md).
 
+- [D-0024] Stopped with parallel work left (2026-12-16, during the live hook test): recording the
+  guarantees document as a delivery did not wait on the test, and the stop came before it.
+  Fixed: the stop hook blocked the stop; the delivery was recorded then
+
 ### merdiformator-common-tools
 
 - A measure nobody asked for, invented and then reported as the answer. Asked whether the agent is
