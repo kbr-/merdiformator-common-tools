@@ -1495,3 +1495,6 @@ What went right, kept to be done again.
 - [D-0199] merdiformator-common-tools; result; open: docs/plans/idle-certificate.md still said that
   the stop hook reads back only to the declaration, after 61c5b42 made it read on to the call before
   it. Check: a change in how far something reads is looked up in the docs before its commit.
+
+- [F-0035] fixes D-0167: the call is found by its call-started record, 61c5b42; a true declaration
+  passed in a live session
