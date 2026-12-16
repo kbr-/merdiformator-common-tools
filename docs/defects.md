@@ -1230,3 +1230,7 @@ What went right, kept to be done again.
   that run was made before receipts existed: verification theatre, 31 s of it, caused by the rule
   that was to answer to the complaint about it. The work it had in fact tested was on another
   machine, where the receipt does not look.
+
+- [D-0148] merdiformator-common-tools; result; open: D-0146 says the agent tried to change the log;
+  it only read it, from a Python script, which the guard takes for a write because it names the
+  file. The agent knew this of the guard (D-0090). Check: the log is read with grep, sed or awk.
