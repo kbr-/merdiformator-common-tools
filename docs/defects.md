@@ -1475,3 +1475,11 @@ What went right, kept to be done again.
 - [D-0195] merdiformator-common-tools; result; fixed: The new test of the waiting did not pass mypy:
   it used the result of append, which has none.
   Fixed: a named function in its place, in the copy, before any commit
+
+- [D-0196] faceswap-tooling; reasoning; fixed: fill_window lost a column of a hole two pixels wide:
+  a max() was taken out as redundant because a mutant without it survived, with the reasoning that
+  the window is never smaller than the hole; it is not, but its rounded middle can shift it off. The
+  property drew such holes too seldom to tell. Check: before code is dropped because its mutant
+  survives, the property is run on the smallest cases.
+  Fixed: the window is two pixels wider, and half the holes the property draws are one to three
+  pixels
