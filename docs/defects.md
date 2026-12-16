@@ -1523,3 +1523,5 @@ What went right, kept to be done again.
 - [F-0043] fixes D-0186: the case added, the broken version then caught, a890731
 
 - [F-0044] fixes D-0187: the case added, the broken version then caught, a890731
+
+- [F-0045] fixes D-0188: the case added, the broken version then caught, a890731
