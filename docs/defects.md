@@ -900,3 +900,10 @@ What went right, kept to be done again.
 
 - [F-0026] fixes D-0086: README snapshots taken again from the CLI's output, the impairment row
   quotes the hook
+
+- [D-0091] merdiformator-common-tools; reasoning; open: Fixed a stale README snapshot by writing a
+  newer snapshot: the counters change at every add and deliver, the README only when someone edits
+  it, so G F (README ≠ counters) holds and every such fix lasts until the next entry, minutes.
+  D-0086 also called a dated snapshot ("2026-12-16, 22 deliveries in") false, though as a statement
+  about that day it stays true. Check: model what keeps a statement true over time before fixing it
+  once.
