@@ -1498,3 +1498,5 @@ What went right, kept to be done again.
 
 - [F-0035] fixes D-0167: the call is found by its call-started record, 61c5b42; a true declaration
   passed in a live session
+
+- [F-0036] fixes D-0165: found by the call-started record, 61c5b42
