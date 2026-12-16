@@ -1056,3 +1056,5 @@ What went right, kept to be done again.
   running in the background for a trace of finished work, so commit=done passed while the commit had
   not happened. Check: a call whose result carries a background task id is a trace only once the end
   of that task was delivered.
+
+- [F-0030] fixes D-0116: a call with a background task id counts once its end was delivered, 56f06a5
