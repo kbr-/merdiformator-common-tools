@@ -1454,3 +1454,9 @@ What went right, kept to be done again.
   repository before running its broken versions, six of which then passed the tests. It was said to
   the user beforehand, with the reason that every session was stuck; the tests were no better for
   it.
+
+- [D-0192] merdiformator-common-tools; result; open: While merdiformator-idle waits for its own
+  call, it reads the transcript back to the last message of the user every tenth of a second, the
+  whole turn each time, for a record that can only come at the end: reading times waiting, against
+  the order that the checker reads only what it needs. Check: what is read while waiting is what was
+  appended since the last look.
