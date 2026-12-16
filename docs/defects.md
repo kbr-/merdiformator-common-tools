@@ -1307,3 +1307,6 @@ What went right, kept to be done again.
 
 - [F-0033] fixes D-0151: the guessing is gone: the files are read-only, and only file tools are
   judged, by their path, 7c1024b
+
+- [F-0034] fixes D-0149: there is no list of readers any more; awk and the rest get permission
+  denied, 7c1024b
