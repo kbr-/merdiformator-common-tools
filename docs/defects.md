@@ -860,3 +860,7 @@ What went right, kept to be done again.
   was only: when there is parallel work, do it). The second counts reading a run's output as work,
   so every status check re-arms the block, and the session loops: the agent declares nothing to do,
   checks, is blocked, declares again.
+
+- [D-0084] merdiformator-common-tools; reasoning; open: Asked twice whether to build what the user
+  had just proposed (a formal "nothing to do" through a CLI, so the stop hook stops looping): the
+  answer was plain, and the question only delayed it.
