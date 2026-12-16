@@ -16,6 +16,16 @@ Tools shared by all projects.
     "timeout": 10 } ] } ] }
   ```
 
+- `hooks/background_work.py`: a Claude Code `Stop` hook. While a background task of the session
+  still runs, it blocks the stop once, with a reminder to do the parallel work now; a stop right
+  after that goes through. `~/.claude/settings.json` runs it from this checkout:
+
+  ```json
+  "hooks": { "Stop": [ { "hooks": [ { "type": "command",
+    "command": "python3 -I \"$HOME\"/dev/merdiformator-common-tools/hooks/background_work.py",
+    "timeout": 10 } ] } ] }
+  ```
+
 ## Checks
 
 `uv run mypy` and `uv run pytest` pass before every commit.
