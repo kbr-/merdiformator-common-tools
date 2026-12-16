@@ -1519,3 +1519,5 @@ What went right, kept to be done again.
   written, 61c5b42
 
 - [F-0042] fixes D-0185: the case added, the broken version then caught, a890731
+
+- [F-0043] fixes D-0186: the case added, the broken version then caught, a890731
