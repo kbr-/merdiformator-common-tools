@@ -913,3 +913,8 @@ What went right, kept to be done again.
   set CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS, a limit on Bash commands, and said nothing of Agent,
   WebFetch or MCP calls; a web-fetch agent then held the session for 16.6 s in the foreground. The
   agent could also have started that call with run_in_background and did not.
+
+- [D-0093] merdiformator-common-tools; result; open: The defects guard's integrity alert gives one
+  diagnosis and one remedy for every problem check reports: for README blocks that only lag the
+  counters it said the log or the counters were changed around the CLI and told the agent to restore
+  them from git, which would not help; the remedy there is merdiformator-defects render.
