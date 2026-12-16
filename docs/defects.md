@@ -1320,3 +1320,10 @@ What went right, kept to be done again.
 
 - [D-0164] merdiformator-common-tools; reasoning; open: Did not see that the invented collision was
   a defect, with the proof against it in the output it had just read; the user had to ask.
+
+- [D-0165] merdiformator-common-tools; result; open: The cause of D-0160, measured: while a call
+  runs, the transcript holds its call-started record (toolUseId, name, input) at once, and the
+  assistant record that certificate.look searches for came 3.07 s later in one measured call;
+  seen_by waits 1 s. It comes and goes: most declarations before 22:11 UTC passed. Check: a
+  declaration is found by its call-started record, with a transcript that has no assistant record
+  for it yet.
