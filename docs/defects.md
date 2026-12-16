@@ -601,3 +601,7 @@ What went right, kept to be done again.
   an input redirection for the program: in while read l; do ...; done < the log, the piece done <
   log kept the log's name as its first word, and a plain reading would be denied. Found by its own
   test before the commit.
+
+- [D-0047] merdiformator-common-tools; result; open: The rewritten defects guard's docstring
+  promised a stricter reading for a command whose quotes do not close, but the fallback cut was only
+  cruder and let such a command through. Found by its own test before the commit.
