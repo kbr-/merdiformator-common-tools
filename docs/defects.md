@@ -1039,3 +1039,10 @@ What went right, kept to be done again.
   headphones on the head for the whole shot, nothing of the kind being in the photo or the source.
   Same class as the ear ring: things invented on the head. Check: each new seed is looked at on its
   first segment before the whole shot is generated.
+
+- [D-0114] merdiformator-common-tools; reasoning; fixed: Ran mutation tests in the live checkout,
+  whose hooks every session on the machine runs: for some seconds their stop hook and merdiformator-
+  idle could run deliberately broken code, and a copy taken meanwhile for a measurement held a
+  mutant, so the measurement had to be repeated. Check: mutants are run in a copy of the repository,
+  never where the hooks run from.
+  Fixed: interrupted, the files restored, the mutants run again in a copy of the repository
