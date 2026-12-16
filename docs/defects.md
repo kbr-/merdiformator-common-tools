@@ -1557,3 +1557,8 @@ What went right, kept to be done again.
 - [F-0053] fixes D-0169: the head fades out before the edge of its crop (commit "Pasted heads: no
   dark line at the crop's edge"); seen gone at frames 65 and 92 of the next build, the widest line
   and the one found
+
+- [D-0204] merdiformator-common-tools; result; open: The tests of the MCP tasks did not cover an end
+  with other records after it: a version that stopped reading at the first dated record, and would
+  have blocked stops long after the task was over, passed them. Found by a broken version, before
+  any commit.
