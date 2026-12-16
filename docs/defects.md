@@ -1257,3 +1257,7 @@ What went right, kept to be done again.
 - [D-0152] merdiformator-common-tools; reasoning; open: Proposed to mend the hole with awk by taking
   awk, sort and uniq off the list of readers and looking for w in sed: more of the same guessing,
   right after it had failed.
+
+- [D-0153] merdiformator-common-tools; reasoning; open: Proposed to let any Bash command write to
+  the log and to find out from the hash afterwards, when the damage is done, though the order was to
+  protect the log from being changed directly. The user had to point at it.
