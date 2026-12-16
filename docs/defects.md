@@ -1253,3 +1253,7 @@ What went right, kept to be done again.
   through, and each mistake (D-0035, D-0036, D-0039 to D-0042, D-0050, D-0146, D-0149) brought
   another exception. Check: a protection acts on the write itself, not on what the command looks
   like.
+
+- [D-0152] merdiformator-common-tools; reasoning; open: Proposed to mend the hole with awk by taking
+  awk, sort and uniq off the list of readers and looking for w in sed: more of the same guessing,
+  right after it had failed.
