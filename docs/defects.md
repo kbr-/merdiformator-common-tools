@@ -757,3 +757,8 @@ What went right, kept to be done again.
 - [D-0070] merdiformator-common-tools; result; open: The fix of the rounding rounded again: 100 -
   100 * doubt was computed in Decimal's default context, 28 significant digits, so 100 - 2e-34 came
   out as 100 and the answer said "Mam 100% pewności". Caught by running the CLI, before the tests.
+
+- [F-0014] fixes "the old long hair's tip stays beside the neck below the chin": pasting Wan's head
+  onto the composed frames, not the source (faceswap-tooling 0353a16); checked on the 18:20 build at
+  full size, frame 16 beside the source and the composed frame: no hair beside the neck, the
+  collar's shadow as in the source
