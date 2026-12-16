@@ -1562,3 +1562,9 @@ What went right, kept to be done again.
   with other records after it: a version that stopped reading at the first dated record, and would
   have blocked stops long after the task was over, passed them. Found by a broken version, before
   any commit.
+
+- [D-0205] merdiformator-common-tools; reasoning; open: Took for granted that TaskStop reports the
+  stop of an MCP task in the words it uses for an agent, and wrote the test with those words; it
+  says "Task ID (...) is stopped". A stopped task would have blocked every stop of its session from
+  then on. Found in the trial session, before the change went live. Check: the words a test gives to
+  a tool are copied from that tool.
