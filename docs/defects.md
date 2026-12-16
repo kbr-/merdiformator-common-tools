@@ -1412,3 +1412,8 @@ What went right, kept to be done again.
 - [D-0181] merdiformator-common-tools; reasoning; open: Told the user "87 of 87 real declarations":
   the replay counted every short command that named merdiformator-idle, calls without a certificate
   and prose ones included. Check: a number is given with what was counted.
+
+- [D-0182] merdiformator-common-tools; result; open: The certificate finds a trace of logging only
+  when the name of the program and the word add stand on one line, so three entries made through a
+  shell variable set on the line before (D=... then $D add) did not count and a true defects=done
+  was refused. Check: entries made through a variable are a trace.
