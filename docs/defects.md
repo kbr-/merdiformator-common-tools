@@ -907,3 +907,9 @@ What went right, kept to be done again.
   D-0086 also called a dated snapshot ("2026-12-16, 22 deliveries in") false, though as a statement
   about that day it stays true. Check: model what keeps a statement true over time before fixing it
   once.
+
+- [D-0092] merdiformator-common-tools; reasoning; open: The automatic move to the background covers
+  Bash only: asked that any foreground tool call running over 5 s go to the background, the agent
+  set CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS, a limit on Bash commands, and said nothing of Agent,
+  WebFetch or MCP calls; a web-fetch agent then held the session for 16.6 s in the foreground. The
+  agent could also have started that call with run_in_background and did not.
