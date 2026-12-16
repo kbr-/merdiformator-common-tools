@@ -1131,3 +1131,8 @@ What went right, kept to be done again.
   the whole shot. The trial cropped 907 px about the head, the whole shot 1051 px, so the same seed
   gave another head. Check: before a short trial stands in for a long run, the settings both print
   are compared.
+
+- [D-0130] merdiformator-common-tools; reasoning; open: Proposed that a stop let through should
+  expire after "e.g. 5 minutes": a time limit nobody ordered, with a number taken from nowhere, no
+  measurement and no source. Check: a proposal holds no limit and no number unless the user asked
+  for one or it is derived, and the derivation is given.
