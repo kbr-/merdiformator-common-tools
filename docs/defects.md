@@ -954,3 +954,9 @@ What went right, kept to be done again.
   so the inpainting had the head and hair of the neighbouring frames as its source for the shelf.
   Check: coverage is measured (person mattes, frames aligned, share of the needed pixels seen in
   another frame) before anything is said to be unseen.
+
+- [D-0100] faceswap-tooling; result; open: Head swap, the end of the Richmond clip (frames 311-315,
+  21:31 build): the old long hair comes back for the last 5 frames. The hair tracking gave them no
+  mask, and swap_runs ended the run at its last masked frame, so the stage never reached them; the
+  review looked at frames up to 305. Check: the first and last frames of every shot beside the
+  source.
