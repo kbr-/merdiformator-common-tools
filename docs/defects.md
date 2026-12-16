@@ -1188,3 +1188,6 @@ What went right, kept to be done again.
   per test and a proof for each test left out: machinery nobody ordered, of a cost it did not know.
   The order needs what ran, on what code, with what result. Check: a proposal starts from the
   smallest thing that meets the order, and each part beyond it names who asked for it.
+
+- [D-0140] merdiformator-common-tools; reasoning; open: Did not see the strace proposal as a defect,
+  right after D-0130 for an invented limit; the user had to ask who ordered it.
