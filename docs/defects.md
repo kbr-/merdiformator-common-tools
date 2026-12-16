@@ -5,6 +5,17 @@ before any fix.
 
 ## Open
 
+- The stop hook (`hooks/background_work.py`) is not yet shown to see two kinds of background task
+  in an ordinary (non-daemon) session: an MCP call moved to the background (an MCP task) and a
+  Workflow run. Both run inside the Claude Code process, like an agent, and no file of their state
+  has been found yet: an MCP call did not go to the background even with
+  `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=1` (RunPod `list-data-centers` returned at once), and a
+  Workflow is not run without the user's opt-in. In a daemon session both are counted through
+  `inFlight.tasks`. Check: start each in an ordinary session, see what it leaves, cover it with a
+  test, and check the hook blocks while it runs and lets the stop through after.
+
+## Fixed
+
 - The stop hook (`hooks/background_work.py`) covers only a subset of the background tasks it is for,
   a subset chosen by the agent and asked for by nobody. First it saw a task only when a process held
   the task's `tasks/*.output` open, so a running Monitor (which writes to sockets) did not count, and
@@ -13,3 +24,10 @@ before any fix.
   covering it. Check: the hook counts every kind of task Claude Code can have in flight (background
   commands, monitors, agents, and any other kind), in every kind of session, each with a test, and a
   gap is closed, not reported as a limit.
+  Fixed: the hook counts a task in flight from Claude Code's state of a daemon session
+  (`inFlight.tasks`, every kind), from the session's running tool shells (background commands and
+  monitors, wherever they write), and from the session's background agents (`subagents/*.meta.json`
+  not marked `finished`, with no end written down after their last message, so a resumed agent
+  counts again and one stopped by TaskStop does not). Each with a test; checked live on a monitor of
+  a daemon session, a background command and a background agent of an ordinary session. MCP tasks
+  and workflows of an ordinary session: the open entry above.
