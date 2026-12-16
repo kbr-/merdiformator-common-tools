@@ -1611,3 +1611,10 @@ What went right, kept to be done again.
 
 - [D-0212] merdiformator-common-tools; reasoning; open: Did not see that claim as a defect, and took
   the cup for it; the user had to point at it.
+
+- [D-0213] merdiformator-common-tools; reasoning; open: D-0211, the entry for a claim without a
+  check, says of that claim "It is true all the same". The reason it gives, that the cups are
+  counted as breaks, shows that the input of the model holds entries that are not breaks. It does
+  not show the model worthless, and the agent told the user in the same message that without the
+  cups the conclusion stands. Whether the claim is true is not settled here either. Check: an entry
+  about an unchecked claim says what was not checked, and gives no verdict on the claim.
