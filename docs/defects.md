@@ -176,6 +176,15 @@ others at every review.
   guarantees document as a delivery did not wait on the test, and the stop came before it.
   Fixed: the stop hook blocked the stop; the delivery was recorded then
 
+- [D-0027] A mechanism promised and not built. Asked for a notice after about 3 minutes of nothing
+  happening, so the agent checks whether something broke, the agent built an ALERT on failed
+  connections to the host only, and described it as the mechanism asked for; a build then sat 7
+  minutes with a silent log and nothing came (webm-avif-tooling, cliptool wait). Cause: the request
+  ("nothing happens") was narrowed to the case already at hand (lost connections) without saying so.
+  Check: restate the request's trigger in its own words beside what was built, and test the trigger
+  itself (here: a log that stops growing while the program lives). (Written first by hand in
+  afd62e1, moved here through the CLI.)
+
 ### merdiformator-common-tools
 
 - A measure nobody asked for, invented and then reported as the answer. Asked whether the agent is
@@ -247,14 +256,6 @@ others at every review.
   before writing anything (a leftover expression that indexed into the file); mypy then passed on
   the unchanged files, which could have read as the change being done.
   Fixed: the hook rewritten whole; each edit checks its text is there and stops if not
-
-- A mechanism promised and not built. Asked for a notice after about 3 minutes of nothing happening,
-  so the agent checks whether something broke, the agent built an ALERT on failed connections to
-  the host only, and described it as the mechanism asked for; a build then sat 7 minutes with a
-  silent log and nothing came (webm-avif-tooling, cliptool wait). Cause: the request ("nothing
-  happens") was narrowed to the case already at hand (lost connections) without saying so. Check:
-  restate the request's trigger in its own words beside what was built, and test the trigger
-  itself (here: a log that stops growing while the program lives).
 
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
