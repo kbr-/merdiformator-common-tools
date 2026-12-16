@@ -552,3 +552,8 @@ What went right, kept to be done again.
 - [D-0037] merdiformator-common-tools; reasoning; fixed: A script replacing the placement tests died
   on a stray second cut() call looking for a marker that was not there, before it wrote anything.
   Fixed: the stray call removed; the script rerun
+
+- [D-0038] webm-avif-tooling; reasoning; fixed: Stopped with parallel work left (2026-12-16, while
+  the append-only tests ran): the README still described fix as moving an entry under Fixed, and
+  that did not wait on the tests.
+  Fixed: the stop hook blocked the stop; the README was updated then
