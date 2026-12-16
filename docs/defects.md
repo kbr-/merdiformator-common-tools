@@ -941,3 +941,8 @@ What went right, kept to be done again.
   invents background: pink and yellow objects where the source shows a dark shelf (200, 275, 305).
   Cause: the paste area is the old long hair's convex hull, and around the new, smaller head all of
   it is Wan's own background. Check: the shelf beside the head against the source.
+
+- [D-0098] faceswap-tooling; result; open: Head swap, the shot from behind (21:31 build): below the
+  head the shirt turns from black to teal with another collar. Cause: seen from behind there is no
+  chin cut, so Wan's shirt is pasted down to the hull's bottom. Check: collar and shoulders against
+  the source.
