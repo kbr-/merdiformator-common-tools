@@ -11,6 +11,7 @@ named after its subject (`clock.md`, `declarations.md`), in English, about a pag
 | A promise or a rule: will it hold? | a Kripke structure; a proof if code forces it, a path that breaks it if not |
 | Two things drift apart (a copy and its source) | state variables per step, and which steps change which |
 | What can the agent know? | the sequence of its observations, and partial functions on them |
+| Was a statement true, and was it known? | K over contexts, a table of the claims, then the errors (`claims.md`) |
 
 Take the smallest that shows the error. A symbol no formula uses goes.
 
@@ -30,6 +31,9 @@ model. Time is discrete, and is not wall-clock time.
 | M = (S, I, R, λ) | Kripke structure: states, initial states, steps, labels |
 | M ⊨ φ | φ holds on every path from every initial state |
 | M ⊨ E φ | φ holds on some path |
+| K a | the agent knows a: a holds in every course of events that gives the same context |
+| Says a | the agent states a as a fact |
+| ⊬ | does not prove |
 | xₜ | the value of x at step t |
 | #a | how many steps so far a held at |
 | ∎ | end of a proof |
@@ -75,6 +79,7 @@ Never write as proven what only instructions ask for: that is a gaslighting, and
 - Read the code the "built" formula describes; do not write it from memory.
 - Replay the witness on both formulas: the built one allows it, the wanted one forbids it.
 - Try the smallest cases: no event yet, one event, the same event twice, an empty set.
+- Of each claim modelled, keep apart: true, false, not settled by the record; and known or not.
 - Check that each proof uses the assumptions it names, and only those.
 - Give every time from a timestamp read, and show the tasks or files in the state claimed at that
   moment.

@@ -91,6 +91,10 @@ vague after: Gamma(122.5, 32.001); mean r 3.83, 95% [3.18, 4.53]; work per task 
 
     D(w) ∧ X G (¬D ∧ W = w)  →  X G (stop → P)
 
+[`docs/claims.md`](docs/claims.md):
+
+    Says N ∧ ¬K N ∧ ¬N
+
 ## Checks
 
 `uv run mypy` and `uv run pytest` pass before every commit. Except `e79b410`.
