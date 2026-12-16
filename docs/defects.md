@@ -122,6 +122,9 @@ others at every review.
   foreground command gets here. Check: any command that waits on something outside it, renders
   media, runs a test suite or may take over a few seconds starts with run_in_background, and the
   work goes on while it runs.
+  Seen again right after the entry: `swaptool review` (renders sheets with ffmpeg) chained into a
+  foreground command after reading a log. The written check did not change the next command: a
+  hook that moves a slow command to the background is what catches it.
 
 ### merdiformator-common-tools
 
