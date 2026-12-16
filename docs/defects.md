@@ -212,19 +212,23 @@ others at every review.
 
 - Route D, head and neck masked alone: glowing eyes and a mask-like face (test 11).
 
+### Fixed
+
 - Route D, whole build (frames 31-92 at full size): Wan remakes what it should keep. The clothes are
   invented (the bat pendant becomes a drop, buttons and a breast pocket appear, a white streak on
   the pocket), posters behind the head change (77, 92), the figure is broader (31, 46). Cause: the
   whole person's box is pasted back, background and body included. Fix being made: paste Wan's
   frame only over the old head's area to clear and the new head, feathered; body, clothes and
   background stay the source's.
+  Fixed: only the head's area goes back (faceswap-tooling c030e7b); checked on the 17:30 build's
+  necks.png at full size: the source's clothes, pendant, posters and build stay.
 
 - Route D, head-only paste: a doubled chain. Where the paste area reaches into the shirt's V, Wan's
   chain high on the neck meets the source's chain and bat pendant lower down: two chains, or one
   with a kink (31, 92 at full size). The rest holds: the source's clothes, pendant, posters and
   build stay; face, glasses, hair and neck are sharp.
-
-### Fixed
+  Fixed: the paste stops at the new head's chin (d09eb31); checked on the 17:30 build's necks.png:
+  one chain, the source's pendant.
 
 - Route D over a whole shot: out of GPU memory at the second segment's first step. Cause: the
   pipeline keeps every finished segment's decoded frames on the GPU until the end, so memory grows
