@@ -257,6 +257,12 @@ others at every review.
   the unchanged files, which could have read as the change being done.
   Fixed: the hook rewritten whole; each edit checks its text is there and stops if not
 
+- [D-0028] A session wrote a defect into the log by hand (afd62e1), around merdiformator-defects:
+  the guard hooks were not yet on in the settings, and only the counters' SHA-256 found it, when the
+  next CLI call refused.
+  Fixed: the log restored from 4b9b3fb and the entry added through the CLI; the guard hooks to be
+  turned on for every session
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
