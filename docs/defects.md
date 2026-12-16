@@ -1398,3 +1398,9 @@ What went right, kept to be done again.
   of Wan's frames every person that touches the new head, as one connected matte; a woman Wan
   invented beside the face comes along, from about frame 230 without her head. Check: the cut-out
   person alone on a flat colour, through the whole shot, before it goes over the background.
+
+- [D-0179] merdiformator-common-tools; reasoning; open: The replay of the real declarations read
+  both transcripts whole into memory, some 100 MB, though the user had ordered local reading and
+  knew this fault of the agent from before; that the order was about the checker and this a script
+  for one run was not said to the user either. Check: a script that reads transcripts streams them,
+  whatever it is for.
