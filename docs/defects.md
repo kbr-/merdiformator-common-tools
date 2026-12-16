@@ -929,3 +929,5 @@ What went right, kept to be done again.
   Fixed: the steps rerun with $D unescaped
 
 - [F-0027] fixes D-0093: 73da956: the alert for a README-only lag says render
+
+- [F-0028] fixes D-0094: 73da956: change() checks without the README and rewrites it
