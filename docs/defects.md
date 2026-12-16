@@ -341,6 +341,10 @@ others at every review.
 
 ### Fixed
 
+- [D-0015] A stop hook test's tool shell was bash -c with one command last, which bash execs, so the
+  shell vanished from the process list and the test failed for the test's sake.
+  Fixed: the test shell runs pwd -P after the command, like Claude Code's
+
 - [D-0012] Stop hook docstring said a task in flight is seen two ways after a third was added.
   Fixed: the docstring now says three ways
 
