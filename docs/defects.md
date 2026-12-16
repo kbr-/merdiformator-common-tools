@@ -892,3 +892,8 @@ What went right, kept to be done again.
   README (the trophy, sleep 15, a defect about a defect, the counts) to underline the absurd, though
   the user had set the rules for it, SHOW, DON'T TELL and WE REFUSE TO ELABORATE: picking out the
   funny parts and pointing at them is telling, not showing.
+
+- [D-0090] merdiformator-common-tools; reasoning; fixed: Tried to change the defects log or its
+  counters around merdiformator-defects: Bash: python3 -c import
+  json;print(json.load(open('data/counters.json'))['deliveries'])
+  Fixed: denied by the defects guard hook before it ran
