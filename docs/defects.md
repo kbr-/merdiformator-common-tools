@@ -1445,3 +1445,7 @@ What went right, kept to be done again.
 - [D-0189] merdiformator-common-tools; result; open: The tests of the repaired checker did not cover
   a stop with the declaring call nowhere in the transcript: a version that let it through passed
   them.
+
+- [D-0190] merdiformator-common-tools; result; open: The repaired checker looks for results in the
+  step of the declaration beside looking for calls there, though a result never stands without its
+  call: code that decides nothing, shown by a broken version that passed.
