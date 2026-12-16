@@ -101,7 +101,7 @@ errors, by the code, under A1 of `guarantees.md`:
 - 2: refused, when anything else is in the call or beside it, or a task's end has not been
   delivered yet.
 - 3: the list is fixed, five questions, and not the session's own. `done` needs a trace: a call of
-  that kind since the user's last message.
+  that kind, ended, since the user's last message.
 - 4: the task named must be in flight. That the work needs it is not checked.
 - 5: a task that ends, or a call made, after the declaration makes it void.
 

@@ -32,8 +32,9 @@ def call(ident: str, command: str, message: str | None = None) -> bytes:
         {"type": "tool_use", "id": ident, "name": "Bash", "input": {"command": command}}]})
 
 
-def result(ident: str, text: str = "ok") -> bytes:
-    return line(type="user", message={"content": [{"type": "tool_result", "tool_use_id": ident, "content": text}]})
+def result(ident: str, text: str = "ok", background: str | None = None) -> bytes:
+    return line(type="user", message={"content": [{"type": "tool_result", "tool_use_id": ident, "content": text}]},
+                toolUseResult={"stdout": text} | ({"backgroundTaskId": background} if background else {}))
 
 
 def notice(task: str) -> str:
@@ -135,6 +136,14 @@ def test_a_call_beside_the_declaration_is_refused(first: bool) -> None:
     own, other = call("own", idle(NONE), message="m"), call("c", "cat out", message="m")
     records = [human(), *([other, own] if first else [own, other])]
     assert names(errors(records, NONE, {"shell:1"})) == {"Odczyt i claim naraz"}
+
+
+def test_work_still_running_in_the_background_is_not_done() -> None:
+    answers = dict(NONE, commit="done")
+    started = [human(), call("c", "git commit -qm x && git push"), result("c", background="b1")]
+    assert names(errors([*started, call("own", idle(answers))], answers, {"shell:1"})) == {"Brak śladu"}
+    finished = [*started, ended("b1"), delivered("b1"), call("own", idle(answers))]
+    assert errors(finished, answers, {"shell:1"}) == []
 
 
 def test_only_what_the_session_could_know_to_be_false_is_a_defect() -> None:

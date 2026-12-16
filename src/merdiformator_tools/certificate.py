@@ -17,7 +17,7 @@ import re
 from merdiformator_tools.guard import pieces
 
 PROGRAM = "merdiformator-idle"
-# What a call must hold to be a trace of the work, for each question.
+# What a call must hold to be a trace of the work, for each question, once it has ended.
 TRACES = {
     "docs": re.compile(r"\.md\b"),
     "tests": re.compile(r"\b(pytest|mypy)\b"),
@@ -114,6 +114,7 @@ def look(backwards: Iterable[bytes], named: Iterable[str]) -> Seen | None:
     seen: Seen | None = None
     message: object = None
     answered: set[object] = set()
+    running: set[object] = set()  # calls at work in the background, their end not delivered
     after = False  # a call was made after the declaring one
     unread: set[str] = set()
     read: set[str] = set()
@@ -135,7 +136,8 @@ def look(backwards: Iterable[bytes], named: Iterable[str]) -> Seen | None:
                 text = "\n".join(str(v) for v in fields.values())
                 if seen is not None:
                     seen.beside = seen.beside or of == message
-                    seen.traces |= {question for question, trace in TRACES.items() if trace.search(text)}
+                    if call.get("id") not in running:
+                        seen.traces |= {question for question, trace in TRACES.items() if trace.search(text)}
                 elif PROGRAM in text and call.get("id") not in answered:
                     seen = Seen(str(call.get("id")), str(fields.get("command", "")), beside=after)
                     message = of
@@ -144,7 +146,11 @@ def look(backwards: Iterable[bytes], named: Iterable[str]) -> Seen | None:
         elif kind in ("user", "attachment"):
             attachment = record.get("attachment")
             holder = attachment if isinstance(attachment, dict) else record
-            answered |= {b.get("tool_use_id") for b in blocks(record, "tool_result")}
+            results = {b.get("tool_use_id") for b in blocks(record, "tool_result")}
+            answered |= results
+            outcome = record.get("toolUseResult")
+            if isinstance(outcome, dict) and outcome.get("backgroundTaskId") not in {None, *read}:
+                running |= results
             if origin(holder) == "task-notification":
                 body = record.get("message")
                 read |= ends(holder.get("prompt")) | (ends(body.get("content")) if isinstance(body, dict) else set())

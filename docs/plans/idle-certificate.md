@@ -13,7 +13,7 @@ Stan: zbudowane (`merdiformator_tools.certificate`). Podstawa: D-0102 i `docs/cl
 1. **Zadania w locie** ustala sam i wypisuje z komendą obok id. Morda nic o nich nie twierdzi.
 2. **Osobne wywołanie:** w poleceniu jest tylko `merdiformator-idle`, a obok nie leci żadne inne wywołanie.
 3. **Wszystko przeczytane:** żadne zakończone zadanie nie czeka z nieprzeczytanym powiadomieniem.
-4. **`done`** wymaga śladu w wywołaniach od ostatniej wiadomości użytkownika: `pytest`/`mypy`, `git diff`, plik `.md`, `git commit`, `merdiformator-defects add`.
+4. **`done`** wymaga śladu w wywołaniach od ostatniej wiadomości użytkownika: `pytest`/`mypy`, `git diff`, plik `.md`, `git commit`, `merdiformator-defects add`. Wywołanie, które jeszcze działa w tle, śladem nie jest.
 5. **Id zadania** musi być na liście trwających.
 6. **Rewizja:** stop hook unieważnia deklarację, jeśli po niej skończyło się zadanie albo poszło inne wywołanie. Dalej jedna deklaracja to jeden stop.
 
