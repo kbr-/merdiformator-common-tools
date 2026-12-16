@@ -1541,3 +1541,8 @@ What went right, kept to be done again.
 - [D-0201] merdiformator-common-tools; result; open: Two of three searches of the Claude Code binary
   failed, their patterns too wide for grep, and the third printed whole runs of joined names instead
   of the few sought. Check: a search of a binary is tried on one name first.
+
+- [D-0202] merdiformator-common-tools; result; fixed: Wrote a regular expression into impairment.py,
+  which does not import re; the assertion put there for it stopped the script with the file already
+  changed.
+  Fixed: in the copy, before any commit
