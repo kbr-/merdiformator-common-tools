@@ -283,6 +283,13 @@ others at every review.
 
 ### Fixed
 
+- A fixed defect filed under Open, and that slip not logged. The entry for the series cut at a
+  fixed length, already fixed, went under "Open" (`93eba98`); it was moved under "Fixed"
+  (`acb8aa4`) without an entry of its own, until the user pointed at it. Check: an entry's section
+  matches its status line when it is written (a "Fixed:" line goes under Fixed), and a slip in the
+  log is a defect like any other, logged before it is fixed.
+  Fixed: moved in `acb8aa4`; this entry.
+
 - A test of a sum cut at a fixed length: the check that a task's rounds are Borel(r) with mean
   1/(1 - r) summed 400 terms for every r up to 0.9, but the tail falls like exp(-n (r - 1 - ln r)),
   so at r = 0.875 it left 1.6e-4 of the mass out and failed. Caught before the commit. Check: a
