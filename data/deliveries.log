@@ -3,3 +3,4 @@
 2026-12-16T18:01:45+0100	impairment hook: the stop takes the final message from its input
 2026-12-16T18:05:19+0100	merdiformator-defects append-only: fix appends an entry of its own
 2026-12-16T18:07:30+0100	atload: a whole file into a Claude Code session in parts below the @ limit, one prompt; checked end to end (2942 of 2942 lines in the request)
+2026-12-16T18:07:30+0100	cliptool wait: ALERT when the log goes unwritten 3 minutes while the program lives, counted from the last write on the host; checked live on the Richmond build (alerts at 712 s, 908 s)
