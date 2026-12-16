@@ -1531,3 +1531,5 @@ What went right, kept to be done again.
 - [F-0047] fixes D-0190: the code removed, a890731
 
 - [F-0048] fixes D-0197: the case added, a890731
+
+- [F-0049] fixes D-0198: the case added, a890731
