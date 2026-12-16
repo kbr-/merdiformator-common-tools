@@ -1029,3 +1029,8 @@ What went right, kept to be done again.
   tree of uncommitted changes that belong together in part. The proof that work was open is another
   piece, the documentation, found only when the model asked for a witness. Check: a defect charged
   to another session names a witness from its record, not an inference.
+
+- [D-0112] merdiformator-common-tools; reasoning; open: Waited in the foreground, in a loop of
+  sleeps, for a background command whose end is announced by a notification: the same error as
+  D-0068. The automatic move to the background cut it off after 5 s. Check: after a command goes to
+  the background, the next call does other work or the turn ends on a declaration; it never polls.
