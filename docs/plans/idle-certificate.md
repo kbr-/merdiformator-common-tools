@@ -18,7 +18,7 @@ Stan: zbudowane (`merdiformator_tools.certificate`). Podstawa: D-0102 i `docs/cl
 6. **`none`** jest obalone, jeśli git pokazuje niezacommitowane zmiany tej sesji: pliki zmienione po ostatniej wiadomości użytkownika i wymienione w jej wywołaniach. Dla `docs` i `tests` liczy się kod (`.py`, `.lean`).
 7. **Rewizja:** stop hook unieważnia deklarację, jeśli po niej skończyło się zadanie albo poszło inne wywołanie. Dalej jedna deklaracja to jeden stop.
 
-Odczyt transkryptu jest lokalny: od końca, rekord po rekordzie, do ostatniej wiadomości użytkownika, a w stop hooku tylko do deklaracji.
+Odczyt transkryptu jest lokalny: od końca, rekord po rekordzie, do ostatniej wiadomości użytkownika, a w stop hooku do wywołania przed deklaracją.
 
 ## Kiedy co
 - Odmowa: „SPIERDALAJ.” + nazwa błędu + co zrobić.
