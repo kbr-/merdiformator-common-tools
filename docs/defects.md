@@ -1429,3 +1429,7 @@ What went right, kept to be done again.
 - [D-0185] merdiformator-common-tools; result; open: The tests of the repaired checker did not cover
   an end of a task read before the declaration: a version of the stop check that took it for news
   after it passed them, and would have blocked a true declaration.
+
+- [D-0186] merdiformator-common-tools; result; open: The tests of the repaired checker did not cover
+  an earlier call that has only its call-started record: a version that took it for a call of the
+  same message, and so refused a true declaration, passed them.
