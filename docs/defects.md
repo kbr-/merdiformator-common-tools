@@ -753,3 +753,7 @@ What went right, kept to be done again.
   "Mam X% pewności" gives X to one decimal (100,0% from 99.995% up) and the hook's instruction gives
   P to three (1.000), so 1 - 2e-36 and 99.996% read the same; the user asked how sure the agent is,
   not for a rounded figure.
+
+- [D-0070] merdiformator-common-tools; result; open: The fix of the rounding rounded again: 100 -
+  100 * doubt was computed in Decimal's default context, 28 significant digits, so 100 - 2e-34 came
+  out as 100 and the answer said "Mam 100% pewności". Caught by running the CLI, before the tests.
