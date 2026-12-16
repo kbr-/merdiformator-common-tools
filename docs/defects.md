@@ -1153,3 +1153,9 @@ What went right, kept to be done again.
 - [D-0133] faceswap-tooling; reasoning; open: Declared defects=shell:647000 at 22:37:03, as if
   logging waited on the trial of the reference, four seconds after correcting a false statement in
   the documentation and not logging it: the error of D-0126 again.
+
+- [D-0134] faceswap-tooling; result; fixed: Head swap, seen from behind: the background that no
+  frame shows was filled nearly black, dark patches beside the new head (frame 315, under the chin
+  in 210). Check: the collected background itself, brightened, before any layer goes over it.
+  Fixed: the hole is grown 51 px over the rim the old hair darkens, and filled from above the
+  shoulders only; seen on the collected background of the Richmond clip
