@@ -1377,3 +1377,9 @@ What went right, kept to be done again.
   hour before, says an entry is made when the defect is seen and before the fix. Nothing outside the
   agent enforces it. Check: the call after a failed or useless one is its entry, before the work
   goes on.
+
+- [D-0175] merdiformator-common-tools; reasoning; open: Proposed to undo the change in the settings
+  as the first remedy for the refused declarations: that would bring back a hook that does nothing
+  before every Bash command, only for its side effect to hide the fault in the checker, which reads
+  a record that may not be there yet. Check: the remedy goes to the part that is wrong, not to the
+  change that uncovered it.
