@@ -989,3 +989,9 @@ What went right, kept to be done again.
   background with work left: the README described the declaration in two places and only one had
   been corrected. The stop hook blocked and was right.
   Fixed: the README entry of merdiformator-idle corrected with the same commit
+
+- [D-0105] webm-avif-tooling; reasoning; open: Told the user "confirmed" that the stop of 21:54:11
+  passed on an old declaration, without checking that its tasks were still in flight; the process
+  list printed at 21:54:31 was already empty. The timeline, read afterwards, shows the monitor
+  ending at 21:54:28, after the stop. Check: a claim that a hook missed work names the tasks and
+  shows them alive at that moment.
