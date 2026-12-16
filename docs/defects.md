@@ -341,6 +341,10 @@ others at every review.
 
 ### Fixed
 
+- [D-0016] Streaming transcript tests expected an empty record from an empty line, and fed
+  idle_since_block records oldest first after it was made to take them newest first.
+  Fixed: both readers skip empty lines; the idle test reverses its records
+
 - [D-0015] A stop hook test's tool shell was bash -c with one command last, which bash execs, so the
   shell vanished from the process list and the test failed for the test's sake.
   Fixed: the test shell runs pwd -P after the command, like Claude Code's
