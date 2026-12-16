@@ -1214,3 +1214,9 @@ What went right, kept to be done again.
   the command doing both was still running and its result unread, as a try "if it is still running":
   the error of D-0115 again. It was refused for another reason. Check: before done is written, the
   result is in an earlier call.
+
+- [D-0145] merdiformator-common-tools; result; open: merdiformator-idle called beside another call
+  in the same message answered "this call is not in the session's transcript" instead of naming the
+  error, a call beside the declaration. Likely the message was still being written and its records
+  not yet in the file; not checked. The declaration was refused, so nothing passed. Check: a
+  declaration with a call beside it is refused by that name.
