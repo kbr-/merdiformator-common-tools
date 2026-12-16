@@ -1078,3 +1078,8 @@ What went right, kept to be done again.
   which input the two versions differ. Check: before writing a test against a mutant, name an input
   on which it and the code give different answers.
   Fixed: the right case added in 617ea20, the mutant then caught
+
+- [D-0120] merdiformator-common-tools; reasoning; fixed: Ran the full test suite in a copy of the
+  repository while mutants were being written into that same copy, so its result could not be
+  trusted. Check: one copy serves one run at a time.
+  Fixed: the suite run again in the live repository before the commit
