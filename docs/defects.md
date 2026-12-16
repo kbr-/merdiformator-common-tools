@@ -742,3 +742,7 @@ What went right, kept to be done again.
 - [D-0067] merdiformator-common-tools; reasoning; open: Wrote the fix of a defect logged in the same
   command under a guessed id (D-0067) instead of the one the add printed (D-0066); the CLI refused
   it, as no such entry existed.
+
+- [D-0068] webm-avif-tooling; reasoning; open: Ran sleep 15 in the foreground to wait for a run,
+  under the 5 s limit that moves any longer command to the background: the sleep itself went to the
+  background and the wait did nothing.
