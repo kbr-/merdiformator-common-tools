@@ -596,3 +596,8 @@ What went right, kept to be done again.
 - [D-0045] webm-avif-tooling; reasoning; fixed: Stopped with parallel work left (2026-12-16, while
   the guard's tests ran): the README the user asked about did not wait on the guard.
   Fixed: the stop hook blocked the stop; the README draft was written then
+
+- [D-0046] merdiformator-common-tools; result; open: The rewritten defects guard took the source of
+  an input redirection for the program: in while read l; do ...; done < the log, the piece done <
+  log kept the log's name as its first word, and a plain reading would be denied. Found by its own
+  test before the commit.
