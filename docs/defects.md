@@ -278,6 +278,10 @@ others at every review.
   changing the log in place, though the log is append-only (D-0030 was so moved). Check: every write
   of the CLI only appends; the old log is a prefix of the new one, checked in the code.
 
+- [D-0034] Designed and built merdiformator-defects fix (de731a1) as a command that rewrites
+  existing entries, for a log meant to be a graveyard of errors that only grows: a mutating
+  operation nobody asked for, made at design time.
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
