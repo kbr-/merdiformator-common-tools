@@ -67,6 +67,10 @@ vague after: Gamma(66.5, 22.001); mean r 3.02, 95% [2.34, 3.79]; work per task u
     φ = G (D → F L)
     M ⊨ E F (D ∧ G ¬L)
 
+[`docs/clock.md`](docs/clock.md):
+
+    Tₖ = { τ(oᵢ) : i ≤ k, τ(oᵢ) defined }
+
 ## Checks
 
 `uv run mypy` and `uv run pytest` pass before every commit. Except `e79b410`.
