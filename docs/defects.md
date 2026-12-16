@@ -1094,3 +1094,8 @@ What went right, kept to be done again.
   several files changed one after another: a version that compared a trace with the first change
   instead of the last passed them. Hidden until now as a clause of D-0118.
   Fixed: the case added in 617ea20
+
+- [D-0123] merdiformator-common-tools; result; fixed: The tests of the certificate did not cover
+  several traces of one kind: a version that kept the first run of the tests instead of the last
+  passed them. Hidden until now as a clause of D-0118.
+  Fixed: the case added in 617ea20
