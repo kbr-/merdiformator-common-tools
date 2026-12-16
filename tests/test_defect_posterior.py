@@ -66,7 +66,8 @@ def test_the_session_of_2026_12_16(capsys: pytest.CaptureFixture[str]) -> None:
     main(["--deliveries", "8", "--defects", "5"])
     rows = capsys.readouterr().out.splitlines()[2:]
     assert [row.split()[0] for row in rows] == ["uniform", "kind", "harsh"]
-    assert [row.split()[-1] for row in rows] == ["0.746", "0.166", "0.975"]
+    assert [row.split()[-3] for row in rows] == ["0.746", "0.166", "0.975"]
+    assert [row.split("]")[-2].split("[")[-1] for row in rows] == ["0.30, 0.86", "0.18, 0.62", "0.50, 0.90"]
 
 
 def test_invalid_input_is_refused() -> None:
@@ -77,6 +78,35 @@ def test_invalid_input_is_refused() -> None:
     for bad in ("1,1", "x=1", "x=a,b", "=1,1", "x=0,1"):
         with pytest.raises(Exception):
             parse_prior(bad)
-    for argv in (["--deliveries", "3", "--defects", "4"], ["--deliveries", "3", "--defects", "1", "--threshold", "1"]):
+    with pytest.raises(ValueError):
+        Beta(1, 1).interval(1.0)
+    for argv in (["--deliveries", "3", "--defects", "4"], ["--deliveries", "3", "--defects", "1", "--threshold", "1"],
+                 ["--deliveries", "3", "--defects", "1", "--level", "0"]):
         with pytest.raises(SystemExit):
             main(argv)
+
+
+levels = st.floats(0.5, 0.99)
+
+
+@given(shape, shape, levels)
+def test_the_interval_holds_its_level_split_evenly(a: float, b: float, level: float) -> None:
+    low, high = Beta(a, b).interval(level)
+    assert 0.0 <= low <= high <= 1.0
+    tail = (1 - level) / 2
+    assert isclose(regularized_beta(low, a, b), tail, abs_tol=1e-6)
+    assert isclose(regularized_beta(high, a, b), 1 - tail, abs_tol=1e-6)
+
+
+def test_the_uniform_interval() -> None:
+    low, high = Beta(1, 1).interval(0.95)
+    assert isclose(low, 0.025, abs_tol=1e-9) and isclose(high, 0.975, abs_tol=1e-9)
+
+
+@given(st.integers(1, 30), st.data())
+def test_more_evidence_at_the_same_rate_narrows_the_interval(n: int, data: st.DataObject) -> None:
+    k = data.draw(st.integers(0, n))
+    prior = Beta(1, 1)
+    few = posterior(prior, n, k).interval(0.95)
+    many = posterior(prior, 4 * n, 4 * k).interval(0.95)
+    assert many[1] - many[0] < few[1] - few[0]

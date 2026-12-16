@@ -4,7 +4,9 @@ The unknown is p, the probability that a piece of work the agent hands over as d
 defect the user has to catch. With a Beta(a, b) prior on p and k such defects in n deliveries
 (k ~ Binomial(n, p)), the posterior is Beta(a + k, b + n - k). The program reports, for each prior,
 the posterior mean of p and P(p > threshold): with the default threshold 0.5, the probability that
-the agent breaks more often than it delivers.
+the agent breaks more often than it delivers, and an equal-tailed credible interval for p (95% by
+default): the Bayesian counterpart of a confidence interval, p lies in it with that probability
+under the posterior.
 
 The tail of a Beta distribution is computed exactly, from the regularized incomplete beta function
 by its continued fraction (Lentz's method), not by numerical integration.
@@ -34,6 +36,25 @@ class Beta:
     def tail(self, threshold: float) -> float:
         """P(p > threshold) for p ~ Beta(a, b)."""
         return 1.0 - regularized_beta(threshold, self.a, self.b)
+
+    def quantile(self, q: float) -> float:
+        """The x with P(p <= x) = q, by bisection on the CDF (which rises): to 1e-12."""
+        if not 0.0 <= q <= 1.0:
+            raise ValueError(f"q must lie in [0, 1], got {q}")
+        low, high = 0.0, 1.0
+        while high - low > 1e-12:
+            middle = (low + high) / 2.0
+            if regularized_beta(middle, self.a, self.b) < q:
+                low = middle
+            else:
+                high = middle
+        return (low + high) / 2.0
+
+    def interval(self, level: float) -> tuple[float, float]:
+        """The equal-tailed credible interval holding ``level`` of the probability."""
+        if not 0.0 < level < 1.0:
+            raise ValueError(f"level must lie strictly between 0 and 1, got {level}")
+        return self.quantile((1.0 - level) / 2.0), self.quantile((1.0 + level) / 2.0)
 
 
 def regularized_beta(x: float, a: float, b: float) -> float:
@@ -87,15 +108,21 @@ def parse_prior(text: str) -> tuple[str, Beta]:
         raise argparse.ArgumentTypeError(str(error)) from error
 
 
-def report(priors: list[tuple[str, Beta]], deliveries: int, defects: int, threshold: float) -> str:
-    rows = [f"{defects} defects caught by the user in {deliveries} deliveries; "
-            f"P(p > {threshold:g}) is the probability that the agent breaks more often than it delivers"
-            if threshold == 0.5 else f"{defects} defects caught by the user in {deliveries} deliveries",
-            f"{'prior':<10} {'Beta prior':<16} {'P before':>8} {'Beta posterior':<18} {'mean p':>6} {'P after':>8}"]
+def report(priors: list[tuple[str, Beta]], deliveries: int, defects: int, threshold: float,
+           level: float = 0.95) -> str:
+    share = f"{level * 100:g}%"
+    rows = [f"{defects} defects caught by the user in {deliveries} deliveries"
+            + (f"; P(p > {threshold:g}) is the probability that the agent breaks more often than it delivers"
+               if threshold == 0.5 else ""),
+            f"{'prior':<10} {'Beta prior':<16} {'P before':>8} {share + ' before':>16} {'Beta posterior':<18} "
+            f"{'mean p':>6} {'P after':>8} {share + ' after':>16}"]
     for name, prior in priors:
         after = posterior(prior, deliveries, defects)
+        before_low, before_high = prior.interval(level)
+        low, high = after.interval(level)
         rows.append(f"{name:<10} {f'Beta({prior.a:g},{prior.b:g})':<16} {prior.tail(threshold):>8.3f} "
-                    f"{f'Beta({after.a:g},{after.b:g})':<18} {after.mean:>6.2f} {after.tail(threshold):>8.3f}")
+                    f"{f'[{before_low:.2f}, {before_high:.2f}]':>16} {f'Beta({after.a:g},{after.b:g})':<18} "
+                    f"{after.mean:>6.2f} {after.tail(threshold):>8.3f} {f'[{low:.2f}, {high:.2f}]':>16}")
     return "\n".join(rows)
 
 
@@ -106,13 +133,17 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--prior", type=parse_prior, action="append",
                         help=f"a prior NAME=A,B, repeatable (default: {' '.join(DEFAULT_PRIORS)})")
     parser.add_argument("--threshold", type=float, default=0.5, help="report P(p > threshold) (default 0.5)")
+    parser.add_argument("--level", type=float, default=0.95,
+                        help="probability held by the credible interval of p (default 0.95)")
     args = parser.parse_args(argv)
     if not 0.0 < args.threshold < 1.0:
         parser.error("--threshold must lie strictly between 0 and 1")
+    if not 0.0 < args.level < 1.0:
+        parser.error("--level must lie strictly between 0 and 1")
     if not 0 <= args.defects <= args.deliveries:
         parser.error("need 0 <= --defects <= --deliveries")
     priors: list[tuple[str, Beta]] = args.prior or [parse_prior(p) for p in DEFAULT_PRIORS]
-    sys.stdout.write(report(priors, args.deliveries, args.defects, args.threshold) + "\n")
+    sys.stdout.write(report(priors, args.deliveries, args.defects, args.threshold, args.level) + "\n")
 
 
 if __name__ == "__main__":
