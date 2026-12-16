@@ -1370,3 +1370,10 @@ What went right, kept to be done again.
   as D-0167 and D-0168, with the invented second named beside them as if it were in there; it was
   not, nor were the two failed measurements. The user had to ask whether the defects were written
   down.
+
+- [D-0174] merdiformator-common-tools; reasoning; open: Did not log defects as they came: the failed
+  script, the useless measurement and the invented second were each seen, worked around and passed
+  over, and went into the log only after the user asked. AGENTS.md, written by the same agent an
+  hour before, says an entry is made when the defect is seen and before the fix. Nothing outside the
+  agent enforces it. Check: the call after a failed or useless one is its entry, before the work
+  goes on.
