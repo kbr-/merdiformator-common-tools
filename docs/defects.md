@@ -1327,3 +1327,8 @@ What went right, kept to be done again.
   seen_by waits 1 s. It comes and goes: most declarations before 22:11 UTC passed. Check: a
   declaration is found by its call-started record, with a transcript that has no assistant record
   for it yet.
+
+- [D-0166] webm-avif-tooling; reasoning; open: Progress of the Wan stage stated without counting:
+  "two of three segments, the last one running" was told twice from the step bars alone, and the run
+  then went on for minutes more. Check: the number of segments is worked out from the frames before
+  a time is given.
