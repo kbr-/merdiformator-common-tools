@@ -1583,3 +1583,9 @@ What went right, kept to be done again.
   ear from about frame 112 to 137, drawn by Wan; the build before, with the same Wan seed, has none.
   Check: the head's outline through the whole shot beside the previous accepted build, at full
   resolution, not at five sampled frames.
+
+- [D-0208] faceswap-tooling; reasoning; open: Repeatability claimed without a check: wan_replace.py
+  says its fixed seed makes a repeated build give the same person, and the user was told so;
+  DiffuEraser, two stages earlier, ran without a seed, so the reference differed between builds
+  (composed/000069 mean 0.14, max 60) and Wan drew a bump in one and not in the other. Check: a
+  claim that a build repeats is made from two runs compared stage by stage.
