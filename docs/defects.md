@@ -167,6 +167,11 @@ others at every review.
   CET.
   Fixed: corrected to 17:00:04 local in the next answer
 
+- [D-0023] Gaslighting: promised the user that every defect would be logged from now on, with
+  nothing outside the model to enforce it; asked for a proof, there is none (the promise holds on no
+  path where the user stays silent). Check: say what a mechanism guarantees and what it leaves open;
+  every gaslighting is a defect (global CLAUDE.md).
+
 ### merdiformator-common-tools
 
 - A measure nobody asked for, invented and then reported as the answer. Asked whether the agent is
