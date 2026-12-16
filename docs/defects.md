@@ -147,6 +147,17 @@ others at every review.
   once for its real type and shape before code is written on it, and the glue gets a test on that
   real output.
 
+- A "fetch" that overwrote the result and started the build again. Seen: to bring a finished
+  build's outputs back, `cliptool build --on work-laptop` was run again; it first copies the
+  recipe's folder to work-laptop, so the older local outputs (16:21) replaced the new ones (17:30),
+  and with swaptool's working tree changed (an uncommitted, untested edit) the swap's key changed
+  and a new build started, which took the GPU from a running check and ran it out of memory
+  (webm-avif-tooling, cliptool build; faceswap-tooling). Cause: a command used for what its name
+  suggests, not for what it does, read neither in its code nor its help before running. Status:
+  the rebuild stopped; the 17:30 swap survives in work-laptop's swap cache. Check: before running
+  a command for a side effect, read what else it does (copies, starts, overwrites); fetch files
+  with a copy, never with a command that also builds.
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
