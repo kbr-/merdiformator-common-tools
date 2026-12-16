@@ -1464,3 +1464,10 @@ What went right, kept to be done again.
 - [D-0193] merdiformator-common-tools; reasoning; open: The replay parsed up to 6000 records again
   for each of 87 calls, some half a million in all, where one pass would have done. The user had to
   point at its cost.
+
+- [D-0194] merdiformator-common-tools; result; fixed: The new wait for the appended lines took the
+  size of the file afresh after each line it found, so a call appended in between would have been
+  skipped and waited for without end. Check: a reader goes on from where it stopped reading, not
+  from where the file ends now.
+  Fixed: found on rereading, in the copy, before any commit: the wait goes on from the line it has
+  read
