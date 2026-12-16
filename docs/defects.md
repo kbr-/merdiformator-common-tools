@@ -783,3 +783,8 @@ What went right, kept to be done again.
   about 6 of 255 levels): what lies behind the hair shows in no frame, so nothing is cleared. Seen
   at full size beside the source (frames 170, 240, 300); 170 has no mask at all. Check: the back of
   the head at full size beside the source, the hair outline compared.
+
+- [D-0075] merdiformator-common-tools; reasoning; open: Assumed the answer must be a decimal number:
+  asked not to round, the agent offered only ways to print decimals (shortest float, arbitrary
+  precision with bounds) and asked the user to pick one, when the exact answer needs no decimal at
+  all: 1 − P(a, x) with a and x exact fractions.
