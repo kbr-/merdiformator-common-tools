@@ -1,6 +1,6 @@
 # Plan: deklaracja „nic do roboty” z certyfikatem
 
-Stan: plan, nic nie zbudowane. Podstawa: D-0102 i `docs/claims.md`.
+Stan: zbudowane (`merdiformator_tools.certificate`). Podstawa: D-0102 i `docs/claims.md`.
 
 **Cel:** fałszywa albo niesprawdzona deklaracja dostaje SPIERDALAJ z nazwą błędu. Morda podaje dane, nie dowody.
 
@@ -17,9 +17,11 @@ Stan: plan, nic nie zbudowane. Podstawa: D-0102 i `docs/claims.md`.
 5. **Id zadania** musi być na liście trwających.
 6. **Rewizja:** stop hook unieważnia deklarację, jeśli po niej skończyło się zadanie albo poszło inne wywołanie. Dalej jedna deklaracja to jeden stop.
 
+Odczyt transkryptu jest lokalny: od końca, rekord po rekordzie, do ostatniej wiadomości użytkownika, a w stop hooku tylko do deklaracji.
+
 ## Kiedy co
 - Odmowa: „SPIERDALAJ.” + nazwa błędu + co zrobić.
-- Automatyczny defekt tylko wtedy, gdy claim jest obalony: wskazane zadanie nie istnieje albo morda widziała już jego koniec. Brak śladu to nie dowód fałszu, więc sama odmowa.
+- Automatyczny defekt tylko wtedy, gdy claim jest obalony: wskazane zadanie nie trwa, a morda widziała już jego koniec albo od ostatniej wiadomości użytkownika nic go nie pokazało. Brak śladu to nie dowód fałszu, więc sama odmowa.
 
 ## Kroki
 1. Czysta funkcja `check(certyfikat, zadania, zdarzenia) → błędy` w nowym `certificate.py`, czytanie transkryptu osobno.

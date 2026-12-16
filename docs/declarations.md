@@ -69,9 +69,8 @@ the hook to see every task.
 
 ## What does not
 
-With R, "the reason given is true":
+With R, "what the declaration says is true":
 
     M ⊨ E F (D ∧ ¬R)
 
-Nothing checks R. The witness is D-0102. The session now has to say it again for every stop; it
-does not have to mean it.
+The witness is D-0102. A certificate now catches some of ¬R, not all: `claims.md`.

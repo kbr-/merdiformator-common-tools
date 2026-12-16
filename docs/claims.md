@@ -90,12 +90,24 @@ A lie would be Says a ∧ K ¬a at the moment of saying. For T that is excluded 
 was not in Cₖ. For N nothing in the record shows the session knew of d. It did not know, and said it
 did.
 
-## What does not hold
+## What holds now, and what does not
 
-Nothing enforces either formula of "What should have been". The hook compares the declared tasks
-with the running ones; it reads neither T nor N:
+When this was written the hook compared the declared tasks with the running ones and read neither T
+nor N. Since then a declaration carries a certificate (`merdiformator_tools.certificate`): for each
+q of docs, tests, diff, commit, defects, an answer, `done`, `none` or the id of a task. Against the
+errors, by the code, under A1 of `guarantees.md`:
 
-    M ⊨ E F (Says N ∧ ¬K N ∧ ¬N)
+- 1: T cannot be said. The tasks in flight are read off the machine, and no free text is taken.
+- 2: refused, when anything else is in the call or beside it, or a task's end has not been
+  delivered yet.
+- 3: the list is fixed, five questions, and not the session's own. `done` needs a trace: a call of
+  that kind since the user's last message.
+- 4: the task named must be in flight. That the work needs it is not checked.
+- 5: a task that ends, or a call made, after the declaration makes it void.
 
-What the session can do: read the results first, declare in a later call, and write the list that N
-quantifies over.
+What stays open is N itself:
+
+    M ⊨ E F (Says N ∧ ¬N)
+
+A false `none` passes, a need named where there is none passes, a trace can be left for show (any
+call that names a `.md` file is one for docs), and work outside the five questions is not asked for.

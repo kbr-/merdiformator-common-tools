@@ -16,25 +16,35 @@ A task in flight is seen three ways, each giving its id:
   TaskStop) is written down at or after its own last message.
 
 A declaration says, for one set of tasks in flight, that the session has nothing to do while they
-run, and why. It is appended to ``<state>/idle/<session>.jsonl`` (``<state>`` is
+run, with a certificate that ``merdiformator_tools.certificate`` has checked. It is appended to ``<state>/idle/<session>.jsonl`` (``<state>`` is
 ``$MERDIFORMATOR_STATE`` or ``~/.local/state/merdiformator``), never changed, so each one can be
 checked afterwards. It lets one stop through, and only while the set of tasks in flight is the one it
-names; that stop spends it, which is appended too, so the next stop needs a declaration of its own.
+names and nothing has happened since; that stop spends it, which is appended too, so the next stop
+needs a declaration of its own.
 
 Only the descendants of the Claude Code process are looked at, not the whole machine.
 """
 
 from collections.abc import Iterable, Iterator
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
 import re
 import sys
+import time
+from typing import NoReturn
+
+from merdiformator_tools.certificate import TRACES, Refusal, Seen, check, look, parse
+from merdiformator_tools.defects import Inconsistent, add, default_paths
+from merdiformator_tools.transcript import backwards
 
 MESSAGE = ("Zgodnie z zasadami z agents.md, jesli masz rownolegle prace do wykonania, wykonujesz ja w tym "
            "momencie, mordo.")
 DECLARE = "uv run --project ~/dev/merdiformator-common-tools merdiformator-idle"
+USAGE = (f"`{DECLARE} {' '.join(f'{q}=…' for q in TRACES)}`, osobnym wywołaniem; każda odpowiedź to `done`, `none` "
+         "(nie dotyczy) albo id zadania w locie, na które to czeka.")
 SNAPSHOT = "/shell-snapshots/snapshot-"
 JOBS = Path.home() / ".claude" / "jobs"
 
@@ -268,48 +278,67 @@ def declarations(session: str, state: Path = STATE) -> Path:
     return state / "idle" / f"{session}.jsonl"
 
 
-def declare(session: str, tasks: frozenset[str], reason: str, state: Path = STATE) -> None:
-    """Append a declaration: nothing to do while exactly ``tasks`` are in flight, because ``reason``."""
-    if not session or not tasks or not reason.strip():
-        raise ValueError("a declaration needs a session, tasks in flight and a reason")
+@dataclass(frozen=True)
+class Declaration:
+    tasks: frozenset[str]
+    call: str  # the id of the call that made it
+
+
+def append(session: str, record: dict[str, object], state: Path) -> None:
     path = declarations(session, state)
     path.parent.mkdir(parents=True, exist_ok=True)
-    record = {"at": datetime.now(timezone.utc).isoformat(), "tasks": sorted(tasks), "reason": " ".join(reason.split())}
     with path.open("a") as log:
-        log.write(json.dumps(record, ensure_ascii=False) + "\n")
+        log.write(json.dumps({"at": datetime.now(timezone.utc).isoformat(), **record}, ensure_ascii=False) + "\n")
+
+
+def declare(session: str, declaration: Declaration, answers: dict[str, str], state: Path = STATE) -> None:
+    """Append a declaration: nothing to do while exactly its tasks are in flight, with its certificate."""
+    append(session, {"tasks": sorted(declaration.tasks), "call": declaration.call, "answers": answers}, state)
 
 
 def spend(session: str, state: Path = STATE) -> None:
     """Append that the session's last declaration has let its one stop through."""
-    with declarations(session, state).open("a") as log:
-        log.write(json.dumps({"at": datetime.now(timezone.utc).isoformat(), "spent": True}) + "\n")
+    append(session, {"spent": True}, state)
 
 
-def declared(session: str, state: Path = STATE) -> frozenset[str] | None:
-    """The set of tasks the session's last declaration names, or None if it made none or a stop
-    has spent it."""
+def declared(session: str, state: Path = STATE) -> Declaration | None:
+    """The session's last declaration, or None if it made none or a stop has spent it."""
     last = None
     for line in forwards(declarations(session, state)):
         try:
             record = json.loads(line)
         except ValueError:
             continue
-        if isinstance(record, dict) and isinstance(record.get("tasks"), list):
-            last = frozenset(str(t) for t in record["tasks"])
-        elif isinstance(record, dict) and record.get("spent") is True:
+        if not isinstance(record, dict):
+            continue
+        if isinstance(record.get("tasks"), list) and isinstance(record.get("call"), str):
+            last = Declaration(frozenset(str(t) for t in record["tasks"]), record["call"])
+        elif record.get("spent") is True:
             last = None
     return last
 
 
-def decision(tasks: frozenset[str], declaration: frozenset[str] | None) -> dict[str, str] | None:
+def command_of(cmdline: str) -> str:
+    """The command a tool shell runs, out of the line Claude Code wraps it in."""
+    return " ".join(cmdline.partition("&& eval ")[2].rpartition("&& pwd -P")[0].replace("'\"'\"'", "'").split())
+
+
+def listing(tasks: frozenset[str]) -> str:
+    """The tasks in flight, a line each, a shell with its command."""
+    commands = {f"shell:{pid}": command_of(cmdline) for pid, cmdline, _ in
+                shells_of(int(t.partition(":")[2]) for t in tasks if t.startswith("shell:"))}
+    return "\n".join(f"  {t}  {commands.get(t, '')[:120]}".rstrip() for t in sorted(tasks))
+
+
+def decision(tasks: frozenset[str], declaration: Declaration | None, overtaken: bool = False) -> dict[str, str] | None:
     """Block every stop while tasks are in flight, unless the session declared, for exactly these
-    tasks, that it has nothing to do."""
-    if not tasks or declaration == tasks:
+    tasks, that it has nothing to do, and nothing has happened since (``overtaken``)."""
+    if not tasks or (declaration is not None and declaration.tasks == tasks and not overtaken):
         return None
+    void = " Twoja deklaracja jest nieważna: po niej skończyło się zadanie albo poszło inne wywołanie." if overtaken else ""
     return {"decision": "block",
-            "reason": f"{MESSAGE} Jeśli naprawdę nie masz nic do zrobienia równolegle, powiedz to formalnie: "
-                      f"`{DECLARE} \"na co czekasz i dlaczego nic innego\"`; deklaracja dotyczy zadań "
-                      f"{', '.join(sorted(tasks))} i przepuszcza jeden stop."}
+            "reason": f"{MESSAGE}{void} Jeśli naprawdę nie masz nic do zrobienia równolegle, powiedz to formalnie: "
+                      f"{USAGE} Deklaracja przepuszcza jeden stop. Zadania w locie:\n{listing(tasks)}"}
 
 
 def transcript_of(session: str) -> str | None:
@@ -317,19 +346,49 @@ def transcript_of(session: str) -> str | None:
     return str(found[0]) if found else None
 
 
-def main_idle(argv: list[str] | None = None) -> None:
-    """merdiformator-idle REASON: declare, for the next stop only, that this session has nothing to
-    do while its current tasks run."""
-    import argparse
-    parser = argparse.ArgumentParser(prog="merdiformator-idle", description=main_idle.__doc__)
-    parser.add_argument("reason", help="what the session waits on, and why there is nothing else to do")
-    args = parser.parse_args(argv)
+def seen_by(transcript: str, named: Iterable[str]) -> Seen | None:
+    """``look``, given up to a second for the declaring call to reach the transcript."""
+    for _ in range(10):
+        seen = look(backwards(Path(transcript)), named)
+        if seen is not None:
+            return seen
+        time.sleep(0.1)
+    return None
+
+
+def refuse(refusals: list[Refusal], tasks: frozenset[str]) -> NoReturn:
+    """Say each error, record those that are defects, and end."""
+    lines = []
+    for r in refusals:
+        line = f"SPIERDALAJ. {r.name}: {r.todo}."
+        if r.defect is not None:
+            try:
+                line += f" Zapisane jako {add(default_paths(), 'merdiformator-common-tools', r.defect, reasoning=True)}."
+            except (Inconsistent, ValueError, OSError) as error:
+                line += f" Nie dało się zapisać defektu: {error}."
+        lines.append(line)
+    sys.exit("\n".join([*lines, "Zadania w locie:", listing(tasks)]))
+
+
+def main_idle() -> None:
+    """merdiformator-idle QUESTION=ANSWER...: declare, for the next stop only, that this session has
+    nothing to do while its current tasks run."""
     session = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
-    if not session:
-        sys.exit("merdiformator-idle: run it from a Claude Code session (no CLAUDE_CODE_SESSION_ID)")
-    tasks = tasks_in_flight(session, transcript_of(session))
+    transcript = transcript_of(session) if session else None
+    if transcript is None:
+        sys.exit("merdiformator-idle: run it from a Claude Code session (no session id, or no transcript)")
+    tasks = tasks_in_flight(session, transcript)
     if not tasks:
         print("nothing in flight: no declaration needed")
         return
-    declare(session, tasks, args.reason)
-    print(f"declared for {', '.join(sorted(tasks))}")
+    answers = parse(sys.argv[1:])
+    if answers is None:
+        refuse([Refusal("To nie jest certyfikat", USAGE.rstrip("."))], tasks)
+    seen = seen_by(transcript, answers.values())
+    if seen is None:
+        sys.exit("merdiformator-idle: this call is not in the session's transcript")
+    refusals = check(answers, tasks, seen)
+    if refusals:
+        refuse(refusals, tasks)
+    declare(session, Declaration(tasks, seen.call), answers)
+    print(f"declared for:\n{listing(tasks)}")

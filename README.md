@@ -32,7 +32,7 @@ vague after: Gamma(125.5, 33.001); mean r 3.80, 95% [3.17, 4.50]; work per task 
 | Hook | When | Says |
 |---|---|---|
 | `moved_to_background.py` | a command runs 5 s in the foreground | Jesteś upośledzony? |
-| `background_work.py` | every stop while work runs in the background, unless `merdiformator-idle "why"` declared nothing to do for exactly those tasks; one declaration, one stop | Zgodnie z zasadami z agents.md, jesli masz rownolegle prace do wykonania, wykonujesz ja w tym momencie, mordo. |
+| `background_work.py` | every stop while work runs in the background, unless `merdiformator-idle` declared nothing to do for exactly those tasks, and nothing has happened since; one declaration, one stop | Zgodnie z zasadami z agents.md, jesli masz rownolegle prace do wykonania, wykonujesz ja w tym momencie, mordo. |
 | `defects_guard.py` | a hand on the graveyard | SPIERDALAJ. Jesteś upośledzony? Kolejny defekt BTW. |
 | `impairment.py` | Jesteś upośledzony? | Odpowiedz tymi trzema zdaniami, dosłownie, każde w osobnej linii: |
 
@@ -65,7 +65,8 @@ vague after: Gamma(125.5, 33.001); mean r 3.80, 95% [3.17, 4.50]; work per task 
 
 - `merdiformator-defects add | fix | deliver | stats | answer | check | init`: the only hand allowed
   on the graveyard. Locked, atomic, append-only, committed.
-- `merdiformator-idle "why"`: the one way out of the stop hook's loop: a declaration, appended and
+- `merdiformator-idle docs=… tests=… diff=… commit=… defects=…`: the one way out of the stop hook's
+  loop: `done`, `none` or the task it waits on, five times, checked; a declaration, appended and
   kept, that there is nothing to do while exactly the tasks now in flight run. Good for one stop.
 - `editor-probe`: whether a tool call opens an editor, asked of a Claude Code session in a detached
   tmux, every editor a stub. Nobody at the screen.

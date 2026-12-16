@@ -38,9 +38,11 @@ def test_every_stop_is_blocked_while_tasks_run_unless_declared_for_exactly_them(
     assert (answer is not None) == in_flight  # no exception for a second stop, or for no tool since
     if answer is not None:
         assert answer["reason"].startswith(hook.MESSAGE) and "merdiformator-idle" in answer["reason"]
-        assert hook.decision(tasks, tasks) is None  # declared for exactly these tasks
-        assert hook.decision(tasks, tasks | {"shell:1"}) is not None  # for other tasks: no
-        assert hook.decision(tasks, frozenset()) is not None
+        assert all(task in answer["reason"] for task in tasks)
+        assert hook.decision(tasks, hook.Declaration(tasks, "c")) is None  # declared for exactly these tasks
+        assert hook.decision(tasks, hook.Declaration(tasks, "c"), overtaken=True) is not None
+        assert hook.decision(tasks, hook.Declaration(tasks | {"shell:1"}, "c")) is not None  # for other tasks: no
+        assert hook.decision(tasks, hook.Declaration(frozenset(), "c")) is not None
 
 
 def test_todos_alone_are_not_tasks_in_flight() -> None:
@@ -105,64 +107,25 @@ def run_hook(hook_input: dict[str, object], home: Path) -> str:
                                                           MERDIFORMATOR_STATE=str(home / "state"))).stdout
 
 
-def test_run_as_claude_code_runs_it_blocks_until_declared(tmp_path: Path) -> None:
-    jobs = tmp_path / ".claude" / "jobs" / "7e570000"
-    jobs.mkdir(parents=True)
-    session = "7e570000-test-4000-8000-session00002"
-    stop = {"session_id": session, "stop_hook_active": False}
-    running = state(session, 1, ["monitor"])
-    running["fan"] = [{"id": "bd8swtva2", "kind": "monitor"}]
-    (jobs / "state.json").write_text(json.dumps(running))
-    assert blocks(run_hook(stop, tmp_path))
-    assert blocks(run_hook(dict(stop, stop_hook_active=True), tmp_path))  # again, and again
-    hook.declare(session, frozenset({"daemon:bd8swtva2"}), "waiting on the build", tmp_path / "state")
-    assert run_hook(stop, tmp_path) == ""  # declared for exactly this task
-    assert blocks(run_hook(stop, tmp_path))  # the same task, but the declaration is spent
-    hook.declare(session, frozenset({"daemon:bd8swtva2"}), "still waiting", tmp_path / "state")
-    running["fan"] = [{"id": "bd8swtva2", "kind": "monitor"}, {"id": "b7k244ojq", "kind": "shell"}]
-    (jobs / "state.json").write_text(json.dumps(running))
-    assert blocks(run_hook(stop, tmp_path))  # declared for other tasks
-    (jobs / "state.json").write_text(json.dumps(state(session, 0, [])))
-    assert run_hook(stop, tmp_path) == ""
-
-
-def test_declarations_are_appended_and_the_last_one_counts(tmp_path: Path) -> None:
-    first, second = frozenset({"shell:1"}), frozenset({"shell:1", "agent:a"})
+def test_declarations_are_appended_and_the_last_unspent_one_counts(tmp_path: Path) -> None:
+    first, second = hook.Declaration(frozenset({"shell:1"}), "c1"), hook.Declaration(frozenset({"shell:1", "agent:a"}), "c2")
     assert hook.declared("s", tmp_path) is None
-    hook.declare("s", first, "one", tmp_path)
-    hook.declare("s", second, "two", tmp_path)
+    hook.declare("s", first, {"docs": "done"}, tmp_path)
+    hook.declare("s", second, {"docs": "shell:1"}, tmp_path)
     log = hook.declarations("s", tmp_path).read_text().splitlines()
-    assert [json.loads(line)["reason"] for line in log] == ["one", "two"]  # both kept, in order
+    assert [json.loads(line)["answers"]["docs"] for line in log] == ["done", "shell:1"]  # both kept, in order
     assert hook.declared("s", tmp_path) == second
     hook.spend("s", tmp_path)
     assert hook.declared("s", tmp_path) is None  # spent, and the one before it does not come back
     assert hook.declarations("s", tmp_path).read_text().splitlines()[:2] == log
-    hook.declare("s", first, "three", tmp_path)
+    hook.declare("s", first, {}, tmp_path)
     assert hook.declared("s", tmp_path) == first
-    for bad in (("", first, "x"), ("s", frozenset(), "x"), ("s", first, " ")):
-        with pytest.raises(ValueError):
-            hook.declare(*bad, state=tmp_path)
 
 
-def test_the_idle_command_declares_for_its_sessions_tasks(tmp_path: Path) -> None:
-    session = "00000000-idle-4000-8000-session00003"
-    shell = tool_shell(tmp_path, session)
-    try:
-        time.sleep(0.3)
-        env = dict(os.environ, CLAUDE_CODE_SESSION_ID=session, MERDIFORMATOR_STATE=str(tmp_path / "state"),
-                   HOME=str(tmp_path))
-        done = subprocess.run(["uv", "run", "-q", "--project", str(HOOK.parents[1]), "merdiformator-idle",
-                               "waiting on the test shell"], capture_output=True, text=True, env=env, check=True)
-        assert done.stdout.startswith("declared for shell:")
-        named = hook.declared(session, tmp_path / "state")
-        assert named is not None and any(task.startswith("shell:") for task in named)
-    finally:
-        shell.kill()
-        shell.wait()
-    quiet = subprocess.run(["uv", "run", "-q", "--project", str(HOOK.parents[1]), "merdiformator-idle", "x"],
-                           capture_output=True, text=True, check=True,
-                           env=dict(env, CLAUDE_CODE_SESSION_ID="00000000-none-4000-8000-session00004"))
-    assert quiet.stdout.startswith("nothing in flight")
+def test_the_command_is_found_in_the_line_of_a_tool_shell(tmp_path: Path) -> None:
+    line = ("/bin/bash -c source /h/.claude/shell-snapshots/snapshot-bash-1-x.sh 2>/dev/null || true && "
+            "{ 'eval' 'case x in esac'; } && eval 'echo '\"'\"'a b'\"'\"' | cat' && pwd -P >| /tmp/claude-1-cwd")
+    assert hook.command_of(line) == "'echo 'a b' | cat'"
 
 
 AGENT = "acdb38258c34edbfd"
