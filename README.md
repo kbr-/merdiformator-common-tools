@@ -27,6 +27,14 @@ Tools shared by all projects.
     "timeout": 10 } ] } ] }
   ```
 
+## Programs
+
+- `uv run defect-posterior --deliveries N --defects K [--prior NAME=A,B ...] [--threshold T]`: a
+  Beta-Binomial model of an agent's defect rate p, the probability that work it hands over as done
+  carries a defect the user has to catch. For each prior Beta(A, B) (by default uniform 1,1, kind
+  2,8 and harsh 8,2) it prints the posterior Beta(A + K, B + N - K), its mean, and P(p > T) before
+  and after: with T = 0.5, the probability that the agent breaks more often than it delivers.
+
 ## Checks
 
 `uv run mypy` and `uv run pytest` pass before every commit.
