@@ -1417,3 +1417,8 @@ What went right, kept to be done again.
   when the name of the program and the word add stand on one line, so three entries made through a
   shell variable set on the line before (D=... then $D add) did not count and a true defects=done
   was refused. Check: entries made through a variable are a trace.
+
+- [D-0183] merdiformator-common-tools; reasoning; open: Replayed every call of merdiformator-idle
+  the two sessions had ever made to test one change, when the five declarations refused that evening
+  were the cases in question: verification theatre, hours after the user had named it. Check: a
+  replay takes the cases the change is about.
