@@ -664,3 +664,7 @@ What went right, kept to be done again.
   redirections, heredoc bodies by program), tests in test_guard_shell.py
 
 - [F-0008] fixes D-0052: systemMessage removed; the hook asks the agent to answer in its own message
+
+- [D-0055] webm-avif-tooling; reasoning; open: Stopped again on checks that were already done (the
+  README's mypy and tests finished in 6 s), minutes after logging the same defect as D-0054: the
+  lesson logged did not change the next step.
