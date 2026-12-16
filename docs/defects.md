@@ -1274,3 +1274,7 @@ What went right, kept to be done again.
   the script refused changed the guard and its tests in a copy of the repository, and one new test
   held the name of the log. The guard by text once more taking a name for a write, while it was
   being taken out.
+
+- [D-0157] merdiformator-common-tools; reasoning; open: Called merdiformator-idle beside another
+  call again, half an hour after logging that very thing in D-0145; refused. Check: the declaration
+  is the only call of its message.
