@@ -397,6 +397,12 @@ others at every review.
 
 ### Open
 
+- [D-0036] The defects guard denied an edit of the CLI's own source
+  (src/merdiformator_tools/defects.py) because the editing heredoc quoted the log's file name in a
+  docstring, and recorded it as D-0035, "Tried to change the defects log", which it was not: a
+  heredoc naming the file is judged a write to it. The entry stays (append-only); this one says it
+  was a false positive.
+
 - The stop hook (`hooks/background_work.py`) is not yet shown to see two kinds of background task
   in an ordinary (non-daemon) session: an MCP call moved to the background (an MCP task) and a
   Workflow run. Both run inside the Claude Code process, like an agent, and no file of their state
