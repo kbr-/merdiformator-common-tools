@@ -1441,3 +1441,7 @@ What went right, kept to be done again.
 - [D-0188] merdiformator-common-tools; result; open: The tests of the repaired checker did not cover
   a message whose id comes only with the second record of the declaring call: a version that dropped
   the id passed them.
+
+- [D-0189] merdiformator-common-tools; result; open: The tests of the repaired checker did not cover
+  a stop with the declaring call nowhere in the transcript: a version that let it through passed
+  them.
