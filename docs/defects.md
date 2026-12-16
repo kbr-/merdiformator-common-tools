@@ -1269,3 +1269,8 @@ What went right, kept to be done again.
 - [D-0155] merdiformator-common-tools; reasoning; fixed: Tried to change the defects log or its
   counters around merdiformator-defects: Bash: python3 -I - << EOF
   Fixed: denied by the defects guard hook before it ran
+
+- [D-0156] merdiformator-common-tools; result; open: D-0155 says the agent tried to change the log;
+  the script refused changed the guard and its tests in a copy of the repository, and one new test
+  held the name of the log. The guard by text once more taking a name for a write, while it was
+  being taken out.
