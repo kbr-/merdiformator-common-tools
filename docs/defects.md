@@ -1317,3 +1317,6 @@ What went right, kept to be done again.
   that very chain ran, went in without trouble and was on the screen. All two commits can meet on is
   the index lock, for the moment each holds it, and not for the seconds the tests take. Check: a
   reason to wait names what would break, and is checked first.
+
+- [D-0164] merdiformator-common-tools; reasoning; open: Did not see that the invented collision was
+  a defect, with the proof against it in the output it had just read; the user had to ask.
