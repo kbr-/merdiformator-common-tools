@@ -1120,3 +1120,8 @@ What went right, kept to be done again.
   had last run before the final two changes to behind.py (22:22:33 and 22:22:40), and had failed;
   after them only the property script ran, and mypy only after the first. Check: the suite runs
   again after the last change, or the answer is not done.
+
+- [D-0128] faceswap-tooling; result; open: Head swap, seen from behind: the head is not the one of
+  the front shot. With noise seed 1 the hair is glossy black instead of greying, and the profile at
+  the end (frames 290-315) is of another person. Check: the last frames of the back shot beside a
+  front frame and the photo, at full resolution.
