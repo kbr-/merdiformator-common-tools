@@ -253,6 +253,18 @@ def test_a_call_beside_the_declaration_is_refused(first: bool) -> None:
     assert names(errors(records, NONE, {"shell:1"})) == {"Odczyt i claim naraz"}
 
 
+@pytest.mark.parametrize("command, logs", [
+    ("uv run merdiformator-defects add --repo r x", True),
+    ('D="uv run -q merdiformator-defects"\n$D add --repo r x && git push', True),
+    ("cd r; D='uv run merdiformator-defects'; git status\n${D} add --repo r x", True),
+    ("D=merdiformator-defects\n$D check\ngit add x", False), ('D="merdiformator-defects"\nE=ls\n$E add', False),
+    ("uv run merdiformator-defects check\ngit add x", False)])
+def test_logging_a_defect_directly_or_through_a_variable(command: str, logs: bool) -> None:
+    answers = dict(NONE, defects="done")
+    found = errors([human(), call("c", command), result("c"), call("own", idle(answers))], answers, {"shell:1"})
+    assert (found == []) == logs
+
+
 def test_work_still_running_in_the_background_is_not_done() -> None:
     answers = dict(NONE, commit="done")
     edited = {"a.py": 1.0}

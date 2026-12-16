@@ -33,7 +33,9 @@ QUESTIONS = ("docs", "tests", "diff", "commit", "defects")
 TRACES = {  # for docs see ``opens_docs``, for tests ``TESTS``
     "diff": re.compile(r"\bgit\b.*\bdiff\b"),
     "commit": re.compile(r"\bgit\b.*\bcommit\b"),
-    "defects": re.compile(r"\bmerdiformator-defects\b.*\badd\b"),
+    # Called by its name, or through a variable that holds it: D="... merdiformator-defects", $D add.
+    "defects": re.compile(r"\bmerdiformator-defects\b.*\badd\b|"
+                          r"\b(\w+)=[\"']?[^\"'\n]*\bmerdiformator-defects\b[\s\S]*\$\{?\1\}? add\b"),
 }
 TESTS = re.compile(r"\b(pytest|mypy|lake\s+build)\b")  # what a command with a receipt must hold
 RECEIPTS = "uv run --project ~/dev/merdiformator-common-tools merdiformator-tests"
