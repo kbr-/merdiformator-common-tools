@@ -677,3 +677,6 @@ What went right, kept to be done again.
 - [D-0057] merdiformator-common-tools; reasoning; open: Asked the user how many times the stop check
   should block (once, 3 times, no limit), though the order had settled it: the agent says it, full
   stop. A question about something the order already decides hedges the order.
+
+- [F-0009] fixes D-0056: the stop check blocks every time until the answer is said; a test blocks
+  after earlier blocks
