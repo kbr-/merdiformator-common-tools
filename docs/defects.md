@@ -767,3 +767,7 @@ What went right, kept to be done again.
   subtraction ran in a context wide enough, but normalize() was called after leaving it, in the
   default 28 digits, and the answer said "Mam 100% pewności" again. Replaced by the user's format, 1
   − q with q written out, which needs no subtraction.
+
+- [D-0072] merdiformator-common-tools; reasoning; open: Called Decimal.normalize() in the answer's
+  formatting, which nobody asked for: a step chosen by the agent, which then rounded the answer to
+  28 digits.
