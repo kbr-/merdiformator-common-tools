@@ -349,6 +349,10 @@ others at every review.
 
 ### Fixed
 
+- [D-0020] merdiformator-defects draft carried a line index across an insertion that strips blank
+  lines, so a new section's index could point at the wrong line.
+  Fixed: every heading found again after each insertion; mypy clean
+
 - [D-0017] defect-posterior tests demanded exact float results: the beta symmetry at x below the
   float spacing near 1, and the same posterior from sums of floats in another order.
   Fixed: assume 1 - (1 - x) == x; compare with isclose
