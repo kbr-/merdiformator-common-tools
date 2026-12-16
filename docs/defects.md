@@ -1171,3 +1171,9 @@ What went right, kept to be done again.
   an evening of work. The session put every commit off until the final picture was judged. Check:
   work in progress is kept in git as it goes, on a branch or a ref of its own when it is not ready
   for main.
+
+- [D-0137] merdiformator-common-tools; reasoning; open: D-0127 charged the left session with not
+  running the full suite after its last change, without asking which tests could have changed: only
+  one test depends on behind.py, it runs tests/env/behind_properties.py, and the session had run
+  that script after the change. What was left to run was mypy. Demanding the rest is verification
+  theatre. Check: a charge of missing tests names a test whose result the change could have altered.
