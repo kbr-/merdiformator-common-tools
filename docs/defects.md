@@ -150,6 +150,10 @@ others at every review.
   the agent then found work to do in parallel and did it, so the stop was a stop with work left.
   Fixed: the stop hook blocked the stop and the work was done
 
+- [D-0007] Stopped with parallel work left (2026-12-16 17:52): the stop hook blocked the stop, and
+  the agent then found work to do in parallel and did it, so the stop was a stop with work left.
+  Fixed: the stop hook blocked the stop and the work was done
+
 ### merdiformator-common-tools
 
 - A measure nobody asked for, invented and then reported as the answer. Asked whether the agent is
