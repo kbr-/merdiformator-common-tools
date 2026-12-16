@@ -265,6 +265,13 @@ def change(paths: Paths, edit: Callable[[str, Counters], tuple[str, Counters, st
         return result
 
 
+def titled(subject: str, text: str) -> str:
+    """A commit message: the subject, and the whole text under it, its paragraphs wrapped."""
+    paragraphs = [" ".join(p.split()) for p in text.split("\n\n")]
+    return "\n\n".join([subject, *(textwrap.fill(p, 72, break_long_words=False, break_on_hyphens=False)
+                                   for p in paragraphs)])
+
+
 def add(paths: Paths, repo: str, text: str, reasoning: bool = False, fixed: str | None = None) -> str:
     """A new defect, appended: ``[D-n] repo; kind; status: text``, breaks + 1."""
     if not repo.strip() or not text.strip():
@@ -281,8 +288,8 @@ def add(paths: Paths, repo: str, text: str, reasoning: bool = False, fixed: str 
         return appended(log, block), Counters(c.deliveries, c.breaks + 1, ident + 1, c.seed_deliveries,
                                               c.seed_breaks, c.seed_note, c.log_sha256), f"D-{ident:04d}"
 
-    subject = " ".join(text.split())[:70]
-    return change(paths, edit, message=lambda ident: f"defects: {ident} {subject}")
+    whole = text if fixed is None else f"{text}\n\nFixed: {fixed}"
+    return change(paths, edit, message=lambda ident: titled(f"defects: {ident}, {repo.strip()}", whole))
 
 
 def fix(paths: Paths, selector: str, note: str) -> str:
@@ -298,7 +305,7 @@ def fix(paths: Paths, selector: str, note: str) -> str:
         ident = max((int(m.group(1)) for m in FIX_ID.finditer(log)), default=0) + 1
         return appended(log, wrapped(f"[F-{ident:04d}] fixes {named}: {note}")), c, f"F-{ident:04d}"
 
-    return change(paths, edit, message=lambda ident: f"defects: {ident} fixes {selector.strip()[:60]}")
+    return change(paths, edit, message=lambda ident: titled(f"defects: {ident} fixes {selector.strip()}", note))
 
 
 def deliver(paths: Paths, text: str) -> int:
@@ -311,7 +318,7 @@ def deliver(paths: Paths, text: str) -> int:
         return log, Counters(c.deliveries + 1, c.breaks, c.next_id, c.seed_deliveries, c.seed_breaks,
                              c.seed_note, c.log_sha256), f"deliveries: {c.deliveries + 1}"
 
-    change(paths, edit, ledger_line=f"{stamp}\t{line}", message=lambda _: f"deliveries: + {line[:70]}")
+    change(paths, edit, ledger_line=f"{stamp}\t{line}", message=lambda count: titled(count, line))
     return Counters.from_json(paths.counters.read_text()).deliveries
 
 

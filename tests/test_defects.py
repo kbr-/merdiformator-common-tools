@@ -168,6 +168,28 @@ def test_init_is_once_and_needs_a_note(tmp_path: Path) -> None:
         init(Paths(tmp_path / "other"), 1, 1, " ")
 
 
+def test_a_commit_message_holds_the_whole_text(tmp_path: Path) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    for key, value in (("user.name", "t"), ("user.email", "t@t")):
+        subprocess.run(["git", "-C", str(tmp_path), "config", key, value], check=True)
+    paths = started(tmp_path)
+    long = " ".join(f"word{i}" for i in range(80))
+
+    def message() -> tuple[str, str]:
+        subject, _, body = subprocess.run(["git", "-C", str(tmp_path), "log", "-1", "--format=%B"],
+                                          capture_output=True, text=True, check=True).stdout.partition("\n\n")
+        return subject, " ".join(body.split())
+
+    add(paths, "webm-avif-tooling", long, fixed="by " + long)
+    assert message() == ("defects: D-0001, webm-avif-tooling", f"{long} Fixed: by {long}")
+    add(paths, "webm-avif-tooling", "Short.")
+    assert message() == ("defects: D-0002, webm-avif-tooling", "Short.")
+    fix(paths, "D-0002", long)
+    assert message() == ("defects: F-0001 fixes D-0002", long)
+    deliver(paths, long)
+    assert message() == ("deliveries: 16", long)
+
+
 def test_the_cli_commits_exactly_its_files(tmp_path: Path) -> None:
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     for key, value in (("user.name", "t"), ("user.email", "t@t")):
@@ -176,10 +198,9 @@ def test_the_cli_commits_exactly_its_files(tmp_path: Path) -> None:
     subprocess.run(["git", "-C", str(tmp_path), "add", "other.txt"], check=True)
     paths = started(tmp_path)
     add(paths, "webm-avif-tooling", "Committed with its counter.")
-    shown = subprocess.run(["git", "-C", str(tmp_path), "show", "--name-only", "--format=%s", "HEAD"],
+    shown = subprocess.run(["git", "-C", str(tmp_path), "show", "--name-only", "--format=", "HEAD"],
                            capture_output=True, text=True, check=True).stdout.split("\n")
-    assert shown[0] == "defects: D-0001 Committed with its counter."
-    assert sorted(f for f in shown[1:] if f) == ["data/counters.json", "docs/defects.md"]
+    assert sorted(f for f in shown if f) == ["data/counters.json", "docs/defects.md"]
     status = subprocess.run(["git", "-C", str(tmp_path), "status", "--short"], capture_output=True, text=True,
                             check=True).stdout
     assert "A  other.txt" in status  # still staged, not committed with the log
