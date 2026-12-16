@@ -1,9 +1,237 @@
-# Defects
+# Defects log
 
-The defects log of this repository, of results and of reasoning. A defect seen gets an entry here
-before any fix.
+One log for every repository (webm-avif-tooling, faceswap-tooling, merdiformator-common-tools and
+any other): every defect seen, of results and of reasoning, by the user or in a review. A defect
+seen anywhere gets an entry here, under its repository, before any fix. An entry stays once fixed,
+its status changed: it is what a later change must not bring back. A head swap's review goes through
+every entry under "Head swap" against the new result, at full resolution (`necks.png`, and full
+frames where an entry names times), and updates its status.
 
-## Open
+Format: what is seen; where (repository, and clip, time, frames or file); cause, as found; status
+(open, fixed: by what, checked how); how to check it.
+
+## Reasoning defects
+
+Defects in how the work was reasoned, in any repository, checked at every design decision like the
+others at every review.
+
+### webm-avif-tooling and faceswap-tooling (clips, head swap)
+
+#### Reaching for bigger hardware instead of fitting the model
+- Seen: a 14B video model "needs 24-32 GB", so the proposal was to rent a GPU (2026-12-16).
+- Wrong because: nothing here needs more than the 8 GB GPU and 62 GB of RAM at hand. A model too
+  big for the GPU is fitted: quantized (GGUF, fp8, 4-bit), its weights streamed from RAM layer by
+  layer (block swap, sequential offload: the GPU still does all the work), run on a crop of the
+  region that changes instead of the whole frame, at lower resolution, in short chunks of frames,
+  with fewer steps (distilled LoRAs). Slower is acceptable; impossible is a claim to prove, not to
+  assume.
+- Check: before any proposal of more hardware, a cloud service or "it cannot run here", list the
+  fitting techniques above and why each fails, measured.
+
+- Sizing the work by the model's ideal and the source instead of by what is replaced and what is
+  delivered. The head swap ran Wan on a crop of the whole figure (1080 px, the README's whole-person
+  recipe) for a 480-wide GIF, where only the head, the neck and their join change. Check: before
+  choosing a working region and size, name the region that changes (here head, hair, neck) and the
+  delivered size, crop to that region, work at its native size or the model's minimum, whichever
+  is larger, and say why anything bigger is needed.
+- Stating a cause before reading the line that decides it. Called the masks overflowed (255 * 255 in
+  uint8) without reading the line just above that made them 0/1; the claim went into the docs and
+  had to be withdrawn. Check: before stating a cause, read every line that writes the value it
+  names, from its creation to its use.
+
+- Dropping the watch on a run when the process watching it dies. The local wait on the Wan run was
+  killed for low memory on the watching machine; the run went on, and nothing followed it. Check:
+  a wait is a repository command that follows by PID in bounded rounds, retries a lost connection
+  with backoff and jitter up to a limit, and is started again whenever it is lost while the run
+  lives; a run is closed only by reading its end.
+- Adding a give-up nobody asked for. Asked for retries with backoff and a limit on the pause, the
+  wait got a limit on failures instead: after 60 it stopped watching, the same dropped watch in
+  another form. Check: before adding any stop, cap or fallback, quote the words of the request
+  that ask for it; a limit asked for bounds the thing it names, and a watch ends only on the
+  event it watches for.
+- Retrying blind. A watch whose rounds keep failing either gave up or retried forever with nobody
+  looking at why. Check: a failure that lasts (3 minutes) becomes work on the agent's plate at
+  once: the watch raises an alert it is notified of, the cause is found and fixed, and the watch
+  keeps running meanwhile.
+
+- Optimizing a cost before deriving whether it is the bottleneck. Proposed cutting the weights'
+  trips between RAM and GPU (resident blocks, batched segments), then reached for a measurement,
+  when runs already in hand settled it: Q4_K_M (11.5 GB a step) and Q8_0 (18.7 GB) took the same
+  time, so the trips are hidden behind compute and cutting them gains nothing. Check: write the
+  cost as a formula (here a step lasts max(compute, transfer)), fill it from the results already
+  held, and optimize only the term that sets the time.
+
+- Running a costly model with its default settings for hours before writing down what its time is
+  made of. Wan Animate ran at its default 20 steps through a dozen tests (6 to 13 minutes each)
+  while the levers on resolution and masks were tried; the formula (steps x segments x compute)
+  points first at the steps, and a step-distilled LoRA (4 instead of 20) was there to take, about
+  5 times less per run. Check: before the first costly run of a model, write its cost formula from
+  what it does, and take the largest factor's known cut (distilled steps, a smaller quantization,
+  fewer frames) before tuning anything else.
+
+- Leaving a superseded run burning the GPU. In the user's words: "postanowilem czekac z
+  wyjebanymi jajcami, i przepalac gpu podgrzewac wszechswiat laptopem brauna, zamiast od razu wyjebac
+  przepalarke i odpalic sensowny run". Once 4 distilled steps were chosen, the 20-step run of the
+  whole shot answered nothing a held result (the 20-step test on the same frames) had not, yet it
+  ran on for 15 minutes, 31 more to go, until an ETA question exposed it. Check: whenever a
+  decision changes what a run is for, at once ask what the running run still answers; if nothing,
+  stop it and start the run the decision calls for, in the same step.
+
+- Answering with confident claims never checked, and standing by them until pressed. Asked whether
+  `@path` puts a file into the context whole, three answers in a row stated how it works ("a very
+  large file only gets its beginning", then a Read limit offered as the setting for it) without a
+  source; the "I don't know" came only on the third push. Check: a claim about how a tool behaves
+  names its source in the same answer (documentation, the code, a run), and without one the answer
+  says "I don't know" first, then the quickest way to find out.
+
+- Selling a weak mechanism as proof, right after saying there is none. Asked to prove the new check
+  will hold after compaction, the answer granted that a loaded rule guarantees nothing (the
+  discipline skill's rule was loaded and broken), then offered an import of the defects log into
+  CLAUDE.md as "a mechanism I can rely on". An import proves the text is loaded, not that it is
+  followed. Check: state what a measure guarantees in the terms it can be checked in (here: the
+  text is present at every turn), and what it leaves open (whether it is acted on), never more.
+
+- Offering a written rule as what changes behaviour. Listed "a rule in instructions that load every
+  session" among what "really changes" how the agent works; the agent is a next-token predictor,
+  and a rule in AGENTS.md or a skill is text it may or may not follow, as the rules broken in this
+  very session show. Check: only what runs outside the model changes the outcome for sure (code
+  that does the step, a test that fails, a hook that blocks); a rule is offered only as a hint, and
+  a recurring defect gets moved into code where it can be.
+
+- Answering with who is right instead of what is true. Opened a reply with "You're right": the
+  point is never who is right, it is the truth. Check: a reply states the facts and their sources;
+  agreement or disagreement with the person adds nothing. What holds here: a rule in AGENTS.md or
+  a skill is text the agent may or may not follow; this session broke several loaded rules; only
+  what runs outside the agent (code that does the step, a test that fails, a hook that blocks)
+  changes the outcome for sure; for claims about how a tool behaves no such program exists, and the
+  only check is a source named in the answer, or a plain "I don't know".
+
+- Blocking the session through its own tool, then blaming nothing. During one turn (16:20-16:24)
+  the session's input showed "Save and close the editor to continue..." and VSCode had opened
+  (screenshot ~/Pictures/Screenshots/Screenshot from 2026-12-16 16-24-32.png); that turn ran the
+  Write tool three times (atload's files) before anything else, so the agent's own calls are the
+  likely cause; how Write reaches the editor was not checked. Asked about it, the answer was "I
+  don't know where it came from" and a search for an outside process, instead of a look at the
+  turn's own calls; then the cause was stated as fact without a check. Check: when something odd
+  happens, look first at what the agent itself just ran, and say what is shown and what is
+  inferred; in this setup write files through Bash (heredocs, scripts), not the Write or Edit tool.
+
+- Waiting in the foreground. Twice a command that waits on another program (a reply in a tmux pane,
+  up to 3 minutes) ran in the foreground and held the session until the user moved it to the
+  background by hand; then a test run that renders frames with ffmpeg, past the 5 seconds a
+  foreground command gets here. Check: any command that waits on something outside it, renders
+  media, runs a test suite or may take over a few seconds starts with run_in_background, and the
+  work goes on while it runs.
+
+### merdiformator-common-tools
+
+- A measure nobody asked for, invented and then reported as the answer. Asked whether the agent is
+  impaired, with a Bayesian model on the defects log, the agent put the threshold itself: P(p > 0.5),
+  "breaks more often than it delivers". The user's point was another: the agent delivers, but breaks
+  a lot on the way, each break costs a correction, each correction is more delivered work with its
+  own breaks, and so on in a loop. The measure for that is the number of breaks per delivery (a
+  rate, not a probability capped at 1) and the work it multiplies: 1 + r + r^2 + ... = 1/(1 - r),
+  without end once r >= 1. Check: a model's question, threshold and output are taken from the
+  user's words, quoted, before any is chosen; a criterion not in them is asked about, not set.
+
+## Head swap (webm-avif-tooling, faceswap-tooling)
+
+### Open
+
+- Route D (Wan Animate replacement): a light halo around the head in the segment's first frame.
+
+#### Ears invented beside the head, changing from moment to moment
+- Seen: Richmond clip, close-up; big ears on both sides of the new head; one on the right shows
+  for a fraction of a second (user, 2026-12-16).
+- Cause: DiffuEraser fills the area beside the head where the target's long hair was; that area
+  touches the head, and its diffusion model draws what usually is there, an ear. It generates each
+  chunk of frames apart, so the ear differs between chunks. GHOST's own head carries only the ear
+  that shows (parser class 10, inside its outline).
+- Check: `necks.png`, every row: nothing beside the head that is not GHOST's head; full frames over
+  the close-up for anything appearing for a few frames.
+
+#### Dark curve and blotch on the neck
+- Seen: Richmond clip, close-up; a dark curved line and a blotch across the neck (user screenshot,
+  2026-12-16).
+- Cause: not yet found; it lies where GHOST's neck, the target's own neck and the fill meet.
+- Check: `necks.png`, the neck in every row.
+
+#### Generated look ("AI slop") instead of an edit
+- Seen: the user's verdict on the whole result (2026-12-16): it must look like professional
+  editing.
+- Cause: the result is stitched from separately generated parts (GHOST's head, a parser's masks,
+  a video fill, FaceFusion's face); every seam between them is a place for an artifact.
+- Check: the clip played at full size, start to end, beside the original.
+
+#### Heads borrowed from a neighbouring frame
+- Seen: Richmond clip, 3 of 134 frames (70, 80, 81; about 1.17 and 1.35 s): GHOST returned noise in
+  every one of nine crops; the frame takes the nearest good head, slightly off in pose.
+- Check: the log's "broken in every try" line; those frames in full.
+
+- Route D, head and neck masked alone: glowing eyes and a mask-like face (test 11).
+
+- Route D, whole build (frames 31-92 at full size): Wan remakes what it should keep. The clothes are
+  invented (the bat pendant becomes a drop, buttons and a breast pocket appear, a white streak on
+  the pocket), posters behind the head change (77, 92), the figure is broader (31, 46). Cause: the
+  whole person's box is pasted back, background and body included. Fix being made: paste Wan's
+  frame only over the old head's area to clear and the new head, feathered; body, clothes and
+  background stay the source's.
+
+- Route D, head-only paste: a doubled chain. Where the paste area reaches into the shirt's V, Wan's
+  chain high on the neck meets the source's chain and bat pendant lower down: two chains, or one
+  with a kink (31, 92 at full size). The rest holds: the source's clothes, pendant, posters and
+  build stay; face, glasses, hair and neck are sharp.
+
+### Fixed
+
+- Route D over a whole shot: out of GPU memory at the second segment's first step. Cause: the
+  pipeline keeps every finished segment's decoded frames on the GPU until the end, so memory grows
+  with the shot's length; each segment now goes to RAM once decoded, its last frames back to the
+  GPU only to condition the next.
+
+- Route D: blur and a doubled outline of head and body in frames where the source is sharp. Cause:
+  512 px, below Wan's training size; at 720 px it is gone.
+
+- Route D: streaks like cracks across the cheeks and forehead. Cause: the Q4_K_M quantization;
+  Q8_0 has none.
+
+#### No neck: the head floats over a smear
+- Seen: Richmond clip, close-up (user screenshot, 2026-12-16).
+- Cause: the neck kept from clearing was a column under the mouth; with the head turned the
+  person's neck was cleared and filled with background; GHOST's outline ends at the chin.
+- Fixed: the parser's neck class decides what stays; GHOST's outline takes in the neck it
+  generated. Checked: `necks.png` (10 rows), a neck in each.
+
+#### See-through haze and hair strands beside the neck and on the shoulder
+- Seen: Richmond clip, frames 77-122 (user screenshots, 2026-12-16).
+- Cause: ProPainter copies from other frames; what is under the long hair shows in none.
+- Fixed: DiffuEraser's diffusion fills what no frame shows. Checked: `necks.png`, 10 rows. (Its
+  fill brought the invented ears above.)
+
+#### Long hair back beside the head
+- Seen: Richmond clip, 1.5-2.1 s, after clothing was kept from clearing.
+- Cause: long dark hair on a dark sweater parses as clothing.
+- Fixed: clothing is kept only under the neck. Checked: dense sheet over the close-up.
+
+#### Head looks pasted on: sharper and brighter than the shot
+- Seen: Richmond clip (user, 2026-12-16).
+- Cause: GFPGAN made the face photo-sharp in a soft, noisy video.
+- Fixed: no face enhancer in head mode. Checked: the same frames with and without, side by side.
+
+#### Furry tufts beside the neck
+- Seen: Richmond clip, frames 31, 46, 61, with the hair on the sweater filled from its edges.
+- Cause: OpenCV inpainting from edges that are hair and background.
+- Fixed: that fill was dropped.
+
+#### Disc painted on the back of the head
+- Seen: Richmond clip, wide shot from behind: an orange, then a blue, then a brown disc; on the
+  face as he turns.
+- Fixed: the skull is no longer recoloured; only the long hair is cut back. Checked: wide shot in
+  the dense sheet.
+
+## merdiformator-common-tools (Claude Code hooks, defect-posterior)
+
+### Open
 
 - The stop hook (`hooks/background_work.py`) is not yet shown to see two kinds of background task
   in an ordinary (non-daemon) session: an MCP call moved to the background (an MCP task) and a
@@ -14,7 +242,7 @@ before any fix.
   `inFlight.tasks`. Check: start each in an ordinary session, see what it leaves, cover it with a
   test, and check the hook blocks while it runs and lets the stop through after.
 
-## Fixed
+### Fixed
 
 - A commit with a failing test: `e79b410` (credible intervals) was committed by the same command
   that printed `1 failed, 29 passed`, so the result was read only after the commit. Check: the
@@ -72,3 +300,24 @@ before any fix.
   counts again and one stopped by TaskStop does not). Each with a test; checked live on a monitor of
   a daemon session, a background command and a background agent of an ordinary session. MCP tasks
   and workflows of an ordinary session: the open entry above.
+
+## Worked
+
+What went right, kept to be done again.
+
+- 🏆 Settled how `@path` attaches a file by measuring it, after three rounds of claims without a
+  source. Claude Code 2.1.348, Haiku 5.5, numbered lorem ipsum files, each read back from the
+  session transcript:
+  - below about 25,000 Claude tokens (here 52-54 KB of lorem, about 10,500 tiktoken tokens) the
+    whole file goes into the request;
+  - above it nothing of the file goes in, not even its beginning: only a reference
+    (`at_mention_reference`, `"unread": "too_large"`, the size), and the model must read the file;
+  - the limit is in Claude's tokens, not bytes nor tiktoken: 49 KB of dense punctuation and 69 KB
+    of one repeated letter (9,300 tiktoken tokens) both came in as references;
+  - it is the same limit as the Read tool's, set by `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`
+    (default 25,000): with it at 200,000 a 125 KB file (about 62,000 Claude tokens) went in whole,
+    and a 500 KB one (about 247,000) came in as a reference.
+  Scripts and files: `~/.cache/at-test/`.
+- 🏆 After a sharp correction, went straight back to the open work instead of more words: read
+  the running job's state (segment 1 of 3, step 2 of 4, 40 s a step) and gave the time it ends.
+  What made it useful: a fact read from the run, and the next thing the user needs, nothing else.
