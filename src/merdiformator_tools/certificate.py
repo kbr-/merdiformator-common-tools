@@ -11,7 +11,9 @@ An uncommitted file counts as the session's change when it changed after the use
 a call of the session since then names it: others may work in the same checkout.
 
 The transcript is read from its end, a record at a time, and no further back than needed: ``look``
-stops at the session's last step before the user's last message, ``overtaken`` at the declaration.
+stops at the session's last step before the user's last message, ``overtaken`` at the call before
+the declaration. A call stands there as a ``call-started`` record from its start, and as part of an
+``assistant`` record, with the id of its message, seconds later, or the other way round; either will do.
 """
 
 from collections.abc import Iterable
@@ -196,12 +198,26 @@ def when(record: dict[str, object]) -> float:
         return 0.0
 
 
+def calls(record: dict[str, object]) -> list[tuple[str, object, object, object]]:
+    """The calls a record holds, the last first: the id of each, the id of its message (None in a
+    record that does not give it), the tool and its input."""
+    if record.get("type") == "call-started":
+        return [(str(record.get("toolUseId")), None, record.get("name"), record.get("input"))]
+    if record.get("type") != "assistant":
+        return []
+    holder = record.get("message")
+    message = holder.get("id") if isinstance(holder, dict) else None
+    return [(str(b.get("id")), message, b.get("name"), b.get("input")) for b in reversed(blocks(record, "tool_use"))]
+
+
 def look(backwards: Iterable[bytes], named: Iterable[str], files: Iterable[str] = ()) -> Seen | None:
     """What the session has seen, from its transcript's records, the last first: of the tasks
     ``named`` and the uncommitted ``files``, which came up; None when the
     declaring call, the one still without a result, is not there (yet)."""
     seen: Seen | None = None
-    message: object = None
+    message: object = None  # the message of the declaring call, once a record gives it
+    same_step = True  # no request for a message yet, going back from the declaring call
+    in_step = False  # another call, or a result, in that step
     finished: dict[object, float] = {}  # when each call ended: not those at work in the background
     answered: set[object] = set()
     came: dict[str, float] = {}  # when the end of each task came
@@ -217,25 +233,27 @@ def look(backwards: Iterable[bytes], named: Iterable[str], files: Iterable[str] 
         if kind == "queue-operation" and record.get("operation") == "enqueue":
             unread |= ends(record.get("content")) - read
             came |= dict.fromkeys(ends(record.get("content")), when(record))
-        elif kind == "assistant":
+        elif kind == "api-request":
+            same_step = same_step and seen is None
+        elif kind in ("assistant", "call-started"):
             if not this_turn:
                 break
-            holder = record.get("message")
-            of = holder.get("id") if isinstance(holder, dict) else None
-            for call in reversed(blocks(record, "tool_use")):
-                given = call.get("input")
+            for ident, of, tool, given in calls(record):
                 fields = given if isinstance(given, dict) else {}
                 text = "\n".join(str(v) for v in fields.values())
-                if seen is not None:
-                    seen.beside = seen.beside or of == message
+                if seen is not None and ident == seen.call:
+                    message = message or of
+                elif seen is not None:
+                    seen.beside = seen.beside or (of is not None and of == message)
+                    in_step = in_step or same_step
                     seen.touched |= {path for path, name in names.items() if name.search(text)}
-                    if call.get("id") in finished:
+                    if ident in finished:
                         left = {question for question, trace in TRACES.items() if trace.search(text)}
-                        left |= {"docs"} if opens_docs(call.get("name"), fields) else set()
+                        left |= {"docs"} if opens_docs(tool, fields) else set()
                         for question in left:
-                            seen.traces[question] = max(finished[call.get("id")], seen.traces.get(question, 0.0))
-                elif PROGRAM in text and call.get("id") not in answered:
-                    seen = Seen(str(call.get("id")), str(fields.get("command", "")), beside=after)
+                            seen.traces[question] = max(finished[ident], seen.traces.get(question, 0.0))
+                elif PROGRAM in text and ident not in answered:
+                    seen = Seen(ident, str(fields.get("command", "")), beside=after)
                     message = of
                 else:
                     after = True
@@ -244,6 +262,7 @@ def look(backwards: Iterable[bytes], named: Iterable[str], files: Iterable[str] 
             holder = attachment if isinstance(attachment, dict) else record
             results = {b.get("tool_use_id") for b in blocks(record, "tool_result")}
             answered |= results
+            in_step = in_step or (bool(results) and seen is not None and same_step)
             outcome = record.get("toolUseResult")
             task = outcome.get("backgroundTaskId") if isinstance(outcome, dict) else None
             if task is None or task in read:
@@ -259,16 +278,24 @@ def look(backwards: Iterable[bytes], named: Iterable[str], files: Iterable[str] 
                 this_turn = False
     if seen is not None:
         seen.unread, seen.read, seen.shown = unread, read, shown
+        seen.beside = seen.beside or (message is None and in_step)
     return seen
 
 
 def overtaken(backwards: Iterable[bytes], call: str) -> bool:
-    """Whether, after the declaring ``call``, another call was made or a task ended."""
+    """Whether, after the declaring ``call``, another call was made or a task ended, or another call
+    stands before it in the same message."""
+    found = False
+    message: object = None
     for record, _ in parsed(backwards):
         if record.get("type") == "queue-operation" and record.get("operation") == "enqueue":
-            if ends(record.get("content")):
+            if not found and ends(record.get("content")):
                 return True
-        elif record.get("type") == "assistant":
-            for used in reversed(blocks(record, "tool_use")):
-                return used.get("id") != call
-    return True
+        for ident, of, _, _ in calls(record):
+            if ident == call:
+                found, message = True, message or of
+            elif not found:
+                return True
+            elif of is not None:
+                return of == message
+    return not found

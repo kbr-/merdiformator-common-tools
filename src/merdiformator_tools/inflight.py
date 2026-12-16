@@ -344,14 +344,11 @@ def transcript_of(session: str) -> str | None:
     return str(found[0]) if found else None
 
 
-def seen_by(transcript: str, named: Iterable[str], files: Iterable[str]) -> Seen | None:
-    """``look``, given up to a second for the declaring call to reach the transcript."""
-    for _ in range(10):
-        seen = look(backwards(Path(transcript)), named, files)
-        if seen is not None:
-            return seen
+def seen_by(transcript: str, named: Iterable[str], files: Iterable[str]) -> Seen:
+    """``look``, once the declaring call is in the transcript, which may take it seconds."""
+    while (seen := look(backwards(Path(transcript)), named, files)) is None:
         time.sleep(0.1)
-    return None
+    return seen
 
 
 def refuse(refusals: list[Refusal], tasks: frozenset[str]) -> NoReturn:
@@ -384,8 +381,6 @@ def main_idle() -> None:
         refuse([Refusal("To nie jest certyfikat", USAGE.rstrip("."))], tasks)
     uncommitted = dirty(Path.cwd())
     seen = seen_by(transcript, answers.values(), uncommitted)
-    if seen is None:
-        sys.exit("merdiformator-idle: this call is not in the session's transcript")
     refusals = check(answers, tasks, seen, uncommitted, passed(Path.cwd()))
     if refusals:
         refuse(refusals, tasks)

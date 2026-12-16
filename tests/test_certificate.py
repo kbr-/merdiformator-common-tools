@@ -33,6 +33,14 @@ def call(ident: str, command: str, message: str | None = None) -> bytes:
         {"type": "tool_use", "id": ident, "name": "Bash", "input": {"command": command}}]})
 
 
+def started(ident: str, command: str) -> bytes:
+    """What stands for a call while it runs, until the assistant record comes, seconds later."""
+    return line(type="call-started", toolUseId=ident, name="Bash", input={"command": command})
+
+
+REQUEST = line(type="api-request")  # the session asks for its next message
+
+
 def result(ident: str, text: str = "ok", background: str | None = None) -> bytes:
     return line(type="user", message={"content": [{"type": "tool_result", "tool_use_id": ident, "content": text}]},
                 toolUseResult={"stdout": text} | ({"backgroundTaskId": background} if background else {}))
@@ -103,9 +111,9 @@ steps = st.lists(st.one_of(
 
 
 @given(steps, st.fixed_dictionaries({q: st.sampled_from(["done", "none", "shell:1", "shell:2"]) for q in QUESTIONS}),
-       st.booleans())
+       st.booleans(), st.sampled_from(["assistant", "started", "both"]))
 def test_each_error_is_found_exactly_when_it_is_there(drawn: list[tuple[str, object]], answers: dict[str, str],
-                                                      tested: bool) -> None:
+                                                      tested: bool, own: str) -> None:
     """Over any turn: tests are ``done`` by a receipt alone; another ``done`` needs its work since the user's last message and after the last change
     it is about; ``none`` is false of the session's own changes since then; tests and the commit may
     wait on a task in flight, the rest on nothing; every ended task must have been delivered."""
@@ -130,7 +138,11 @@ def test_each_error_is_found_exactly_when_it_is_there(drawn: list[tuple[str, obj
             pending.append(f"b{n}")
         elif pending:
             records.append(delivered(pending.pop(0), bool(what)))
-    records.append(call("own", idle(answers)))
+    records.append(REQUEST)
+    if own != "assistant":
+        records.append(started("own", idle(answers)))
+    if own != "started":
+        records.append(call("own", idle(answers)))
     code = [at for path, at in mine.items() if path in ("src/a.py", "Proof.lean")]
     about = {"docs": code, "tests": code, "diff": list(mine.values()), "commit": list(mine.values()), "defects": []}
     expected = set()
@@ -294,9 +306,27 @@ def test_reads_no_further_back_than_it_needs() -> None:
     turn = [human("nowe"), call("n1", "git diff"), result("n1"), call("own", idle(NONE)), result("own")]
     seen = look(up_to([*old, *turn[:-1]], first=3), [])  # the last step before the user's message
     assert seen is not None and set(seen.traces) == {"diff"}
-    assert not overtaken(up_to([*old, *turn], first=len(old) + 3), "own")
+    assert not overtaken(up_to([*old, *turn], first=len(old) + 1), "own")  # as far as the call before it
     assert overtaken(up_to([*old, *turn, call("n2", "ls"), result("n2")], first=len(old) + 5), "own")
     assert overtaken(up_to([*old, *turn, ended("b1")], first=len(old) + 5), "own")
+
+
+def test_a_call_beside_the_declaration_is_refused_before_the_message_is_written() -> None:
+    own = started("own", idle(NONE))
+    before = [human(), REQUEST, call("c0", "ls"), result("c0"), REQUEST]
+    assert errors([*before, own], NONE, {"shell:1"}) == []
+    for beside in ([started("c", "cat out")], [started("c", "cat out"), result("c")], [call("c", "cat out")]):
+        assert names(errors([*before, *beside, own], NONE, {"shell:1"})) == {"Odczyt i claim naraz"}
+    assert names(errors([*before, own, started("c", "cat out")], NONE, {"shell:1"})) == {"Odczyt i claim naraz"}
+
+
+def test_a_call_beside_it_found_only_at_the_stop_voids_it() -> None:
+    beside = [human(), call("c", "cat out", message="m"), result("c"), REQUEST, call("own", idle(NONE), message="m"), result("own")]
+    assert overtaken(reversed(beside), "own")
+    alone = [human(), call("c", "cat out"), result("c"), REQUEST, started("own", idle(NONE)), call("own", idle(NONE)), result("own")]
+    assert not overtaken(reversed(alone), "own")
+    assert overtaken(reversed([*alone, started("c2", "ls")]), "own")
+    assert not overtaken(reversed([human(), call("own", idle(NONE)), result("own")]), "own")  # the first call of all
 
 
 def test_the_declaring_call_must_be_there() -> None:
@@ -321,7 +351,7 @@ def test_declared_through_the_program_and_let_through_by_the_hook(tmp_path: Path
     transcript.parent.mkdir(parents=True)
     env = dict(os.environ, HOME=str(tmp_path), CLAUDE_CODE_SESSION_ID=session, MERDIFORMATOR_STATE=str(tmp_path / "state"),
                MERDIFORMATOR_TOOLS_ROOT=str(tools.root))
-    records = [human()]
+    records = [human(), REQUEST]
     checkout = tmp_path / "checkout"
     checkout.mkdir()
     subprocess.run(["git", "init", "-q", str(checkout)], check=True)
@@ -355,7 +385,15 @@ def test_declared_through_the_program_and_let_through_by_the_hook(tmp_path: Path
     assert good.returncode == 0 and "declared for" in good.stdout, good.stderr
     assert stop() == ""
     assert "block" in stop()  # spent
-    run("c5", *certificate, "commit=daemon:b1")
+    # Its call reaches the transcript late, as it does: the program waits for it.
+    waiting = subprocess.Popen([str(ROOT / ".venv" / "bin" / "merdiformator-idle"), *certificate, "commit=daemon:b1"],
+                               stdout=subprocess.PIPE, text=True, env=env, cwd=checkout)
+    with pytest.raises(subprocess.TimeoutExpired):
+        waiting.wait(1.5)
+    records += [REQUEST, started("c5", "merdiformator-idle " + " ".join(certificate) + " commit=daemon:b1")]
+    transcript.write_bytes(b"\n".join(records) + b"\n")
+    assert "declared for" in waiting.communicate(timeout=20)[0]
+    records.append(result("c5"))
     records += [call("c6", "ls"), result("c6")]
     assert "nieważna" in stop()
     (checkout / "work.py").write_text("x = 1")
