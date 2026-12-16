@@ -1099,3 +1099,8 @@ What went right, kept to be done again.
   several traces of one kind: a version that kept the first run of the tests instead of the last
   passed them. Hidden until now as a clause of D-0118.
   Fixed: the case added in 617ea20
+
+- [D-0124] merdiformator-common-tools; reasoning; open: Told the user that the new rules had
+  accepted the certificate of 22:22:49 in the left session, before looking at when they came in:
+  they were committed at 22:33:31, and the first version had judged it. Check: a verdict is put down
+  to a version of the checker only after its commit time is compared with the time of the verdict.
