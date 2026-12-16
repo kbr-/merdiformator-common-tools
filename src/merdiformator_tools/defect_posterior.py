@@ -11,6 +11,18 @@ equal-tailed credible interval of r (95% by default; the Bayesian counterpart of
 interval), the work multiplier 1 / (1 - r) at the mean and at the interval's ends (unbounded where
 r >= 1), and P(r >= 1), the probability that the loop does not close.
 
+"Is the agent impaired?" has no single answer; the program answers it by criteria, each a claim
+that r exceeds some threshold t, so each answer is P(r > t) under the posterior:
+
+- breaks-most: most deliveries carry a break, 1 - e^-r > 1/2, so t = ln 2;
+- rounds N: a task costs N rounds or more on average, 1/(1 - r) >= N, so t = 1 - 1/N (N >= 1, not
+  necessarily whole);
+- endless: the loop does not close, t = 1;
+- long-tail M: the typical (median) task takes more than M rounds. The loop is a branching process:
+  each delivery breaks Poisson(r) times and each break is one more delivery, so a task's rounds in
+  all are Borel(r), P(n) = e^(-r n) (r n)^(n-1) / n!; t is the r at which P(rounds <= M) = 1/2.
+  For M = 1 it is breaks-most again.
+
 The Gamma CDF is the regularized lower incomplete gamma function, by its series below shape + 1 and
 its continued fraction (Lentz's method) above; quantiles by bisection on it, down to adjacent floats.
 """
@@ -119,6 +131,53 @@ def multiplier(r: float) -> float:
     return 1.0 / (1.0 - r) if r < 1.0 else inf
 
 
+def borel_cdf(r: float, rounds: int) -> float:
+    """P(a task takes at most ``rounds`` rounds) when each delivery breaks Poisson(r) times."""
+    if r == 0.0:
+        return 1.0 if rounds >= 1 else 0.0
+    return sum(exp(-r * n + (n - 1) * log(r * n) - lgamma(n + 1)) for n in range(1, rounds + 1))
+
+
+def long_tail_threshold(rounds: int) -> float:
+    """The r at which the median task takes ``rounds`` rounds: P(rounds in all <= rounds) = 1/2.
+
+    The Borel CDF falls as r grows, so bisection finds it, down to adjacent floats."""
+    if rounds < 1:
+        raise ValueError(f"rounds must be at least 1, got {rounds}")
+    low, high = 0.0, 1.0
+    while borel_cdf(high, rounds) >= 0.5:
+        high *= 2.0
+    while True:
+        middle = (low + high) / 2.0
+        if middle in (low, high):
+            return high
+        if borel_cdf(middle, rounds) >= 0.5:
+            low = middle
+        else:
+            high = middle
+
+
+@dataclass(frozen=True)
+class Criterion:
+    """A claim that the agent is impaired, in the form r > threshold."""
+
+    name: str
+    meaning: str
+    threshold: float
+
+
+def criteria(rounds: float, tail_rounds: int) -> list[Criterion]:
+    if rounds < 1:
+        raise ValueError(f"rounds must be at least 1, got {rounds}")
+    return [
+        Criterion("breaks-most", "most deliveries carry a break", log(2.0)),
+        Criterion(f"rounds {rounds:g}", f"a task costs {rounds:g}+ rounds on average", 1.0 - 1.0 / rounds),
+        Criterion("endless", "the loop of corrections does not close", 1.0),
+        Criterion(f"long-tail {tail_rounds}", f"the median task takes more than {tail_rounds} rounds",
+                  long_tail_threshold(tail_rounds)),
+    ]
+
+
 def parse_prior(text: str) -> tuple[str, Gamma]:
     """``NAME=SHAPE,RATE`` as a named Gamma(SHAPE, RATE) prior."""
     name, sep, params = text.partition("=")
@@ -135,16 +194,20 @@ def times(value: float) -> str:
     return "unbounded" if value == inf else f"{value:.2f}x"
 
 
-def report(priors: list[tuple[str, Gamma]], deliveries: int, breaks: int, level: float = 0.95) -> str:
+def report(priors: list[tuple[str, Gamma]], deliveries: int, breaks: int, level: float = 0.95,
+           rounds: float = 2.0, tail_rounds: int = 3) -> str:
     share = f"{level * 100:g}%"
+    claims = criteria(rounds, tail_rounds)
     rows = [f"{breaks} breaks in {deliveries} deliveries; r = breaks per delivery; work per task = 1/(1 - r)"]
     for name, prior in priors:
         for when, model in (("before", prior), ("after", posterior(prior, deliveries, breaks))):
             low, high = model.interval(level)
             rows.append(f"{name} {when}: Gamma({model.shape:g}, {model.rate:g}); mean r {model.mean:.2f}, "
                         f"{share} [{low:.2f}, {high:.2f}]; work per task {times(multiplier(model.mean))}, "
-                        f"{share} [{times(multiplier(low))}, {times(multiplier(high))}]; "
-                        f"P(r >= 1, the loop does not close) {1.0 - model.cdf(1.0):.3f}")
+                        f"{share} [{times(multiplier(low))}, {times(multiplier(high))}]")
+            for claim in claims:
+                rows.append(f"  impaired by {claim.name:<12} ({claim.meaning}; r > {claim.threshold:.3f}): "
+                            f"P = {1.0 - model.cdf(claim.threshold):.3f}")
     return "\n".join(rows)
 
 
@@ -154,15 +217,23 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--breaks", type=int, required=True, help="breaks in it the user had to correct (K)")
     parser.add_argument("--prior", type=parse_prior, action="append",
                         help=f"a prior NAME=SHAPE,RATE, repeatable (default: {' '.join(DEFAULT_PRIORS)})")
+    parser.add_argument("--rounds", type=float, default=2.0,
+                        help="criterion rounds N: a task costs N+ rounds on average (default 2)")
+    parser.add_argument("--tail-rounds", type=int, default=3,
+                        help="criterion long-tail M: the median task takes more than M rounds (default 3)")
     parser.add_argument("--level", type=float, default=0.95,
                         help="probability held by the credible interval of r (default 0.95)")
     args = parser.parse_args(argv)
     if not 0.0 < args.level < 1.0:
         parser.error("--level must lie strictly between 0 and 1")
+    if args.rounds < 1:
+        parser.error("--rounds must be at least 1")
+    if args.tail_rounds < 1:
+        parser.error("--tail-rounds must be at least 1")
     if args.deliveries < 0 or args.breaks < 0:
         parser.error("--deliveries and --breaks must be non-negative")
     priors: list[tuple[str, Gamma]] = args.prior or [parse_prior(p) for p in DEFAULT_PRIORS]
-    sys.stdout.write(report(priors, args.deliveries, args.breaks, args.level) + "\n")
+    sys.stdout.write(report(priors, args.deliveries, args.breaks, args.level, args.rounds, args.tail_rounds) + "\n")
 
 
 if __name__ == "__main__":

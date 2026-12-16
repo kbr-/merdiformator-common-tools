@@ -1,11 +1,12 @@
 """The Gamma-Poisson model of the rework loop."""
 
-from math import exp, factorial, inf, isclose, nextafter
+from math import exp, factorial, inf, isclose, lgamma, log, nextafter
 
 from hypothesis import example, given, strategies as st
 import pytest
 
-from merdiformator_tools.defect_posterior import Gamma, main, multiplier, parse_prior, posterior, regularized_gamma
+from merdiformator_tools.defect_posterior import (Gamma, borel_cdf, criteria, long_tail_threshold, main, multiplier,
+                                                  parse_prior, posterior, regularized_gamma)
 
 shapes = st.floats(0.05, 80.0)
 rates = st.floats(0.05, 80.0)
@@ -80,9 +81,12 @@ def test_the_multiplier_is_unbounded_from_one_breaks_per_delivery() -> None:
 
 def test_a_session_of_8_deliveries_and_5_breaks(capsys: pytest.CaptureFixture[str]) -> None:
     main(["--deliveries", "8", "--breaks", "5"])
-    after = capsys.readouterr().out.splitlines()[2]
+    out = capsys.readouterr().out.splitlines()
+    after = next(row for row in out if row.startswith("vague after"))
     assert after.startswith("vague after: Gamma(5.5, 8.001); mean r 0.69")
     assert "work per task 3.20x" in after
+    claims = out[out.index(after) + 1:]
+    assert [c.split()[2] for c in claims] == ["breaks-most", "rounds", "endless", "long-tail"]
 
 
 def test_invalid_input_is_refused() -> None:
@@ -97,5 +101,47 @@ def test_invalid_input_is_refused() -> None:
         with pytest.raises(Exception):
             parse_prior(bad_prior)
     for argv in (["--deliveries", "-1", "--breaks", "1"], ["--deliveries", "3", "--breaks", "1", "--level", "0"]):
+        with pytest.raises(SystemExit):
+            main(argv)
+
+
+def test_the_long_tail_of_one_round_is_the_old_criterion() -> None:
+    # The median task takes more than one round iff P(a delivery breaks nothing) = e^-r < 1/2.
+    assert isclose(long_tail_threshold(1), log(2.0), rel_tol=1e-12)
+    assert isclose(criteria(2.0, 3)[0].threshold, long_tail_threshold(1), rel_tol=1e-12)
+
+
+@given(st.floats(0.01, 0.9))
+def test_the_rounds_of_a_task_are_borel_with_mean_one_over_one_minus_r(r: float) -> None:
+    # The tail falls like exp(-n (r - 1 - ln r)): enough terms that what is left is below 1e-9.
+    count = int(40 / (r - 1 - log(r))) + 50
+    terms = [exp(-r * n + (n - 1) * log(r * n) - lgamma(n + 1)) for n in range(1, count)]
+    assert isclose(sum(terms), 1.0, abs_tol=1e-6)
+    assert isclose(sum(n * p for n, p in enumerate(terms, 1)), multiplier(r), rel_tol=1e-4)
+    assert isclose(borel_cdf(r, 25), sum(terms[:25]), rel_tol=1e-12)
+
+
+@given(st.integers(1, 30))
+def test_the_long_tail_threshold_is_the_median(rounds: int) -> None:
+    t = long_tail_threshold(rounds)
+    assert borel_cdf(t, rounds) < 0.5 <= borel_cdf(nextafter(t, 0.0), rounds)
+    assert long_tail_threshold(rounds + 1) > t
+
+
+@given(st.floats(1.0, 50.0), st.floats(1.0, 50.0))
+def test_more_rounds_ask_for_a_higher_rate(a: float, b: float) -> None:
+    low, high = sorted((a, b))
+    assert criteria(low, 3)[1].threshold <= criteria(high, 3)[1].threshold < 1.0
+    assert criteria(1.0, 3)[1].threshold == 0.0  # one round is every task: certain
+    assert multiplier(criteria(a, 3)[1].threshold) == pytest.approx(a)
+
+
+def test_criteria_refuse_what_is_not_a_task() -> None:
+    with pytest.raises(ValueError):
+        criteria(0.5, 3)
+    with pytest.raises(ValueError):
+        long_tail_threshold(0)
+    for argv in (["--deliveries", "3", "--breaks", "1", "--rounds", "0.9"],
+                 ["--deliveries", "3", "--breaks", "1", "--tail-rounds", "0"]):
         with pytest.raises(SystemExit):
             main(argv)

@@ -29,13 +29,17 @@ Tools shared by all projects.
 
 ## Programs
 
-- `uv run defect-posterior --deliveries N --breaks K [--prior NAME=SHAPE,RATE ...] [--level L]`:
+- `uv run defect-posterior --deliveries N --breaks K [--prior NAME=SHAPE,RATE ...] [--level L]
+  [--rounds R] [--tail-rounds M]`:
   a model of the rework loop. The agent delivers but breaks things on the way; each break costs a
   correction, which is more delivered work with breaks of its own. With r breaks per delivery, a
   task costs 1/(1 - r) deliveries in all, without end once r >= 1. K breaks in N deliveries are
   Poisson(N r), the prior on r is Gamma (by default vague 0.5, 0.001), and for each prior the
   program prints, before and after: the mean of r and its credible interval holding L (0.95 by
-  default), the work per task at those values, and P(r >= 1), that the loop does not close.
+  default), the work per task at those values, and the answer to "is the agent impaired?" by
+  four criteria, each P(r > t): breaks-most (most deliveries carry a break, t = ln 2), rounds R (a
+  task costs R+ rounds on average, t = 1 - 1/R), endless (the loop does not close, t = 1) and
+  long-tail M (the median task takes more than M rounds; rounds per task are Borel(r)).
 
 ## Checks
 
