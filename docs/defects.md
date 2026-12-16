@@ -1345,3 +1345,9 @@ What went right, kept to be done again.
 - [D-0168] merdiformator-common-tools; reasoning; open: Took Bash out of the calls of the guard in
   the global settings as a tidying nobody had ordered, and told the user of it only after it was
   done and published.
+
+- [D-0169] faceswap-tooling; result; open: Head swap, front shot: a thin dark line across the skin
+  under the neck (frame 92, seen brightened at full size). It is the lower edge of the crop GHOST
+  draws the head in: in 38 of 137 frames the head reaches that edge, and paste_heads.py blends its
+  last row with the black outside the crop. Check: the pasted head over a flat frame has no pixel
+  darker than both the head and the frame.
