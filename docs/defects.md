@@ -680,3 +680,8 @@ What went right, kept to be done again.
 
 - [F-0009] fixes D-0056: the stop check blocks every time until the answer is said; a test blocks
   after earlier blocks
+
+- [D-0058] merdiformator-common-tools; reasoning; open: Committed 4b99aeb before reading the third
+  test run: the command that committed showed the output's last two lines, a blank and the exit
+  code, not the run's result; the run had passed, which was read only after the commit. The checks-
+  then-commit rule (as after e79b410) broken again.
