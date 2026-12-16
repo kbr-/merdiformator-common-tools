@@ -1196,3 +1196,6 @@ What went right, kept to be done again.
   is cut at 60 or 70 characters, in the middle of a word and of a sentence, and the rest is nowhere
   in the message: "right after D-0130 for an". Public history, some 140 commits of it. Check: a
   commit message holds the whole text, a short subject and the text in the body.
+
+- [F-0032] fixes D-0141: the subject names the entry and its repository, the whole text stands in
+  the body, 94ae6ac; the messages already published stay cut
