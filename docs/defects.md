@@ -1576,3 +1576,5 @@ What went right, kept to be done again.
 - [F-0054] fixes D-0204: the case added, 38ef984
 
 - [F-0055] fixes D-0205: both wordings are recognised, copied from the tool, 38ef984
+
+- [F-0056] fixes D-0206: the case added, 38ef984
