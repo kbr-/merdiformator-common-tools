@@ -103,9 +103,9 @@ def test_parent_of_a_process_named_oddly(tmp_path: Path) -> None:
 
 
 def test_run_as_claude_code_runs_it_reads_the_job_state(tmp_path: Path) -> None:
-    jobs = tmp_path / ".claude" / "jobs" / "7f8e0c1c"
+    jobs = tmp_path / ".claude" / "jobs" / "7e570000"
     jobs.mkdir(parents=True)
-    session = "7f8e0c1c-4ba1-4a18-8773-84b360730248"
+    session = "7e570000-test-4000-8000-session00002"
 
     def run(hook_input: dict[str, object]) -> str:
         return subprocess.run(["python3", "-I", str(HOOK)], input=json.dumps(hook_input), capture_output=True,
@@ -185,7 +185,7 @@ def test_candidates_are_background_agents_of_this_process(tmp_path: Path) -> Non
 
 
 def test_run_as_claude_code_runs_it_sees_a_background_agent(tmp_path: Path) -> None:
-    session = "6c7bb9d5-ed64-41e1-b15e-0b7ca7b9989e"
+    session = "00000000-test-4000-8000-session00001"
     transcript = tmp_path / f"{session}.jsonl"
     subagents = tmp_path / session / "subagents"
     agent_files(subagents, AGENT, "background")
@@ -244,9 +244,9 @@ def test_idle_only_with_no_tool_of_the_session_since_the_last_block() -> None:
 
 
 def test_run_as_claude_code_runs_it_blocks_again_after_work(tmp_path: Path) -> None:
-    session = "7f8e0c1c-4ba1-4a18-8773-84b360730248"
-    (tmp_path / ".claude" / "jobs" / "7f8e0c1c").mkdir(parents=True)
-    (tmp_path / ".claude" / "jobs" / "7f8e0c1c" / "state.json").write_text(json.dumps(state(session, 1, ["monitor"])))
+    session = "7e570000-test-4000-8000-session00002"
+    (tmp_path / ".claude" / "jobs" / "7e570000").mkdir(parents=True)
+    (tmp_path / ".claude" / "jobs" / "7e570000" / "state.json").write_text(json.dumps(state(session, 1, ["monitor"])))
     transcript = tmp_path / f"{session}.jsonl"
     stop = {"session_id": session, "stop_hook_active": True, "transcript_path": str(transcript)}
 

@@ -1,8 +1,8 @@
 """The Beta-Binomial model of an agent's defect rate."""
 
-from math import comb, isclose
+from math import comb, isclose, nextafter
 
-from hypothesis import assume, given, strategies as st
+from hypothesis import assume, example, given, strategies as st
 import pytest
 
 from merdiformator_tools.defect_posterior import Beta, main, parse_prior, posterior, regularized_beta
@@ -89,13 +89,17 @@ def test_invalid_input_is_refused() -> None:
 levels = st.floats(0.5, 0.99)
 
 
+@example(7.0, 0.0546875, 0.5)  # 1 - quantile = 8.8e-13: adjacent floats differ in CDF by 1.7e-6
 @given(shape, shape, levels)
 def test_the_interval_holds_its_level_split_evenly(a: float, b: float, level: float) -> None:
     low, high = Beta(a, b).interval(level)
     assert 0.0 <= low <= high <= 1.0
     tail = (1 - level) / 2
-    assert isclose(regularized_beta(low, a, b), tail, abs_tol=1e-6)
-    assert isclose(regularized_beta(high, a, b), 1 - tail, abs_tol=1e-6)
+    # Each end is the smallest float whose CDF reaches its tail: where the CDF is steep (near 1 for a
+    # small b) two adjacent floats may straddle the true quantile by more than any fixed tolerance.
+    for end, q in ((low, tail), (high, 1 - tail)):
+        assert regularized_beta(end, a, b) >= q - 1e-12
+        assert regularized_beta(nextafter(end, 0.0), a, b) < q + 1e-12
 
 
 def test_the_uniform_interval() -> None:

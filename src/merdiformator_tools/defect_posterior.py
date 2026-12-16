@@ -38,17 +38,20 @@ class Beta:
         return 1.0 - regularized_beta(threshold, self.a, self.b)
 
     def quantile(self, q: float) -> float:
-        """The x with P(p <= x) = q, by bisection on the CDF (which rises): to 1e-12."""
+        """The smallest float x with P(p <= x) >= q, by bisection on the CDF (which rises) down to
+        adjacent floats: a fixed width would not do where the CDF is steep, as near 1 for a small b,
+        and there no float need have a CDF within 1e-6 of q (the true quantile lies between two)."""
         if not 0.0 <= q <= 1.0:
             raise ValueError(f"q must lie in [0, 1], got {q}")
-        low, high = 0.0, 1.0
-        while high - low > 1e-12:
+        low, high = 0.0, 1.0  # invariant: CDF(low) < q <= CDF(high), but for q = 0
+        while True:
             middle = (low + high) / 2.0
+            if middle in (low, high):
+                return high if q > 0.0 else 0.0
             if regularized_beta(middle, self.a, self.b) < q:
                 low = middle
             else:
                 high = middle
-        return (low + high) / 2.0
 
     def interval(self, level: float) -> tuple[float, float]:
         """The equal-tailed credible interval holding ``level`` of the probability."""

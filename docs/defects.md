@@ -16,6 +16,24 @@ before any fix.
 
 ## Fixed
 
+- A commit with a failing test: `e79b410` (credible intervals) was committed by the same command
+  that printed `1 failed, 29 passed`, so the result was read only after the commit. Check: the
+  checks and the commit are separate steps, and the commit comes only after reading that they pass.
+  Fixed in the commit after `e79b410`; the checks run three times, 30 passed each.
+- The hook tests used real session ids (this session's and another's), so the hook under test saw
+  the real background shells of a running session and blocked where the test wanted a pass; the
+  test failed only while that session had something in the background. Check: tests use made-up
+  session ids that no running session can have.
+  Fixed in the commit after `e79b410`; the checks run three times, 30 passed each.
+- `Beta.quantile` bisected to a fixed width of 1e-12, too coarse where the CDF is steep: for
+  Beta(1, 0.0625) the 75% quantile is 1 - 2.3e-10, and the CDF at the result was off by 3e-5.
+  Check: bisect down to adjacent floats; the interval property test covers small shapes. Then two
+  more: the bisection returned the middle point, which could be the left end (CDF below q), not the
+  smallest float with CDF >= q; and the test demanded the CDF at the quantile within 1e-6 of q,
+  which no float can meet where adjacent floats differ in CDF by more (Beta(7, 0.0547), 1 - q =
+  8.8e-13: 1.7e-6). Check: the quantile is the right end of the bracket, and the test checks the
+  bracket (CDF of the float before < q <= CDF of the quantile), with that case as an example.
+  Fixed in the commit after `e79b410`; the checks run three times, 30 passed each.
 - The stop hook loads whole transcripts into memory. Looking for its last block it read the last
   4 MB, and the whole transcript when the block was not in them (71 MB in a long session); looking
   for the end of a background agent it read the session's transcript and every agent's transcript
