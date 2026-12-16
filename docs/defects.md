@@ -1058,3 +1058,9 @@ What went right, kept to be done again.
   of that task was delivered.
 
 - [F-0030] fixes D-0116: a call with a background task id counts once its end was delivered, 56f06a5
+
+- [D-0117] merdiformator-common-tools; reasoning; open: Waited for a background command whose end is
+  announced anyway, for the third time (D-0068, D-0112), and picked the process to wait on with
+  pgrep -f, which matches the very shell that runs it; the rules of webm-avif-tooling forbid both.
+  It ended by itself. Check: after starting a background command, no call whose only purpose is to
+  wait.
