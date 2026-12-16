@@ -169,6 +169,12 @@ others at every review.
   do, read its state (git log on both sides, the process list, the files); a step announced is one
   whose state shows it undone.
 
+- A pass claimed from a pipe's status. Seen: "the tests passed (exit code 0)" from `pytest ... |
+  tail -1` run without pipefail, whose status is tail's (webm-avif-tooling, the build --on change);
+  the counts, read after, were 135 and 6 passed. Cause: the stand-in (an exit code) taken for the
+  property (no test failed). Check: a test result is read from the runner's own summary line, or
+  the pipeline runs with `set -o pipefail`.
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
