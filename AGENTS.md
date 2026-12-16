@@ -7,3 +7,5 @@
   or chain the commit after them with `&&`.
 - The defects log and its counters change only through `merdiformator-defects`; the log is
   append-only.
+- Before writing a formal model (temporal logic, Kripke structures, ...), read
+  `docs/formal_models.md`: notation, sections, checks. Keep it true when a new model needs more.
