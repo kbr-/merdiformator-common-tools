@@ -659,3 +659,6 @@ What went right, kept to be done again.
 
 - [F-0006] fixes D-0047: the guard rewritten to cut commands as the shell does (shlex, keywords,
   redirections, heredoc bodies by program), tests in test_guard_shell.py
+
+- [F-0007] fixes D-0050: the guard rewritten to cut commands as the shell does (shlex, keywords,
+  redirections, heredoc bodies by program), tests in test_guard_shell.py
