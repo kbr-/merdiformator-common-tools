@@ -162,6 +162,13 @@ others at every review.
 
 ### Open
 
+- Route D with the chin cut: the old long hair's tip stays beside the neck below the chin (frame
+  16 of the 17:30 build, full size; webm-avif-tooling clip richmond_head_swapped). Cause: Wan's
+  head was pasted onto the source frames, where the hair still hangs below the chin. Status: the
+  stage pastes onto the composed frames now (the hair cleared, the chain and pendant kept); to be
+  checked on the next build. Check: frames with long hair on the shoulders, at full size, beside
+  the source.
+
 - Route D (Wan Animate replacement): a light halo around the head in the segment's first frame.
 
 #### Ears invented beside the head, changing from moment to moment
