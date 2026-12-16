@@ -946,3 +946,11 @@ What went right, kept to be done again.
   head the shirt turns from black to teal with another collar. Cause: seen from behind there is no
   chin cut, so Wan's shirt is pasted down to the hull's bottom. Check: collar and shoulders against
   the source.
+
+- [D-0099] faceswap-tooling; reasoning; open: Claimed and never measured: "what lies behind the long
+  hair shows in no frame", for the shot from behind of the Richmond clip. Written in D-0074, in
+  replies to the user and as the reason the shelf beside the head had no fix, while the head visibly
+  moves through the shot. Also unread at the time: back_heads masks only the hair around the skull,
+  so the inpainting had the head and hair of the neighbouring frames as its source for the shelf.
+  Check: coverage is measured (person mattes, frames aligned, share of the needed pixels seen in
+  another frame) before anything is said to be unseen.
