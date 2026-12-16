@@ -40,8 +40,10 @@ def test_blocks_once_exactly_when_this_session_has_a_task_in_flight(
     job = state(session if own_state else other, tasks, ["monitor"] * tasks)
     shells = [(SHELL, session if shell_mine else other), ("python3 -I hook.py", session)]
     in_flight = (tasks > 0 and (own_state or other == session)) or shell_mine or other == session
-    expected = BLOCK if in_flight and not active else None
-    assert hook.decision({"session_id": session, "stop_hook_active": active}, job, shells) == expected
+    for idle in (False, True):
+        expected = BLOCK if in_flight and not (active and idle) else None
+        assert hook.decision({"session_id": session, "stop_hook_active": active}, job, shells,
+                             idle=idle) == expected
     assert hook.decision({"stop_hook_active": False}, job, shells) is None
 
 
@@ -111,7 +113,8 @@ def test_run_as_claude_code_runs_it_reads_the_job_state(tmp_path: Path) -> None:
     stop = {"session_id": session, "stop_hook_active": False}
     (jobs / "state.json").write_text(json.dumps(state(session, 1, ["monitor"])))
     assert json.loads(run(stop)) == BLOCK
-    assert run(dict(stop, stop_hook_active=True)) == ""
+    # stop_hook_active alone (no transcript to show nothing was done since the block): blocked.
+    assert json.loads(run(dict(stop, stop_hook_active=True))) == BLOCK
     (jobs / "state.json").write_text(json.dumps(state(session, 0, [])))
     assert run(stop) == ""
 
@@ -205,3 +208,56 @@ def test_run_as_claude_code_runs_it_sees_a_background_agent(tmp_path: Path) -> N
     agent_files(subagents, AGENT, "background", finished=True)
     agent.write_bytes(agent.read_bytes() + message("user", "2026-01-01T00:00:09Z") + b"\n")
     assert run() == ""  # marked finished by Claude Code, with no end in any transcript
+
+
+def block_record(command: str = 'python3 -I "$HOME"/dev/merdiformator-common-tools/hooks/background_work.py') -> bytes:
+    """A Stop block as Claude Code 2.1.349 wrote it into the transcript."""
+    return json.dumps({"isSidechain": False, "type": "attachment", "timestamp": "2026-12-16T15:59:52.502Z",
+                       "attachment": {"type": "hook_blocking_error", "hookName": "Stop", "hookEvent": "Stop",
+                                      "blockingError": {"blockingError": hook.MESSAGE, "command": command}}},
+                      separators=(",", ":")).encode()
+
+
+def tool_call(sidechain: bool = False) -> bytes:
+    return json.dumps({"isSidechain": sidechain, "type": "assistant", "timestamp": "2026-12-16T15:59:55Z",
+                       "message": {"role": "assistant", "content": [
+                           {"type": "text", "text": "Adding it:"},
+                           {"type": "tool_use", "id": "toolu_1", "name": "Bash", "input": {"command": "true"}}]}},
+                      separators=(",", ":")).encode()
+
+
+TEXT = message("assistant", "2026-12-16T16:00:02Z")
+
+
+def test_idle_only_with_no_tool_of_the_session_since_the_last_block() -> None:
+    assert hook.idle_since_block([tool_call(), block_record(), TEXT])
+    assert not hook.idle_since_block([block_record(), tool_call(), TEXT])  # worked after the block
+    assert hook.idle_since_block([block_record(), tool_call(sidechain=True)])  # an agent's call
+    assert not hook.idle_since_block([block_record(), tool_call(), block_record().replace(b"Stop", b"PreToolUse")])
+    assert not hook.idle_since_block([block_record("other_hook.py"), TEXT])  # another hook's block
+    assert not hook.idle_since_block([TEXT])
+    assert hook.idle_since_block([block_record(), tool_call(), block_record()])
+
+
+def test_run_as_claude_code_runs_it_blocks_again_after_work(tmp_path: Path) -> None:
+    session = "7f8e0c1c-4ba1-4a18-8773-84b360730248"
+    (tmp_path / ".claude" / "jobs" / "7f8e0c1c").mkdir(parents=True)
+    (tmp_path / ".claude" / "jobs" / "7f8e0c1c" / "state.json").write_text(json.dumps(state(session, 1, ["monitor"])))
+    transcript = tmp_path / f"{session}.jsonl"
+    stop = {"session_id": session, "stop_hook_active": True, "transcript_path": str(transcript)}
+
+    def run() -> str:
+        return subprocess.run(["python3", "-I", str(HOOK)], input=json.dumps(stop), capture_output=True,
+                              text=True, check=True, env=dict(os.environ, HOME=str(tmp_path))).stdout
+
+    transcript.write_bytes(b"\n".join([TEXT, block_record(), TEXT]) + b"\n")
+    assert run() == ""  # straight after the block, nothing done: let through
+    transcript.write_bytes(b"\n".join([TEXT, block_record(), tool_call(), tool_call(), TEXT]) + b"\n")
+    assert json.loads(run()) == BLOCK  # the session worked, the monitor still runs: blocked again
+
+
+def test_tail_falls_back_to_the_whole_transcript(tmp_path: Path) -> None:
+    transcript = tmp_path / "t.jsonl"
+    transcript.write_bytes(b"\n".join([block_record()] + [TEXT] * 50) + b"\n")
+    assert hook.idle_since_block(hook.tail(transcript, size=200))
+    assert hook.tail(tmp_path / "missing.jsonl") == []

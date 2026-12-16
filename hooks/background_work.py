@@ -20,9 +20,12 @@ A task in flight is seen three ways, any one enough:
   from TaskStop, in the session's transcript or in the transcript of the agent that started it. An
   agent resumed after an end (SendMessage) writes messages after that end, so it counts again.
 
-The stop is blocked once with the rule from AGENTS.md; a stop that comes after that block
-(``stop_hook_active``) goes through, so a session with nothing left to do in parallel is not held
-in a loop until its runs end.
+The stop is blocked with the rule from AGENTS.md. A stop that comes straight after such a block, with
+no tool used since, goes through, so a session with nothing left to do in parallel is not held in a
+loop until its runs end; but once the session has used a tool after a block, its next stop with a
+task in flight is blocked again. ``stop_hook_active`` alone cannot tell the two apart: Claude Code
+keeps it true for the whole continuation after a block, work done in it included, so the hook reads
+the transcript back to its last block.
 
 Only the descendants of the Claude Code process running the hook are looked at, not the whole
 machine: Theta(c) for its c descendants.
@@ -120,12 +123,51 @@ def in_flight(last: str, end_times: Iterable[str]) -> bool:
     return not any(end >= last for end in end_times)
 
 
+def blocked(line: bytes) -> bool:
+    """Whether a transcript record is a block of a stop by this hook."""
+    if b'"hook_blocking_error"' not in line or b"background_work.py" not in line:
+        return False
+    try:
+        record = json.loads(line)
+    except ValueError:
+        return False
+    attachment = record.get("attachment") if isinstance(record, dict) else None
+    return (isinstance(attachment, dict) and attachment.get("type") == "hook_blocking_error"
+            and attachment.get("hookEvent") == "Stop" and "background_work.py" in json.dumps(attachment))
+
+
+def used_a_tool(line: bytes) -> bool:
+    """Whether a transcript record is the session's own (not an agent's) call of a tool."""
+    if b'"tool_use"' not in line:
+        return False
+    try:
+        record = json.loads(line)
+    except ValueError:
+        return False
+    if not isinstance(record, dict) or record.get("type") != "assistant" or record.get("isSidechain") is True:
+        return False
+    message = record.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    return isinstance(content, list) and any(isinstance(b, dict) and b.get("type") == "tool_use" for b in content)
+
+
+def idle_since_block(lines: list[bytes]) -> bool:
+    """Whether the transcript ends with a block by this hook and no tool used after it."""
+    for line in reversed(lines):
+        if blocked(line):
+            return True
+        if used_a_tool(line):
+            return False
+    return False
+
+
 def decision(hook_input: dict[str, object], job_state: object, shells: Iterable[Shell],
-             agents: bool = False) -> dict[str, str] | None:
+             agents: bool = False, idle: bool = False) -> dict[str, str] | None:
     """The hook's answer: a block with MESSAGE, or None to let the stop through.
 
-    ``agents`` says whether a background agent of the session is in flight."""
-    if hook_input.get("stop_hook_active") is True:
+    ``agents`` says whether a background agent of the session is in flight, ``idle`` whether the
+    session has used no tool since this hook last blocked a stop."""
+    if hook_input.get("stop_hook_active") is True and idle:
         return None
     session = hook_input.get("session_id")
     if not isinstance(session, str):
@@ -207,6 +249,20 @@ def started(pid: int) -> float | None:
     return boot + ticks / os.sysconf("SC_CLK_TCK")
 
 
+def tail(path: Path, size: int = 1 << 22) -> list[bytes]:
+    """The last records of a transcript: its last ``size`` bytes, or all of it when they hold no
+    block by this hook (then the answer needs the whole of it)."""
+    try:
+        with path.open("rb") as f:
+            f.seek(0, os.SEEK_END)
+            f.seek(max(0, f.tell() - size))
+            data = f.read()
+    except OSError:
+        return []
+    found = data.splitlines()[1:] if len(data) == size else data.splitlines()
+    return found if any(blocked(line) for line in found) else lines(path)
+
+
 def lines(path: Path) -> list[bytes]:
     try:
         return path.read_bytes().splitlines()
@@ -245,7 +301,9 @@ def main() -> None:
     state = job_state(session) if isinstance(session, str) and session else None
     transcript = hook_input.get("transcript_path")
     agents = isinstance(transcript, str) and bool(transcript) and background_agents(transcript)
-    answer = decision(hook_input, state, tool_shells(), agents)
+    idle = (hook_input.get("stop_hook_active") is True and isinstance(transcript, str) and bool(transcript)
+            and idle_since_block(tail(Path(transcript))))
+    answer = decision(hook_input, state, tool_shells(), agents, idle)
     if answer is not None:
         print(json.dumps(answer))
 

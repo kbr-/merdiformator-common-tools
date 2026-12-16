@@ -5,14 +5,6 @@ before any fix.
 
 ## Open
 
-- The stop hook let a session stop with a monitor still running after it had done work. It blocked
-  a stop once; the session then ran two commands and stopped again, and the hook let that stop
-  through because `stop_hook_active` was true. Claude Code keeps `stop_hook_active` true for the
-  whole continuation after a block, work done in it included, so "a stop after a block" let through
-  every later stop of the continuation, not only the stop that comes straight after the block with
-  nothing done. Check: a stop is let through only when the session has used no tool since the last
-  block by this hook; after any tool use, a stop with a task in flight is blocked again.
-
 - The stop hook (`hooks/background_work.py`) is not yet shown to see two kinds of background task
   in an ordinary (non-daemon) session: an MCP call moved to the background (an MCP task) and a
   Workflow run. Both run inside the Claude Code process, like an agent, and no file of their state
@@ -23,6 +15,17 @@ before any fix.
   test, and check the hook blocks while it runs and lets the stop through after.
 
 ## Fixed
+
+- The stop hook let a session stop with a monitor still running after it had done work. It blocked
+  a stop once; the session then ran two commands and stopped again, and the hook let that stop
+  through because `stop_hook_active` was true. Claude Code keeps `stop_hook_active` true for the
+  whole continuation after a block, work done in it included, so "a stop after a block" let through
+  every later stop of the continuation, not only the stop that comes straight after the block with
+  nothing done. Check: a stop is let through only when the session has used no tool since the last
+  block by this hook; after any tool use, a stop with a task in flight is blocked again.
+  Fixed: a stop with `stop_hook_active` goes through only when the transcript, read back to this
+  hook's last block, shows no tool call of the session (an agent's calls do not count) after it.
+  The left session's stop of 16:00:04, replayed with its monitor running, is now blocked.
 
 - The stop hook (`hooks/background_work.py`) covers only a subset of the background tasks it is for,
   a subset chosen by the agent and asked for by nobody. First it saw a task only when a process held
