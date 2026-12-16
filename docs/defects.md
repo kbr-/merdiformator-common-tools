@@ -1071,3 +1071,10 @@ What went right, kept to be done again.
   was also run in the copy while mutants were being made there, so that run proved nothing and was
   repeated.
   Fixed: three cases added, the mutants then caught
+
+- [D-0119] merdiformator-common-tools; reasoning; fixed: Wrote the test for a surviving mutant
+  backwards: the trace that ended last began first, where the mutant is right, instead of tests run
+  before a change and again after it, where it is wrong. The case was written without working out on
+  which input the two versions differ. Check: before writing a test against a mutant, name an input
+  on which it and the code give different answers.
+  Fixed: the right case added in 617ea20, the mutant then caught
