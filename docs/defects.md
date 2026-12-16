@@ -637,3 +637,9 @@ What went right, kept to be done again.
   Claude Code shows it as "PostToolUse:Bash says: ...", a note from a hook beside a tool call, not a
   message from the agent to the user. Only the model writes the agent's messages; code can only
   check after that it did.
+
+- [D-0053] merdiformator-common-tools; reasoning; fixed: Added a feature nobody asked for: a
+  systemMessage note in three hooks, put in after a model refused to say the sentence, instead of
+  asking the user; the user had asked for the agent to answer, nothing else.
+  Fixed: systemMessage removed from the impairment, guard and move-to-background hooks; tests assert
+  there is none
