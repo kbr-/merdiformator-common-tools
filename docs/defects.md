@@ -771,3 +771,8 @@ What went right, kept to be done again.
 - [D-0072] merdiformator-common-tools; reasoning; open: Called Decimal.normalize() in the answer's
   formatting, which nobody asked for: a step chosen by the agent, which then rounded the answer to
   28 digits.
+
+- [D-0073] merdiformator-common-tools; reasoning; open: Told not to round, kept rounding: the doubt
+  q is computed in floats (about 17 significant digits) and written from its shortest repr, and the
+  agent called that "nothing rounded beyond the float itself" as if the float were not rounding;
+  decimal arithmetic was brought in by the agent, not asked for.
