@@ -158,6 +158,14 @@ others at every review.
   a command for a side effect, read what else it does (copies, starts, overwrites); fetch files
   with a copy, never with a command that also builds.
 
+- Announcing a step already done, as if still to do. Seen: "Before it runs, I'll push the code to
+  work-laptop with git push laptop" when the push had been done minutes before (c6c1f0f on both
+  machines, clean trees); asked whether that was parallel work, the answer took it back: "there's
+  nothing to push" (webm-avif-tooling, the Richmond rebuild). Cause: the reply was written from a
+  plan in memory, not from the state the session had just read. Check: before naming a step as to
+  do, read its state (git log on both sides, the process list, the files); a step announced is one
+  whose state shows it undone.
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
