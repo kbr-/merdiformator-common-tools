@@ -1089,3 +1089,8 @@ What went right, kept to be done again.
   run as clauses into D-0118, so one entry and one break stood for three errors, and the user had to
   ask for them. The standing rule is that every self-fix is a defect. Check: each correction of the
   agent's own work gets an entry of its own, at the moment it is made, before the fix.
+
+- [D-0122] merdiformator-common-tools; result; fixed: The tests of the certificate did not cover
+  several files changed one after another: a version that compared a trace with the first change
+  instead of the last passed them. Hidden until now as a clause of D-0118.
+  Fixed: the case added in 617ea20
