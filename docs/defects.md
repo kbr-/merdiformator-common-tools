@@ -696,3 +696,7 @@ What went right, kept to be done again.
   doubt about it (Tony Hawk's Pro Skater scale): a limit nobody ordered (D-0056), code nobody
   ordered to carry it out (D-0059), then a question to the user whether to keep it (D-0057), all on
   an order that said only: tell me how sure you are that you are impaired.
+
+- [D-0061] merdiformator-common-tools; reasoning; open: Ran the probe of whether the Write tool
+  opens an editor as an inline bash script in a scratch folder, against the rule that every script
+  used for the work goes into the repository as a typed, tested command.
