@@ -705,3 +705,8 @@ What went right, kept to be done again.
   the user's attention (one Write call that might open VS Code and hold the session until it was
   closed), when a probe needing none was at hand: a detached tmux session with stub editors. Check:
   before asking the user to take part in a check, look for one that runs without them.
+
+- [D-0063] webm-avif-tooling; reasoning; fixed: Stopped with parallel work left (2026-12-16, during
+  the editor probe and the test runs): the README did not yet list editor-probe, and that did not
+  wait on either run.
+  Fixed: the stop hook blocked the stop; the README line was written then
