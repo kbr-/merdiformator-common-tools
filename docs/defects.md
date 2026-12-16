@@ -1191,3 +1191,8 @@ What went right, kept to be done again.
 
 - [D-0140] merdiformator-common-tools; reasoning; open: Did not see the strace proposal as a defect,
   right after D-0130 for an invented limit; the user had to ask who ordered it.
+
+- [D-0141] merdiformator-common-tools; result; open: Every commit message of merdiformator-defects
+  is cut at 60 or 70 characters, in the middle of a word and of a sentence, and the rest is nowhere
+  in the message: "right after D-0130 for an". Public history, some 140 commits of it. Check: a
+  commit message holds the whole text, a short subject and the text in the body.
