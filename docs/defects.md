@@ -224,6 +224,10 @@ others at every review.
   not load, so nothing could go to the background.
   Fixed: the probe moved to a RunPod tool loaded there
 
+- [D-0019] A script counting the stop hook's blocks followed by work stopped at the stop summary
+  written right after each block, and reported 0.
+  Fixed: collect up to the first stop summary after the agent spoke
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
