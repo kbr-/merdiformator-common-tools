@@ -662,3 +662,5 @@ What went right, kept to be done again.
 
 - [F-0007] fixes D-0050: the guard rewritten to cut commands as the shell does (shlex, keywords,
   redirections, heredoc bodies by program), tests in test_guard_shell.py
+
+- [F-0008] fixes D-0052: systemMessage removed; the hook asks the agent to answer in its own message
