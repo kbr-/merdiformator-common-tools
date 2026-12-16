@@ -982,3 +982,5 @@ What went right, kept to be done again.
   following stop through unasked. Nobody ordered that; a declaration answers one block. Check: a
   declaration lets exactly one stop through and is spent by it; the next stop with tasks in flight
   blocks again.
+
+- [F-0029] fixes D-0103: a stop let through spends the declaration, 6bb0f1c
