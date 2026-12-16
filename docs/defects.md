@@ -995,3 +995,9 @@ What went right, kept to be done again.
   list printed at 21:54:31 was already empty. The timeline, read afterwards, shows the monitor
   ending at 21:54:28, after the stop. Check: a claim that a hook missed work names the tasks and
   shows them alive at that moment.
+
+- [D-0106] merdiformator-common-tools; reasoning; fixed: Put a pointless background process (tail
+  --pid of a guessed pytest, else of PID 1, on /dev/null) into the call that declared nothing to do:
+  no one waited on it, and had no pytest been found it would have run until the reboot. Check: every
+  process started in the background has a reader and an end.
+  Fixed: the process killed by its PID
