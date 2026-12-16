@@ -2,8 +2,12 @@
 check that looks for the errors of ``docs/claims.md`` in it.
 
 An answer is ``done``, ``none`` (does not apply) or the id of a task in flight that the work waits
-on. The session gives only these; what can be read off is read off: the tasks by the caller, what
-the session has seen from its transcript (``look``). Whether work really has to wait is not judged.
+on; documentation and the reading of the diff wait on nothing. The session gives only these; what can
+be read off is read off: the tasks and the uncommitted files (``dirty``) from the machine, what the
+session has seen from its transcript (``look``). Whether work really has to wait is not judged.
+
+An uncommitted file counts as the session's change when it changed after the user's last message and
+a call of the session since then names it: others may work in the same checkout.
 
 The transcript is read from its end, a record at a time, and no further back than needed: ``look``
 stops at the session's last step before the user's last message, ``overtaken`` at the declaration.
@@ -11,20 +15,30 @@ stops at the session's last step before the user's last message, ``overtaken`` a
 
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from datetime import datetime
 import json
+import os
+from pathlib import Path
 import re
+import subprocess
 
-from merdiformator_tools.guard import pieces
+from merdiformator_tools.guard import INTERPRETER, pieces
 
 PROGRAM = "merdiformator-idle"
 # What a call must hold to be a trace of the work, for each question, once it has ended.
-TRACES = {
-    "docs": re.compile(r"\.md\b"),
-    "tests": re.compile(r"\b(pytest|mypy)\b"),
+QUESTIONS = ("docs", "tests", "diff", "commit", "defects")
+TRACES = {  # for docs see ``opens_docs``
+    "tests": re.compile(r"\b(pytest|mypy|lake\s+build)\b"),
     "diff": re.compile(r"\bgit\b.*\bdiff\b"),
     "commit": re.compile(r"\bgit\b.*\bcommit\b"),
     "defects": re.compile(r"\bmerdiformator-defects\b.*\badd\b"),
 }
+DOC = re.compile(r"\S*\.md\b\S*")
+FILE_TOOLS = {"Read", "Edit", "MultiEdit", "Write"}
+# Programs that read or change the files they are given.
+OPENERS = {"cat", "head", "tail", "less", "grep", "egrep", "rg", "awk", "sed", "diff", "show", "cp", "mv", "tee", "patch"}
+CODE = (".py", ".lean")
+WAITS = ("tests", "commit", "defects")  # what may wait on a task
 TASK = re.compile(r"(shell|agent|daemon):\S+")
 END = re.compile(r"<task-id>([^<]+)</task-id>.*?<status>", re.S)
 
@@ -46,7 +60,9 @@ class Seen:
     beside: bool = False  # other calls in the same message
     unread: set[str] = field(default_factory=set)  # tasks whose end has come but was not delivered
     read: set[str] = field(default_factory=set)  # tasks whose end was delivered
-    traces: set[str] = field(default_factory=set)  # questions with a trace
+    traces: dict[str, float] = field(default_factory=dict)  # when the last trace of each question ended
+    touched: set[str] = field(default_factory=set)  # uncommitted files that its calls name
+    since: float = 0.0  # when the user's last message came
     shown: set[str] = field(default_factory=set)  # ids of ``named`` in what came to the session
 
 
@@ -54,14 +70,18 @@ def parse(arguments: Iterable[str]) -> dict[str, str] | None:
     """The answers of ``question=answer`` arguments; None unless each question has exactly one."""
     pairs = [a.partition("=") for a in arguments]
     answers = {question: answer for question, _, answer in pairs}
-    if len(pairs) != len(TRACES) or answers.keys() != TRACES.keys():
+    if len(pairs) != len(QUESTIONS) or answers.keys() != set(QUESTIONS):
         return None
     return answers if all(a in ("done", "none") or TASK.fullmatch(a) for a in answers.values()) else None
 
 
-def check(answers: dict[str, str], tasks: frozenset[str], seen: Seen) -> list[Refusal]:
-    """The errors of a certificate, given the tasks in flight and what the session has seen."""
+def check(answers: dict[str, str], tasks: frozenset[str], seen: Seen, dirty: dict[str, float]) -> list[Refusal]:
+    """The errors of a certificate, given the tasks in flight, what the session has seen, and the
+    uncommitted files with the times they changed."""
     found = []
+    changed = {path: at for path, at in dirty.items() if path in seen.touched and at > seen.since}
+    code = {path: at for path, at in changed.items() if path.endswith(CODE)}
+    about = {"docs": code, "tests": code, "diff": changed, "commit": changed}  # what each question is about
     alone = pieces(seen.command)
     if seen.beside or alone is None or len(alone) != 1:
         found.append(Refusal("Odczyt i claim naraz", f"puść samo `{PROGRAM}`, osobnym wywołaniem, "
@@ -70,16 +90,70 @@ def check(answers: dict[str, str], tasks: frozenset[str], seen: Seen) -> list[Re
         found.append(Refusal("Nieprzeczytany koniec zadania", f"skończyło się: {', '.join(sorted(seen.unread))}; "
                              "przeczytaj wynik i zadeklaruj jeszcze raz"))
     for question, answer in answers.items():
-        if answer == "done" and question not in seen.traces:
-            found.append(Refusal("Brak śladu", f"{question}=done, a od ostatniej wiadomości użytkownika nic takiego "
-                                 "nie poszło; zrób to"))
-        elif answer not in ("done", "none") and answer not in tasks:
+        files = about.get(question, {})
+        if answer == "none":
+            if files:
+                names = ", ".join(sorted(files))
+                found.append(Refusal("Nieprawda, że nie dotyczy", f"{question}=none, a zmienione i niezacommitowane: {names}",
+                                     f"Declared {question}=none through {PROGRAM} with its own uncommitted changes in {names}."))
+        elif answer == "done":
+            if question not in seen.traces:
+                found.append(Refusal("Brak śladu", f"{question}=done, a od ostatniej wiadomości użytkownika nic takiego "
+                                     "nie poszło; zrób to"))
+            elif files and seen.traces[question] < max(files.values()):
+                found.append(Refusal("Ślad sprzed zmiany", f"{question}=done, ale potem zmieniło się "
+                                     f"{max(files, key=lambda path: files[path])}; zrób to jeszcze raz"))
+        elif question not in WAITS:
+            found.append(Refusal("Na to się nie czeka", f"{question}={answer}; zrób to teraz"))
+        elif answer not in tasks:
             # False only if the session could know: its end was delivered, or nothing showed it running.
             why = ("its end had been delivered to the session" if answer.partition(":")[2] in seen.read
                    else None if answer in seen.shown else "nothing since the user's last message had shown it")
             defect = (f"Declared through {PROGRAM} that {question} waits on {answer}, which was not in flight; {why}."
                       if why and not seen.unread else None)
             found.append(Refusal("Zadanie nie trwa", f"{question}={answer}; weź id z listy albo zrób to", defect))
+    return found
+
+
+def opens_docs(tool: object, fields: dict[str, object]) -> bool:
+    """Whether a call reads or changes a ``.md`` file, not only mentions one: a file tool on it, a
+    program of ``OPENERS`` or a redirection given it, code for an interpreter that names it."""
+    if tool in FILE_TOOLS:
+        return str(fields.get("file_path", "")).endswith(".md")
+    return command_opens_docs(str(fields.get("command", "")))
+
+
+def command_opens_docs(command: str) -> bool:
+    for words, fed in pieces(command) or []:
+        programs = {os.path.basename(w) for w in words}
+        if any(INTERPRETER.match(p) for p in programs) and DOC.search(" ".join([*words, fed])):
+            return True
+        for before, word in zip(["", *words], words):
+            if DOC.fullmatch(word) and (programs & OPENERS or before in (">", ">>")):
+                return True
+            if " " in word and DOC.search(word) and word != command and command_opens_docs(word):
+                return True  # a command given to another, as to ssh
+    return False
+
+
+def dirty(directory: Path) -> dict[str, float]:
+    """The files of the git checkout around ``directory`` that are changed or new and not committed,
+    with the times they changed; none outside a checkout."""
+    def git(*arguments: str) -> str:
+        # Without optional locks, so as not to stand in the way of a commit under way.
+        return subprocess.run(["git", "-C", str(directory), *arguments], capture_output=True, text=True, check=True,
+                              env=dict(os.environ, GIT_OPTIONAL_LOCKS="0")).stdout
+    try:
+        root = Path(git("rev-parse", "--show-toplevel").rstrip("\n"))
+        entries = git("status", "--porcelain", "-z", "--no-renames", "--untracked-files=all").split("\0")
+    except (subprocess.CalledProcessError, OSError):
+        return {}
+    found = {}
+    for path in (entry[3:] for entry in entries if entry):
+        try:
+            found[path] = (root / path).stat().st_mtime
+        except OSError:  # deleted
+            continue
     return found
 
 
@@ -108,13 +182,23 @@ def parsed(lines: Iterable[bytes]) -> Iterable[tuple[dict[str, object], bytes]]:
             yield record, line
 
 
-def look(backwards: Iterable[bytes], named: Iterable[str]) -> Seen | None:
-    """What the session has seen, from its transcript's records, the last first; None when the
+def when(record: dict[str, object]) -> float:
+    try:
+        return datetime.fromisoformat(str(record.get("timestamp"))).timestamp()
+    except ValueError:
+        return 0.0
+
+
+def look(backwards: Iterable[bytes], named: Iterable[str], files: Iterable[str] = ()) -> Seen | None:
+    """What the session has seen, from its transcript's records, the last first: of the tasks
+    ``named`` and the uncommitted ``files``, which came up; None when the
     declaring call, the one still without a result, is not there (yet)."""
     seen: Seen | None = None
     message: object = None
+    finished: dict[object, float] = {}  # when each call ended: not those at work in the background
     answered: set[object] = set()
-    running: set[object] = set()  # calls at work in the background, their end not delivered
+    came: dict[str, float] = {}  # when the end of each task came
+    names = {path: re.compile(rf"(?<![\w.-]){re.escape(os.path.basename(path))}(?![\w-])") for path in files}
     after = False  # a call was made after the declaring one
     unread: set[str] = set()
     read: set[str] = set()
@@ -125,6 +209,7 @@ def look(backwards: Iterable[bytes], named: Iterable[str]) -> Seen | None:
         kind = record.get("type")
         if kind == "queue-operation" and record.get("operation") == "enqueue":
             unread |= ends(record.get("content")) - read
+            came |= dict.fromkeys(ends(record.get("content")), when(record))
         elif kind == "assistant":
             if not this_turn:
                 break
@@ -136,8 +221,12 @@ def look(backwards: Iterable[bytes], named: Iterable[str]) -> Seen | None:
                 text = "\n".join(str(v) for v in fields.values())
                 if seen is not None:
                     seen.beside = seen.beside or of == message
-                    if call.get("id") not in running:
-                        seen.traces |= {question for question, trace in TRACES.items() if trace.search(text)}
+                    seen.touched |= {path for path, name in names.items() if name.search(text)}
+                    if call.get("id") in finished:
+                        left = {question for question, trace in TRACES.items() if trace.search(text)}
+                        left |= {"docs"} if opens_docs(call.get("name"), fields) else set()
+                        for question in left:
+                            seen.traces[question] = max(finished[call.get("id")], seen.traces.get(question, 0.0))
                 elif PROGRAM in text and call.get("id") not in answered:
                     seen = Seen(str(call.get("id")), str(fields.get("command", "")), beside=after)
                     message = of
@@ -149,14 +238,17 @@ def look(backwards: Iterable[bytes], named: Iterable[str]) -> Seen | None:
             results = {b.get("tool_use_id") for b in blocks(record, "tool_result")}
             answered |= results
             outcome = record.get("toolUseResult")
-            if isinstance(outcome, dict) and outcome.get("backgroundTaskId") not in {None, *read}:
-                running |= results
+            task = outcome.get("backgroundTaskId") if isinstance(outcome, dict) else None
+            if task is None or task in read:
+                finished |= dict.fromkeys(results, when(record) if task is None else came.get(str(task), when(record)))
             if origin(holder) == "task-notification":
                 body = record.get("message")
                 read |= ends(holder.get("prompt")) | (ends(body.get("content")) if isinstance(body, dict) else set())
             if this_turn:
                 shown |= {i for i in ids if re.search(re.escape(i.encode()) + rb"(?!\w)", line)}
             if origin(holder) == "human":
+                if this_turn and seen is not None:
+                    seen.since = when(record)
                 this_turn = False
     if seen is not None:
         seen.unread, seen.read, seen.shown = unread, read, shown

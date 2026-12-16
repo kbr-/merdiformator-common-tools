@@ -101,13 +101,18 @@ errors, by the code, under A1 of `guarantees.md`:
 - 2: refused, when anything else is in the call or beside it, or a task's end has not been
   delivered yet.
 - 3: the list is fixed, five questions, and not the session's own. `done` needs a trace: a call of
-  that kind, ended, since the user's last message.
-- 4: the task named must be in flight. That the work needs it is not checked.
+  that kind, ended, since the user's last message and after the last uncommitted change it is about;
+  for docs, one that reads or changes a `.md` file. `none` is false of the session's own uncommitted
+  changes, and recorded as a defect.
+- 4: docs and diff wait on nothing, so d could not have been left for the frames. For the others the
+  task named must be in flight. That the work needs it is not checked.
 - 5: a task that ends, or a call made, after the declaration makes it void.
 
 What stays open is N itself:
 
     M ⊨ E F (Says N ∧ ¬N)
 
-A false `none` passes, a need named where there is none passes, a trace can be left for show (any
-call that names a `.md` file is one for docs), and work outside the five questions is not asked for.
+A commit can be said to wait on a task it does not need, documentation can be opened for show,
+changes on another machine are not seen, nor is work outside the five questions. And no checker of
+this kind can judge what the documentation says: two sessions with the same transcript and the same
+files get the same verdict, whether or not they understood what they read.

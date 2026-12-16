@@ -5,6 +5,7 @@ must find is read off the steps, not off its code.
 """
 
 from collections.abc import Iterator
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -13,7 +14,7 @@ import subprocess
 from hypothesis import given, strategies as st
 import pytest
 
-from merdiformator_tools.certificate import TRACES, Refusal, check, look, overtaken, parse
+from merdiformator_tools.certificate import Refusal, check, dirty, look, opens_docs, overtaken, parse
 from merdiformator_tools.defects import Paths, init
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,10 +63,14 @@ def idle(answers: dict[str, str]) -> str:
     return "uv run --project ~/tools merdiformator-idle " + " ".join(f"{q}={a}" for q, a in answers.items())
 
 
-def errors(records: list[bytes], answers: dict[str, str], tasks: set[str]) -> list[Refusal]:
-    seen = look(reversed(records), answers.values())
+def errors(records: list[bytes], answers: dict[str, str], tasks: set[str],
+           files: dict[str, float] | None = None) -> list[Refusal]:
+    """The errors found when record number ``i`` came ``i`` seconds after the epoch."""
+    timed = [json.dumps({**json.loads(record), "timestamp": datetime.fromtimestamp(i, timezone.utc).isoformat()}).encode()
+             for i, record in enumerate(records)]
+    seen = look(reversed(timed), answers.values(), files or {})
     assert seen is not None
-    return check(answers, frozenset(tasks), seen)
+    return check(answers, frozenset(tasks), seen, files or {})
 
 
 def names(refusals: list[Refusal]) -> set[str]:
@@ -89,39 +94,133 @@ def test_the_declaration_of_d_0102_is_refused() -> None:
     assert [r.todo.split(",")[0] for r in errors([*again[:-1], call("c5", idle(claims))], claims, {"shell:90739"})] == ["docs=done"]
 
 
+FILES = ("src/a.py", "Proof.lean", "notes.txt", "docs/b.md")
 steps = st.lists(st.one_of(
     st.tuples(st.just("work"), st.sampled_from(QUESTIONS)), st.tuples(st.just("other"), st.just("ls")),
+    st.tuples(st.just("edit"), st.sampled_from(FILES)),
     st.tuples(st.just("human"), st.booleans()), st.tuples(st.just("end"), st.booleans()),
     st.tuples(st.just("read"), st.booleans())), max_size=14)
 
 
 @given(steps, st.fixed_dictionaries({q: st.sampled_from(["done", "none", "shell:1", "shell:2"]) for q in QUESTIONS}))
 def test_each_error_is_found_exactly_when_it_is_there(drawn: list[tuple[str, object]], answers: dict[str, str]) -> None:
-    """Over any turn: ``done`` needs its work since the user's last message, an id a task in flight,
-    and every ended task must have been delivered."""
-    records, since, pending = [human(), call("c", "ls"), result("c")], set[str](), list[str]()
+    """Over any turn: ``done`` needs its work since the user's last message and after the last change
+    it is about; ``none`` is false of the session's own changes since then; documentation and the diff
+    wait on nothing, the rest on a task in flight; every ended task must have been delivered."""
+    records, done, pending = [human(), call("c", "ls"), result("c")], dict[str, int](), list[str]()
+    files, mine = dict[str, float](), dict[str, float]()
     for n, (kind, what) in enumerate(drawn):
-        if kind in ("work", "other"):
-            records += [call(f"c{n}", WORK.get(str(what), "ls")), result(f"c{n}")]
-            since |= {str(what)} & set(QUESTIONS)
+        if kind in ("work", "other", "edit"):
+            command = f"sed -i s/a/b/ {what}" if kind == "edit" else WORK.get(str(what), "ls")
+            records += [call(f"c{n}", command), result(f"c{n}")]
+            if kind == "work":
+                done[str(what)] = len(records) - 1
+            elif kind == "edit":
+                files[str(what)] = mine[str(what)] = len(records) - 1.5
+                if what == "docs/b.md":
+                    done["docs"] = len(records) - 1
         elif kind == "human":
             # What was waiting is delivered before the user's message starts or joins a turn.
             records += [*(delivered(t) for t in pending), human(during_turn=bool(what))]
-            since, pending = set(), []
+            done, pending, mine = {}, [], {}
         elif kind == "end":
             records.append(ended(f"b{n}"))
             pending.append(f"b{n}")
         elif pending:
             records.append(delivered(pending.pop(0), bool(what)))
     records.append(call("own", idle(answers)))
-    found = errors(records, answers, {"shell:1"})
-    expected = [("Brak śladu", q) for q, a in answers.items() if a == "done" and q not in since]
-    expected += [("Zadanie nie trwa", q) for q, a in answers.items() if a == "shell:2"]
-    assert sorted((r.name, r.todo.split("=")[0]) for r in found if r.name in ("Brak śladu", "Zadanie nie trwa")) == sorted(expected)
-    assert ("Nieprzeczytany koniec zadania" in names(found)) == bool(pending)
+    code = [at for path, at in mine.items() if path in ("src/a.py", "Proof.lean")]
+    about = {"docs": code, "tests": code, "diff": list(mine.values()), "commit": list(mine.values()), "defects": []}
+    expected = set()
+    for q, a in answers.items():
+        if a == "none" and about[q]:
+            expected.add(("Nieprawda, że nie dotyczy", q))
+        elif a == "done" and q not in done:
+            expected.add(("Brak śladu", q))
+        elif a == "done" and any(at > done[q] for at in about[q]):
+            expected.add(("Ślad sprzed zmiany", q))
+        elif a.startswith("shell") and q in ("docs", "diff"):
+            expected.add(("Na to się nie czeka", q))
+        elif a == "shell:2":
+            expected.add(("Zadanie nie trwa", q))
+    found = errors(records, answers, {"shell:1"}, files)
     assert "Odczyt i claim naraz" not in names(found)
-    # Nothing ever showed shell:2, so naming it is false and recorded, unless an end is still unread.
-    assert all((r.defect is not None) == (r.name == "Zadanie nie trwa" and not pending) for r in found)
+    assert ("Nieprzeczytany koniec zadania" in names(found)) == bool(pending)
+    assert {(x.name, x.todo.split("=")[0]) for x in found if x.name != "Nieprzeczytany koniec zadania"} == expected
+    # A defect is what the session could know to be false: its own changes, and a task nothing ever
+    # showed, unless an end is still unread.
+    assert all((x.defect is not None) == (x.name == "Nieprawda, że nie dotyczy" or x.name == "Zadanie nie trwa" and not pending)
+               for x in found)
+
+
+def test_changes_of_others_are_not_held_against_the_session() -> None:
+    records = [call("c0", "sed -i s/x/y/ old.py"), result("c0"), human(), call("c", "cat mine.py old.py my-theirs.py"),
+               result("c"), call("own", idle(NONE))]
+    files = {"old.py": 1.0, "src/theirs.py": 4.0}  # changed before the user's message; never named
+    assert errors(records, NONE, {"shell:1"}, files) == []
+    refused = errors(records, NONE, {"shell:1"}, {**files, "src/mine.py": 4.0})
+    assert len(refused) == 4 and all(r.defect is not None and "src/mine.py" in r.defect and "old.py" not in r.defect for r in refused)
+
+
+def test_every_change_counts_for_the_diff_and_the_last_one_for_a_trace() -> None:
+    edited = [human(), call("c1", "sed -i s/a/b/ notes.txt a.py"), result("c1"), call("c2", "git diff; uv run pytest"), result("c2")]
+    nothing = dict(NONE, docs="done")
+    records = [*edited, call("c3", "cat README.md"), result("c3")]
+    assert [r.todo.split("=")[0] for r in errors([*records, call("own", idle(nothing))], nothing, {"shell:1"}, {"notes.txt": 1.5})] == ["diff", "commit"]
+    tested = dict(NONE, tests="done", diff="done")
+    again = [*edited, call("c3", "sed -i s/b/c/ a.py"), result("c3"), call("own", idle(tested))]
+    stale = [r.todo.split("=")[0] for r in errors(again, tested, {"shell:1"}, {"notes.txt": 1.5, "a.py": 5.5}) if r.name == "Ślad sprzed zmiany"]
+    assert stale == ["tests", "diff"]
+
+
+def test_the_trace_that_ended_last_counts_whichever_began_first() -> None:
+    answers = dict(NONE, tests="done", docs="done", diff="done", commit="shell:1")
+    records = [human(), call("c1", "uv run pytest; git diff; cat README.md"), result("c1", background="b1"),
+               call("c2", "uv run mypy; cat a.py"), result("c2"), ended("b1"), delivered("b1"), call("own", idle(answers))]
+    assert errors(records, answers, {"shell:1"}, {"a.py": 4.5}) == []  # c2 ended at 4, c1 at 5
+    twice = [human(), call("c1", "uv run pytest"), result("c1"), call("c2", "sed -i s/a/b/ a.py"), result("c2"),
+             call("c3", "uv run pytest; git diff; cat README.md"), result("c3"), call("own", idle(answers))]
+    assert errors(twice, answers, {"shell:1"}, {"a.py": 3.5}) == []  # tested before the change, and after it
+
+
+@pytest.mark.parametrize("command, opens", [
+    ("cat README.md", True), ("sed -n 1,9p docs/a.md | head", True), ("git diff README.md", True), ("git show HEAD:docs/a.md", True),
+    ("echo x >> notes.md", True), ("python3 - <<EOF\nopen('README.md').read()\nEOF", True),
+    ("timeout 4 ssh host 'cd repo; sed -n 1,9p README.md; ls'", True), ("cat > docs/a.md <<EOF\ntext\nEOF", True),
+    ("ls README.md", False), ("git add README.md && git commit -m 'update README.md'", False), ("ls README.md 2>/dev/null", False),
+    ("cat > x.txt <<EOF\nsee README.md\nEOF", False), ("ssh host 'ls docs/a.md'", False), ("echo 'see README.md'", False),
+    ("cat x.mdx", False)])
+def test_documentation_is_opened_not_only_mentioned(command: str, opens: bool) -> None:
+    assert opens_docs("Bash", {"command": command}) == opens
+
+
+def test_file_tools_open_the_file_they_are_given() -> None:
+    assert opens_docs("Read", {"file_path": "/r/README.md"}) and opens_docs("Edit", {"file_path": "a.md"})
+    assert not opens_docs("Write", {"file_path": "a.py", "content": "cat README.md"})
+
+
+def test_uncommitted_files_of_a_checkout(tmp_path: Path) -> None:
+    assert dirty(tmp_path) == {}  # no checkout
+    def git(*arguments: str) -> None:
+        subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@t", *arguments], check=True)
+    git("init", "-q")
+    (tmp_path / "d").mkdir()
+    for name in ("kept", "changed", "gone", "d/staged ą.py"):
+        (tmp_path / name).write_text("1")
+    (tmp_path / ".gitignore").write_text("ignored\n")
+    git("add", "-A")
+    git("commit", "-qm", "x")
+    assert dirty(tmp_path) == {}
+    (tmp_path / "changed").write_text("2")
+    (tmp_path / "d/staged ą.py").write_text("2")
+    git("add", "d")
+    (tmp_path / "gone").unlink()
+    (tmp_path / "ignored").write_text("2")
+    (tmp_path / "new").mkdir()
+    (tmp_path / "new/file").write_text("2")
+    for name in ("changed", "d/staged ą.py", "new/file"):
+        os.utime(tmp_path / name, (7, 7))
+    assert dirty(tmp_path / "d") == {"changed": 7, "d/staged ą.py": 7, "new/file": 7}
 
 
 @pytest.mark.parametrize("command", ["cat out; {}", "{} | tail -1", "{} && git push", "echo x\n{}"])
@@ -140,10 +239,16 @@ def test_a_call_beside_the_declaration_is_refused(first: bool) -> None:
 
 def test_work_still_running_in_the_background_is_not_done() -> None:
     answers = dict(NONE, commit="done")
+    edited = {"a.py": 1.0}
     started = [human(), call("c", "git commit -qm x && git push"), result("c", background="b1")]
     assert names(errors([*started, call("own", idle(answers))], answers, {"shell:1"})) == {"Brak śladu"}
     finished = [*started, ended("b1"), delivered("b1"), call("own", idle(answers))]
     assert errors(finished, answers, {"shell:1"}) == []
+    # What it did counts from its end (second 3), not from its start (second 2).
+    renamed = [*started, ended("b1"), delivered("b1"), call("c2", "cat a.py"), result("c2"), call("own", idle(answers))]
+    for at, name in ((2.5, set[str]()), (3.5, {"Ślad sprzed zmiany"})):
+        found = errors(renamed, dict(answers, docs="none"), {"shell:1"}, {k: at for k in edited})
+        assert names(found) - {"Nieprawda, że nie dotyczy"} == name
 
 
 def test_only_what_the_session_could_know_to_be_false_is_a_defect() -> None:
@@ -156,6 +261,11 @@ def test_only_what_the_session_could_know_to_be_false_is_a_defect() -> None:
     assert defect()  # nothing showed it
     assert defect(*shown, ended("a1"), delivered("a1"))  # its end was read
     assert not defect(*shown)  # it was shown running, and no end has come
+
+
+def test_building_lean_proofs_is_a_test() -> None:
+    answers = dict(NONE, tests="done")
+    assert errors([human(), call("c", "cd math && lake build Mathx"), result("c"), call("own", idle(answers))], answers, {"shell:1"}) == []
 
 
 good = st.fixed_dictionaries({q: st.sampled_from(["done", "none", "shell:12", "agent:a1-b", "daemon:3"]) for q in QUESTIONS})
@@ -171,7 +281,6 @@ def test_a_certificate_answers_each_question_once(answers: dict[str, str]) -> No
         question = QUESTIONS[i]
         for wrong in ("", "yes", "frames", "b90739"):
             assert parse([f"{q}={wrong if q == question else a}" for q, a in answers.items()]) is None
-    assert set(TRACES) == set(QUESTIONS)
 
 
 def up_to(records: list[bytes], first: int) -> Iterator[bytes]:
@@ -185,7 +294,7 @@ def test_reads_no_further_back_than_it_needs() -> None:
     old = [human("stare"), call("o1", "git diff"), result("o1"), call("o2", "ls"), result("o2")]
     turn = [human("nowe"), call("n1", "uv run pytest"), result("n1"), call("own", idle(NONE)), result("own")]
     seen = look(up_to([*old, *turn[:-1]], first=3), [])  # the last step before the user's message
-    assert seen is not None and seen.traces == {"tests"}
+    assert seen is not None and set(seen.traces) == {"tests"}
     assert not overtaken(up_to([*old, *turn], first=len(old) + 3), "own")
     assert overtaken(up_to([*old, *turn, call("n2", "ls"), result("n2")], first=len(old) + 5), "own")
     assert overtaken(up_to([*old, *turn, ended("b1")], first=len(old) + 5), "own")
@@ -214,12 +323,15 @@ def test_declared_through_the_program_and_let_through_by_the_hook(tmp_path: Path
     env = dict(os.environ, HOME=str(tmp_path), CLAUDE_CODE_SESSION_ID=session, MERDIFORMATOR_STATE=str(tmp_path / "state"),
                MERDIFORMATOR_TOOLS_ROOT=str(tools.root))
     records = [human()]
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    subprocess.run(["git", "init", "-q", str(checkout)], check=True)
 
     def run(ident: str, *arguments: str) -> subprocess.CompletedProcess[str]:
         records.append(call(ident, "merdiformator-idle " + " ".join(arguments)))
         transcript.write_bytes(b"\n".join(records) + b"\n")
         done = subprocess.run([str(ROOT / ".venv" / "bin" / "merdiformator-idle"), *arguments],
-                              capture_output=True, text=True, env=env)
+                              capture_output=True, text=True, env=env, cwd=checkout)
         records.append(result(ident, done.stdout + done.stderr))
         return done
 
@@ -247,3 +359,7 @@ def test_declared_through_the_program_and_let_through_by_the_hook(tmp_path: Path
     run("c5", *certificate, "defects=daemon:b1")
     records += [call("c6", "ls"), result("c6")]
     assert "nieważna" in stop()
+    (checkout / "work.py").write_text("x = 1")
+    records += [call("c7", "sed -i s/1/2/ work.py"), result("c7")]
+    hidden = run("c8", *certificate, "defects=none").stderr
+    assert hidden.count("SPIERDALAJ. Nieprawda, że nie dotyczy") == 4 and "work.py" in tools.log.read_text()

@@ -36,15 +36,15 @@ import sys
 import time
 from typing import NoReturn
 
-from merdiformator_tools.certificate import TRACES, Refusal, Seen, check, look, parse
+from merdiformator_tools.certificate import QUESTIONS, WAITS, Refusal, Seen, check, dirty, look, parse
 from merdiformator_tools.defects import Inconsistent, add, default_paths
 from merdiformator_tools.transcript import backwards
 
 MESSAGE = ("Zgodnie z zasadami z agents.md, jesli masz rownolegle prace do wykonania, wykonujesz ja w tym "
            "momencie, mordo.")
 DECLARE = "uv run --project ~/dev/merdiformator-common-tools merdiformator-idle"
-USAGE = (f"`{DECLARE} {' '.join(f'{q}=…' for q in TRACES)}`, osobnym wywołaniem; każda odpowiedź to `done`, `none` "
-         "(nie dotyczy) albo id zadania w locie, na które to czeka.")
+USAGE = (f"`{DECLARE} {' '.join(f'{q}=…' for q in QUESTIONS)}`, osobnym wywołaniem; każda odpowiedź to `done`, `none` "
+         f"(nie dotyczy) albo, dla {', '.join(WAITS)}, id zadania w locie, na które to czeka.")
 SNAPSHOT = "/shell-snapshots/snapshot-"
 JOBS = Path.home() / ".claude" / "jobs"
 
@@ -346,10 +346,10 @@ def transcript_of(session: str) -> str | None:
     return str(found[0]) if found else None
 
 
-def seen_by(transcript: str, named: Iterable[str]) -> Seen | None:
+def seen_by(transcript: str, named: Iterable[str], files: Iterable[str]) -> Seen | None:
     """``look``, given up to a second for the declaring call to reach the transcript."""
     for _ in range(10):
-        seen = look(backwards(Path(transcript)), named)
+        seen = look(backwards(Path(transcript)), named, files)
         if seen is not None:
             return seen
         time.sleep(0.1)
@@ -384,10 +384,11 @@ def main_idle() -> None:
     answers = parse(sys.argv[1:])
     if answers is None:
         refuse([Refusal("To nie jest certyfikat", USAGE.rstrip("."))], tasks)
-    seen = seen_by(transcript, answers.values())
+    uncommitted = dirty(Path.cwd())
+    seen = seen_by(transcript, answers.values(), uncommitted)
     if seen is None:
         sys.exit("merdiformator-idle: this call is not in the session's transcript")
-    refusals = check(answers, tasks, seen)
+    refusals = check(answers, tasks, seen, uncommitted)
     if refusals:
         refuse(refusals, tasks)
     declare(session, Declaration(tasks, seen.call), answers)
