@@ -1142,3 +1142,10 @@ What went right, kept to be done again.
   the user had to point at it.
 
 - [F-0031] fixes D-0125: defects takes only done or none, 21331d2
+
+- [D-0132] faceswap-tooling; reasoning; fixed: docs/head-swap.md said that in the shot seen from
+  behind the pose detector finds no pose and crops the face of somebody else; drawing what Wan is
+  given showed the right person in the pose and a nearly black face crop. Corrected at 22:36:59 on
+  2026-12-16 without an entry in the log. Check: a cause is written into the documentation after it
+  is measured.
+  Fixed: the passage in docs/head-swap.md rewritten from the measurement, not yet committed
