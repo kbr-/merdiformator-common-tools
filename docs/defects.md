@@ -1177,3 +1177,8 @@ What went right, kept to be done again.
   one test depends on behind.py, it runs tests/env/behind_properties.py, and the session had run
   that script after the change. What was left to run was mypy. Demanding the rest is verification
   theatre. Check: a charge of missing tests names a test whose result the change could have altered.
+
+- [D-0138] merdiformator-common-tools; reasoning; open: Ran all tests before commits that changed
+  only Markdown (the plan, AGENTS.md, docs/formal_models.md, docs/claims.md): no result could have
+  changed, so the runs proved nothing and only used power and time. Check: before a test run, name
+  what changed and which tests read it; none, no run.
