@@ -1487,3 +1487,7 @@ What went right, kept to be done again.
 - [D-0197] merdiformator-common-tools; result; open: The tests of the waiting did not cover a line
   that names the program and is not its call: a version that found that line again and again,
   looking through the whole turn each time, passed them.
+
+- [D-0198] merdiformator-common-tools; result; open: The tests of the waiting did not cover a line
+  written as far as the name of the program and no further: a version that took the half line for a
+  whole one passed them.
