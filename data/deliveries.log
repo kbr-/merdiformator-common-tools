@@ -1,2 +1,3 @@
 2026-12-16T17:56:42+0100	docs/guarantees.md: the formal analysis of what can be guaranteed about an agent's future behaviour
 2026-12-16T17:59:58+0100	merdiformator-defects (atomic log and counters), the defects guard hook and the impairment hook, turned on for every session
+2026-12-16T18:01:45+0100	impairment hook: the stop takes the final message from its input
