@@ -267,6 +267,9 @@ others at every review.
   Fixed: the log restored from 4b9b3fb and the entry added through the CLI; the guard hooks to be
   turned on for every session
 
+- [D-0031] A typo written into the log: the fix note of D-0030 says "c-ommit" for "commit". It
+  stays: the log is append-only.
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
