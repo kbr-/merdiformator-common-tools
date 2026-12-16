@@ -1578,3 +1578,8 @@ What went right, kept to be done again.
 - [F-0055] fixes D-0205: both wordings are recognised, copied from the tool, 38ef984
 
 - [F-0056] fixes D-0206: the case added, 38ef984
+
+- [D-0207] faceswap-tooling; result; open: Head swap, front shot: a dark bump like a bun behind the
+  ear from about frame 112 to 137, drawn by Wan; the build before, with the same Wan seed, has none.
+  Check: the head's outline through the whole shot beside the previous accepted build, at full
+  resolution, not at five sampled frames.
