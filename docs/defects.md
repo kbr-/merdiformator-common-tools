@@ -1628,3 +1628,8 @@ What went right, kept to be done again.
   (composed, 137 frames: mean 0.024, max 23), and GHOST's heads differ a little too (mean 0.004, max
   16); Wan can make a different head of it. Check: each stage run twice on the same input gives the
   same bytes.
+
+- [F-0057] fixes D-0215: fixed seeds in every stage, PyTorch on repeatable operations, onnxruntime
+  without TF32: in two runs the masks and the tracking are equal to the byte, and 1 of 137 heads (at
+  most 2 levels) with the 22 filled frames of its chunk still differ; before, all did. The rest, in
+  GHOST's stage, is not found
