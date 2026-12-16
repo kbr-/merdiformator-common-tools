@@ -7,3 +7,4 @@
 2026-12-16T18:12:25+0100	defects guard that cuts commands as the shell does; hooks without systemMessage
 2026-12-16T18:12:58+0100	README: show, don't tell; we refuse to elaborate
 2026-12-16T18:13:53+0100	impairment hook without a limit
+2026-12-16T18:17:55+0100	editor-probe
