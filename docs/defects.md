@@ -733,3 +733,8 @@ What went right, kept to be done again.
   open, gio, EDITOR, VISUAL all stubbed), and no 'close the editor' showed; the rule to write
   through Bash rather than Write or Edit has no ground. Not covered: a session connected to the VS
   Code extension. What opened the editor that day stays unknown.
+
+- [D-0066] merdiformator-common-tools; reasoning; open: Added a CLAUDE.md holding only @AGENTS.md,
+  copied from webm-avif-tooling without a check: Claude Code 2.1.349 loads AGENTS.md as the
+  project's instructions by default where the project has no CLAUDE.md ("AGENTS.md as project
+  instructions: by default loaded where the project has no CLAUDE.md", in its own text).
