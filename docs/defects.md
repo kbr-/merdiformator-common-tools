@@ -1240,3 +1240,9 @@ What went right, kept to be done again.
   looked into, and passes. The same holds for sort -o, uniq with an output file and the w command of
   sed. The hash check after the call would still find the change. Seen by reading the code, not
   tried. Check: a program on the list of readers has no way to write, or that way is judged.
+
+- [D-0150] merdiformator-common-tools; reasoning; open: Told the user that the guard refusing a
+  Python script that only reads the log "is as it should be", and went on with awk, which the same
+  guard lets write: a false positive and a hole side by side, defended as a design. The user had to
+  laugh at it first. Check: a refusal of harmless work is reported as a fault of the guard, not
+  praised.
