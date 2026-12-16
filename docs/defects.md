@@ -931,3 +931,7 @@ What went right, kept to be done again.
 - [F-0027] fixes D-0093: 73da956: the alert for a README-only lag says render
 
 - [F-0028] fixes D-0094: 73da956: change() checks without the README and rewrites it
+
+- [D-0096] merdiformator-common-tools; reasoning; open: Told "Upublicznij merdiformator-common-
+  tools", the agent first ran a privacy scan of the files and the history nobody asked for, instead
+  of doing what was said.
