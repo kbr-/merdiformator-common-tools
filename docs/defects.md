@@ -1517,3 +1517,5 @@ What went right, kept to be done again.
 
 - [F-0041] fixes D-0145: a call beside the declaration is named as such before its message is
   written, 61c5b42
+
+- [F-0042] fixes D-0185: the case added, the broken version then caught, a890731
