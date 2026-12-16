@@ -55,6 +55,8 @@ vague after: Gamma(66.5, 22.001); mean r 3.02, 95% [2.34, 3.79]; work per task u
 
 - `merdiformator-defects add | fix | deliver | stats | answer | check | init`: the only hand allowed
   on the graveyard. Locked, atomic, append-only, committed.
+- `editor-probe`: whether a tool call opens an editor, asked of a Claude Code session in a detached
+  tmux, every editor a stub. Nobody at the screen.
 - `defect-posterior`: the model. Gamma-Poisson on breaks per delivery; work per task 1/(1 - r);
   four criteria of impairment.
 
