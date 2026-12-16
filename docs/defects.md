@@ -1209,3 +1209,8 @@ What went right, kept to be done again.
   then ran for minutes in the background, so whether the entry was made could not be read until all
   of it ended, and defects=done was refused. Check: a defect is logged in a call of its own that
   ends at once.
+
+- [D-0144] merdiformator-common-tools; reasoning; open: Declared tests=done and commit=done while
+  the command doing both was still running and its result unread, as a try "if it is still running":
+  the error of D-0115 again. It was refused for another reason. Check: before done is written, the
+  result is in an earlier call.
