@@ -1140,3 +1140,5 @@ What went right, kept to be done again.
 - [D-0131] merdiformator-common-tools; reasoning; open: Did not see the invented 5 minutes as a
   defect, minutes after writing into AGENTS.md that anything not ordered, a limit included, is one;
   the user had to point at it.
+
+- [F-0031] fixes D-0125: defects takes only done or none, 21331d2
