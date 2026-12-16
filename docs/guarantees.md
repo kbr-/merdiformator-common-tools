@@ -64,14 +64,19 @@ the assumptions
 
 these hold, each with its proof in the code and its tests:
 
-1. The guard (`hooks/defects_guard.py`, `merdiformator_tools.guard`):
+1. The guard. A file tool (Write, Edit) on the log, the ledger or the counters is denied before it
+   runs (A1) and recorded through the CLI (`hooks/defects_guard.py`, `merdiformator_tools.guard`):
 
-       G (NamedWrite → X (Denied ∧ L))
+       G (FileToolOnThem → X (Denied ∧ L))
 
-   A tool call that would change the log or the counters and names them (Write or Edit on them, a
-   Bash piece naming them other than to read them) is denied before it runs (A1) and recorded
-   through the CLI. Only calls that name the files: a write through a path built in a variable is
-   not seen here, which is why (2) exists.
+   Any other program finds the files read-only, which every write of the CLI leaves them:
+
+       G (Closed ∧ WriteInto → X (PermissionDenied ∧ Unchanged))
+
+   This is kept by the kernel, for a process without root, and does not look at what a command says.
+   It does not cover what replaces a file whole (`sed -i`, `mv`, `git checkout`) or takes the right
+   to write back (`chmod`); a file so replaced may be open to writing until the CLI writes again.
+   That is why (2) exists, and (2) comes after the damage, not before it.
 
 2. Integrity (`merdiformator-defects check`, run after every tool by the guard):
 

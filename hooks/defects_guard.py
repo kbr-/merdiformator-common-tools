@@ -1,9 +1,10 @@
 """Claude Code hook: the defects log and its counters change only through merdiformator-defects.
 
-- PreToolUse: a call that would change them around the CLI (``merdiformator_tools.guard``) is
-  denied, recorded as a defect of reasoning through the CLI, and the agent is sent to the CLI.
+- PreToolUse: a file tool that would change them (``merdiformator_tools.guard``) is denied, recorded
+  as a defect of reasoning through the CLI, and the agent is sent to the CLI.
 - PostToolUse: the log, the ledger and the counters must agree (``merdiformator-defects check``);
-  when they do not, something changed them around the CLI, and the agent is told to restore them
+  when they do not, something replaced them around the CLI (into them nothing can write: they are
+  read-only), and the agent is told to restore them
   from git and record the defect through the CLI.
 
 Both messages ask "Jesteś upośledzony?", so they carry the answer's instruction too.

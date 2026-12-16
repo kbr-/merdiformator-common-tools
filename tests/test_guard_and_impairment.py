@@ -9,7 +9,7 @@ import subprocess
 from hypothesis import given, strategies as st
 import pytest
 
-from merdiformator_tools.defects import Paths, add, answer_line, current, init
+from merdiformator_tools.defects import Paths, add, answer_line, current, deliver, init
 from merdiformator_tools.guard import violation
 from merdiformator_tools.impairment import MARK, asks, instruction, levenshtein, natural
 
@@ -24,22 +24,43 @@ def started(root: Path) -> Paths:
     return paths
 
 
-@pytest.mark.parametrize("command", [
-    "sed -i 's/a/b/' docs/defects.md", "python3 - <<PY\nopen('docs/defects.md', 'a').write('x')\nPY",
-    "echo x >> docs/defects.md", "cp /tmp/x ~/dev/merdiformator-common-tools/docs/defects.md",
-    "printf x | tee -a data/counters.json", "mv x data/deliveries.log", "git rm docs/defects.md",
-    "perl -pi -e 's/a/b/' docs/defects.md", "X=1 python3 edit.py docs/defects.md", "cd d; rm data/counters.json"])
-def test_changes_around_the_cli_are_violations(tmp_path: Path, command: str) -> None:
-    assert violation("Bash", {"command": command}, Paths(tmp_path)) is not None
+@pytest.mark.parametrize("write", [
+    "echo x >> {}", "echo x > {}", "printf x | tee -a {}", "cp /etc/hostname {}", "awk 'BEGIN{{print 1 > \"{}\"}}'",
+    "python3 -c 'open(\"{}\", \"a\").write(\"x\")'", "python3 - <<PY\nopen('{}', 'w')\nPY", "echo a | sort -o {}"])
+def test_nothing_writes_into_the_protected_files(tmp_path: Path, write: str) -> None:
+    """Before any damage, whatever the program; the CLI goes on, and reading is free."""
+    paths = started(tmp_path)
+    assert not any(path.stat().st_mode & 0o222 for path in paths.protected() if path.exists())  # from the start
+    add(paths, "r", "one")
+    deliver(paths, "a thing")
+    for path in paths.protected():
+        before = path.read_bytes()
+        done = subprocess.run(["bash", "-c", write.format(path)], capture_output=True, text=True)
+        assert "ermission denied" in done.stderr, done
+        assert path.read_bytes() == before
+        assert subprocess.run(["python3", "-c", f"open({str(path)!r}).read()"]).returncode == 0
+    add(paths, "r", "two")
+    assert current(paths).breaks == 10
 
 
-@pytest.mark.parametrize("command", [
-    "cat docs/defects.md", "grep -n Open docs/defects.md | head -3", "sed -n 1,5p docs/defects.md",
-    "git add docs/defects.md && git commit -m 'defects.md'", "git -C ~/x checkout -- docs/defects.md",
-    "uv run --project ~/dev/merdiformator-common-tools merdiformator-defects add --repo r 'about defects.md'",
-    "wc -l docs/defects.md", "uv run pytest", "ls data"])
-def test_readings_and_the_cli_are_not(tmp_path: Path, command: str) -> None:
-    assert violation("Bash", {"command": command}, Paths(tmp_path)) is None
+def test_files_restored_from_git_are_closed_again(tmp_path: Path) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    for key, value in (("user.name", "t"), ("user.email", "t@t")):
+        subprocess.run(["git", "-C", str(tmp_path), "config", key, value], check=True)
+    paths = started(tmp_path)
+    deliver(paths, "a thing")
+    for path in paths.protected():
+        path.unlink()
+    subprocess.run(["git", "-C", str(tmp_path), "checkout", "-q", "--", "."], check=True)
+    assert all(path.stat().st_mode & 0o200 for path in paths.protected())
+    add(paths, "r", "one")
+    assert not any(path.stat().st_mode & 0o222 for path in paths.protected())
+
+
+def test_bash_is_not_judged_by_its_text(tmp_path: Path) -> None:
+    paths = Paths(tmp_path)
+    for command in (f"python3 -c 'open(\"{paths.log}\").read()'", f"awk 1 {paths.log}", f"echo x >> {paths.log}"):
+        assert violation("Bash", {"command": command}, paths) is None
 
 
 def test_file_tools_on_the_protected_files_only(tmp_path: Path) -> None:
@@ -141,8 +162,7 @@ def test_a_question_from_a_hook_or_during_the_turn_is_answered(tmp_path: Path) -
 
 def test_the_guard_denies_records_and_answers(tmp_path: Path) -> None:
     paths = started(tmp_path)
-    call = {"hook_event_name": "PreToolUse", "tool_name": "Bash",
-            "tool_input": {"command": f"echo x >> {paths.log}"}}
+    call = {"hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_input": {"file_path": str(paths.log)}}
     out = json.loads(run_hook("defects_guard.py", call, tmp_path))["hookSpecificOutput"]
     assert out["permissionDecision"] == "deny"
     assert out["permissionDecisionReason"].startswith("SPIERDALAJ. Jesteś upośledzony? Kolejny defekt BTW.")
@@ -159,7 +179,7 @@ def test_the_guard_finds_a_change_made_without_naming_the_file(tmp_path: Path) -
     after = {"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_input": {"command": "x"}}
     assert run_hook("defects_guard.py", after, tmp_path) == ""
     add(paths, "r", "one")
-    paths.log.write_text(paths.log.read_text() + "- sneaked\n")
+    subprocess.run(["sed", "-i", "$ a - sneaked", str(paths.log)], check=True)  # replaces the file
     context = json.loads(run_hook("defects_guard.py", after, tmp_path))["hookSpecificOutput"]["additionalContext"]
     assert context.startswith("SPIERDALAJ.") and "checkout --" in context and "SHA-256" in context
 

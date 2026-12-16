@@ -122,26 +122,32 @@ def test_deliveries_go_to_the_ledger_and_the_counter(tmp_path: Path) -> None:
     assert problems(paths) == []
 
 
+def replace(path: Path, text: str) -> None:
+    """Put another file in its place: into the file itself nothing can write."""
+    path.unlink()
+    path.write_text(text)
+
+
 @pytest.mark.parametrize("tamper", ["log", "counters", "ledger", "id"])
 def test_a_change_around_the_cli_is_found_and_blocks_the_cli(tmp_path: Path, tamper: str) -> None:
     paths = started(tmp_path)
     add(paths, "webm-avif-tooling", "One.")
     deliver(paths, "one")
     if tamper == "log":
-        paths.log.write_text(paths.log.read_text() + "- sneaked in\n")
+        replace(paths.log, paths.log.read_text() + "- sneaked in\n")
     elif tamper == "counters":
         data = json.loads(paths.counters.read_text())
         data["breaks"] -= 1
-        paths.counters.write_text(json.dumps(data))
+        replace(paths.counters, json.dumps(data))
     elif tamper == "ledger":
-        paths.ledger.write_text(paths.ledger.read_text() + "x\tsneaked\n")
+        replace(paths.ledger, paths.ledger.read_text() + "x\tsneaked\n")
     else:
         text = paths.log.read_text().replace("[D-0001]", "[D-0007]")
-        paths.log.write_text(text)
+        replace(paths.log, text)
         data = json.loads(paths.counters.read_text())
         import hashlib
         data["log_sha256"] = hashlib.sha256(text.encode()).hexdigest()
-        paths.counters.write_text(json.dumps(data))
+        replace(paths.counters, json.dumps(data))
     assert problems(paths)
     with pytest.raises(Inconsistent):
         add(paths, "webm-avif-tooling", "Two.")

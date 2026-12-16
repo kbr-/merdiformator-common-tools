@@ -23,7 +23,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from merdiformator_tools.guard import INTERPRETER, pieces
+from merdiformator_tools.shell import INTERPRETER, pieces
 
 PROGRAM = "merdiformator-idle"
 # What a call must hold to be a trace of the work, for each question, once it has ended.

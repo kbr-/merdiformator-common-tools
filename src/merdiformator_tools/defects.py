@@ -7,8 +7,9 @@ written).
 The global defects log (``docs/defects.md``) and the counters of the rework model
 (``data/counters.json``: deliveries N, breaks K) change together or not at all: every change runs
 under an exclusive lock (``data/.lock``), writes each file to a temporary one and moves it into
-place (``os.replace``), and commits exactly these files. A new defect gets an id ``[D-0001]``, and
-the counters record the log's SHA-256, so that a change made around this program is found:
+place (``os.replace``), and commits exactly these files. They are left read-only, so that nothing
+else writes into them; this program replaces them, which needs no right to write them. A new defect
+gets an id ``[D-0001]``, and the counters record the log's SHA-256, so that a change made around this program is found:
 ``check`` fails when the log's hash, its ids or the deliveries ledger (``data/deliveries.log``)
 disagree with the counters.
 
@@ -138,6 +139,13 @@ def write_atomically(path: Path, text: str) -> None:
     os.replace(tmp.name, path)
 
 
+def close(paths: Paths) -> None:
+    """Take from everyone the right to write the log, the ledger and the counters."""
+    for path in paths.protected():
+        if path.exists():
+            path.chmod(0o444)
+
+
 def read_text(path: Path) -> str:
     try:
         return path.read_text()
@@ -261,6 +269,7 @@ def change(paths: Paths, edit: Callable[[str, Counters], tuple[str, Counters, st
         readme = read_text(paths.readme)
         if GENERATED.search(readme):
             write_atomically(paths.readme, rendered(readme, new_counters))
+        close(paths)
         commit(paths, message(result))
         return result
 
@@ -333,6 +342,7 @@ def init(paths: Paths, deliveries: int, breaks: int, note: str) -> None:
             raise ValueError("the log already has ids: start the counters before the first one")
         write_atomically(paths.counters, Counters(deliveries, breaks, 1, deliveries, breaks, note,
                                                   sha256(read_text(paths.log))).to_json())
+        close(paths)
         commit(paths, f"defects: counters started at {deliveries} deliveries, {breaks} breaks")
 
 
