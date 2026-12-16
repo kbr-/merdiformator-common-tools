@@ -643,3 +643,7 @@ What went right, kept to be done again.
   asking the user; the user had asked for the agent to answer, nothing else.
   Fixed: systemMessage removed from the impairment, guard and move-to-background hooks; tests assert
   there is none
+
+- [D-0054] webm-avif-tooling; reasoning; open: Stopped saying the work waited on tests that had
+  already finished: the guard's tests ran 13 s and were done, the agent did not look, and told the
+  user it was waiting on them; then stopped again on that claim.
