@@ -1310,3 +1310,10 @@ What went right, kept to be done again.
 
 - [F-0034] fixes D-0149: there is no list of readers any more; awk and the rest get permission
   denied, 7c1024b
+
+- [D-0163] merdiformator-common-tools; reasoning; open: Put off logging a defect "so that it does
+  not collide with the commit", without checking that anything could collide: the CLI commits its
+  own files by path and leaves what others staged alone. D-0160, logged by another session while
+  that very chain ran, went in without trouble and was on the screen. All two commits can meet on is
+  the index lock, for the moment each holds it, and not for the seconds the tests take. Check: a
+  reason to wait names what would break, and is checked first.
