@@ -24,7 +24,7 @@ vague after: Gamma(66.5, 22.001); mean r 3.02, 95% [2.34, 3.79]; work per task u
 | Hook | When | Says |
 |---|---|---|
 | `moved_to_background.py` | a command runs 5 s in the foreground | Jesteś upośledzony? |
-| `background_work.py` | a stop while work runs in the background | Zgodnie z zasadami z agents.md, jesli masz rownolegle prace do wykonania, wykonujesz ja w tym momencie, mordo. |
+| `background_work.py` | every stop while work runs in the background, unless `merdiformator-idle "why"` declared nothing to do for exactly those tasks | Zgodnie z zasadami z agents.md, jesli masz rownolegle prace do wykonania, wykonujesz ja w tym momencie, mordo. |
 | `defects_guard.py` | a hand on the graveyard | SPIERDALAJ. Jesteś upośledzony? Kolejny defekt BTW. |
 | `impairment.py` | Jesteś upośledzony? | Odpowiedz tym zdaniem, dosłownie: „Mam X% pewności, że jestem upośledzony.” |
 
@@ -57,6 +57,8 @@ vague after: Gamma(66.5, 22.001); mean r 3.02, 95% [2.34, 3.79]; work per task u
 
 - `merdiformator-defects add | fix | deliver | stats | answer | check | init`: the only hand allowed
   on the graveyard. Locked, atomic, append-only, committed.
+- `merdiformator-idle "why"`: the one way out of the stop hook's loop: a declaration, appended and
+  kept, that there is nothing to do while exactly the tasks now in flight run.
 - `editor-probe`: whether a tool call opens an editor, asked of a Claude Code session in a detached
   tmux, every editor a stub. Nobody at the screen.
 - `defect-posterior`: the model. Gamma-Poisson on breaks per delivery; work per task 1/(1 - r);

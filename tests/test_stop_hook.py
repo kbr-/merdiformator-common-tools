@@ -1,31 +1,22 @@
-"""The stop hook that keeps the session working while its background tasks run."""
+"""The stop hook that keeps the session working while its tasks are in flight, and its declarations."""
 
-import importlib.util
 import json
 import os
 from pathlib import Path
 import subprocess
 import time
-from types import ModuleType
-from collections.abc import Iterator
-
 from hypothesis import given, strategies as st
+import pytest
+
+from merdiformator_tools import inflight as hook
 
 HOOK = Path(__file__).resolve().parents[1] / "hooks" / "background_work.py"
-
-
-def load() -> ModuleType:
-    spec = importlib.util.spec_from_file_location("background_work", HOOK)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-hook = load()
 ids = st.text("abcdef0123456789-", min_size=1, max_size=12)
 SHELL = "bash -c source /home/u/.claude/shell-snapshots/snapshot-bash-1-x.sh 2>/dev/null || true && cmd"
-BLOCK = {"decision": "block", "reason": hook.MESSAGE}
+
+
+def blocks(output: str) -> bool:
+    return output != "" and json.loads(output)["decision"] == "block"
 
 
 def state(session: str, tasks: int, kinds: list[str]) -> dict[str, object]:
@@ -35,24 +26,31 @@ def state(session: str, tasks: int, kinds: list[str]) -> dict[str, object]:
             "fan": [{"id": f"todo:{i}", "kind": "todo"} for i in range(3)]}
 
 
-@given(ids, ids, st.booleans(), st.integers(0, 3), st.booleans(), st.booleans())
-def test_blocks_once_exactly_when_this_session_has_a_task_in_flight(
-        session: str, other: str, active: bool, tasks: int, own_state: bool, shell_mine: bool) -> None:
-    job = state(session if own_state else other, tasks, ["monitor"] * tasks)
-    shells = [(SHELL, session if shell_mine else other), ("python3 -I hook.py", session)]
-    in_flight = (tasks > 0 and (own_state or other == session)) or shell_mine or other == session
-    for idle in (False, True):
-        expected = BLOCK if in_flight and not (active and idle) else None
-        assert hook.decision({"session_id": session, "stop_hook_active": active}, job, shells,
-                             idle=idle) == expected
-    assert hook.decision({"stop_hook_active": False}, job, shells) is None
+@given(ids, ids, st.integers(0, 3), st.booleans(), st.booleans())
+def test_every_stop_is_blocked_while_tasks_run_unless_declared_for_exactly_them(
+        session: str, other: str, count: int, own_state: bool, shell_mine: bool) -> None:
+    job = state(session if own_state else other, count, ["monitor"] * count)
+    shells = [(41, SHELL, session if shell_mine else other), (42, "python3 -I hook.py", session)]
+    tasks = frozenset(hook.daemon_tasks(session, job) | hook.tool_shell_tasks(session, shells))
+    in_flight = (count > 0 and (own_state or other == session)) or shell_mine or other == session
+    assert bool(tasks) == in_flight
+    answer = hook.decision(tasks, None)
+    assert (answer is not None) == in_flight  # no exception for a second stop, or for no tool since
+    if answer is not None:
+        assert answer["reason"].startswith(hook.MESSAGE) and "merdiformator-idle" in answer["reason"]
+        assert hook.decision(tasks, tasks) is None  # declared for exactly these tasks
+        assert hook.decision(tasks, tasks | {"shell:1"}) is not None  # for other tasks: no
+        assert hook.decision(tasks, frozenset()) is not None
 
 
 def test_todos_alone_are_not_tasks_in_flight() -> None:
-    assert not hook.tasks_in_flight("s", state("s", 0, []))
-    assert hook.tasks_in_flight("s", state("s", 1, ["monitor"]))
-    assert not hook.tasks_in_flight("s", None)
-    assert not hook.tasks_in_flight("s", {"sessionId": "s", "inFlight": None})
+    assert hook.daemon_tasks("s", state("s", 0, [])) == set()
+    assert hook.daemon_tasks("s", state("s", 1, ["monitor"])) == {"daemon:1 in flight"}
+    running = state("s", 1, ["monitor"])
+    running["fan"] = [{"id": "bd8swtva2", "kind": "monitor"}, {"id": "todo:1", "kind": "todo"}]
+    assert hook.daemon_tasks("s", running) == {"daemon:bd8swtva2"}
+    assert hook.daemon_tasks("s", None) == set()
+    assert hook.daemon_tasks("s", {"sessionId": "s", "inFlight": None}) == set()
 
 
 def tool_shell(tmp_path: Path, session: str, body: str = "sleep 30") -> subprocess.Popen[bytes]:
@@ -69,8 +67,7 @@ def tool_shell(tmp_path: Path, session: str, body: str = "sleep 30") -> subproce
 
 
 def seen(session: str) -> bool:
-    return hook.decision({"session_id": session, "stop_hook_active": False}, None,
-                         hook.shells_of(hook.descendants(os.getpid()))) is not None
+    return bool(hook.tool_shell_tasks(session, hook.shells_of(hook.descendants(os.getpid()))))
 
 
 def test_sees_a_running_monitor_of_this_session_only(tmp_path: Path) -> None:
@@ -102,22 +99,63 @@ def test_parent_of_a_process_named_oddly(tmp_path: Path) -> None:
         shell.wait()
 
 
-def test_run_as_claude_code_runs_it_reads_the_job_state(tmp_path: Path) -> None:
+def run_hook(hook_input: dict[str, object], home: Path) -> str:
+    return subprocess.run(["python3", "-I", str(HOOK)], input=json.dumps(hook_input), capture_output=True,
+                          text=True, check=True, env=dict(os.environ, HOME=str(home),
+                                                          MERDIFORMATOR_STATE=str(home / "state"))).stdout
+
+
+def test_run_as_claude_code_runs_it_blocks_until_declared(tmp_path: Path) -> None:
     jobs = tmp_path / ".claude" / "jobs" / "7e570000"
     jobs.mkdir(parents=True)
     session = "7e570000-test-4000-8000-session00002"
-
-    def run(hook_input: dict[str, object]) -> str:
-        return subprocess.run(["python3", "-I", str(HOOK)], input=json.dumps(hook_input), capture_output=True,
-                              text=True, check=True, env=dict(os.environ, HOME=str(tmp_path))).stdout
-
     stop = {"session_id": session, "stop_hook_active": False}
-    (jobs / "state.json").write_text(json.dumps(state(session, 1, ["monitor"])))
-    assert json.loads(run(stop)) == BLOCK
-    # stop_hook_active alone (no transcript to show nothing was done since the block): blocked.
-    assert json.loads(run(dict(stop, stop_hook_active=True))) == BLOCK
+    running = state(session, 1, ["monitor"])
+    running["fan"] = [{"id": "bd8swtva2", "kind": "monitor"}]
+    (jobs / "state.json").write_text(json.dumps(running))
+    assert blocks(run_hook(stop, tmp_path))
+    assert blocks(run_hook(dict(stop, stop_hook_active=True), tmp_path))  # again, and again
+    hook.declare(session, frozenset({"daemon:bd8swtva2"}), "waiting on the build", tmp_path / "state")
+    assert run_hook(stop, tmp_path) == ""  # declared for exactly this task
+    running["fan"] = [{"id": "bd8swtva2", "kind": "monitor"}, {"id": "b7k244ojq", "kind": "shell"}]
+    (jobs / "state.json").write_text(json.dumps(running))
+    assert blocks(run_hook(stop, tmp_path))  # the tasks changed: the declaration is gone
     (jobs / "state.json").write_text(json.dumps(state(session, 0, [])))
-    assert run(stop) == ""
+    assert run_hook(stop, tmp_path) == ""
+
+
+def test_declarations_are_appended_and_the_last_one_counts(tmp_path: Path) -> None:
+    first, second = frozenset({"shell:1"}), frozenset({"shell:1", "agent:a"})
+    assert hook.declared("s", tmp_path) is None
+    hook.declare("s", first, "one", tmp_path)
+    hook.declare("s", second, "two", tmp_path)
+    log = hook.declarations("s", tmp_path).read_text().splitlines()
+    assert [json.loads(line)["reason"] for line in log] == ["one", "two"]  # both kept, in order
+    assert hook.declared("s", tmp_path) == second
+    for bad in (("", first, "x"), ("s", frozenset(), "x"), ("s", first, " ")):
+        with pytest.raises(ValueError):
+            hook.declare(*bad, state=tmp_path)
+
+
+def test_the_idle_command_declares_for_its_sessions_tasks(tmp_path: Path) -> None:
+    session = "00000000-idle-4000-8000-session00003"
+    shell = tool_shell(tmp_path, session)
+    try:
+        time.sleep(0.3)
+        env = dict(os.environ, CLAUDE_CODE_SESSION_ID=session, MERDIFORMATOR_STATE=str(tmp_path / "state"),
+                   HOME=str(tmp_path))
+        done = subprocess.run(["uv", "run", "-q", "--project", str(HOOK.parents[1]), "merdiformator-idle",
+                               "waiting on the test shell"], capture_output=True, text=True, env=env, check=True)
+        assert done.stdout.startswith("declared for shell:")
+        named = hook.declared(session, tmp_path / "state")
+        assert named is not None and any(task.startswith("shell:") for task in named)
+    finally:
+        shell.kill()
+        shell.wait()
+    quiet = subprocess.run(["uv", "run", "-q", "--project", str(HOOK.parents[1]), "merdiformator-idle", "x"],
+                           capture_output=True, text=True, check=True,
+                           env=dict(env, CLAUDE_CODE_SESSION_ID="00000000-none-4000-8000-session00004"))
+    assert quiet.stdout.startswith("nothing in flight")
 
 
 AGENT = "acdb38258c34edbfd"
@@ -140,7 +178,7 @@ def message(kind: str, when: str) -> bytes:
 
 @given(st.lists(st.sampled_from(["10", "20", "30", "40"]), max_size=3), st.sampled_from(["", "15", "25", "45"]))
 def test_an_agent_is_in_flight_unless_it_ended_after_its_last_message(end_times: list[str], last: str) -> None:
-    assert hook.in_flight(last, end_times) == all(end < last for end in end_times)
+    assert hook.agent_in_flight(last, end_times) == all(end < last for end in end_times)
 
 
 def test_ends_are_its_own_status_notifications_and_task_stops() -> None:
@@ -197,94 +235,29 @@ def test_run_as_claude_code_runs_it_sees_a_background_agent(tmp_path: Path) -> N
                               text=True, check=True, env=dict(os.environ, HOME=str(tmp_path))).stdout
 
     transcript.write_bytes(message("user", "2026-01-01T00:00:01Z") + b"\n")
-    assert json.loads(run()) == BLOCK  # running: no end written down
+    assert blocks(run())  # running: no end written down
     transcript.write_bytes(transcript.read_bytes() + notification(AGENT, "2026-01-01T00:00:06Z") + b"\n")
     assert run() == ""  # ended after its last message
     agent.write_bytes(agent.read_bytes() + message("user", "2026-01-01T00:00:09Z") + b"\n")
-    assert json.loads(run()) == BLOCK  # resumed after that end
+    assert blocks(run())  # resumed after that end
     (subagents / "agent-parent00000000000.jsonl").write_bytes(notification(AGENT, "2026-01-01T00:00:10Z"))
     assert run() == ""  # ended again, written down by the agent that started it
     (subagents / "agent-parent00000000000.jsonl").unlink()
-    assert json.loads(run()) == BLOCK
+    assert blocks(run())
     agent_files(subagents, AGENT, "background", finished=True)
     agent.write_bytes(agent.read_bytes() + message("user", "2026-01-01T00:00:09Z") + b"\n")
     assert run() == ""  # marked finished by Claude Code, with no end in any transcript
 
 
-def block_record(command: str = 'python3 -I "$HOME"/dev/merdiformator-common-tools/hooks/background_work.py') -> bytes:
-    """A Stop block as Claude Code 2.1.349 wrote it into the transcript."""
-    return json.dumps({"isSidechain": False, "type": "attachment", "timestamp": "2026-12-16T15:59:52.502Z",
-                       "attachment": {"type": "hook_blocking_error", "hookName": "Stop", "hookEvent": "Stop",
-                                      "blockingError": {"blockingError": hook.MESSAGE, "command": command}}},
-                      separators=(",", ":")).encode()
-
-
-def tool_call(sidechain: bool = False) -> bytes:
-    return json.dumps({"isSidechain": sidechain, "type": "assistant", "timestamp": "2026-12-16T15:59:55Z",
-                       "message": {"role": "assistant", "content": [
-                           {"type": "text", "text": "Adding it:"},
-                           {"type": "tool_use", "id": "toolu_1", "name": "Bash", "input": {"command": "true"}}]}},
-                      separators=(",", ":")).encode()
-
-
-TEXT = message("assistant", "2026-12-16T16:00:02Z")
-
-
-def test_idle_only_with_no_tool_of_the_session_since_the_last_block() -> None:
-    def idle(oldest_first: list[bytes]) -> bool:
-        return bool(hook.idle_since_block(reversed(oldest_first)))
-
-    assert idle([tool_call(), block_record(), TEXT])
-    assert not idle([block_record(), tool_call(), TEXT])  # worked after the block
-    assert idle([block_record(), tool_call(sidechain=True)])  # an agent's call
-    assert not idle([block_record(), tool_call(), block_record().replace(b"Stop", b"PreToolUse")])
-    assert not idle([block_record("other_hook.py"), TEXT])  # another hook's block
-    assert not idle([TEXT])
-    assert idle([block_record(), tool_call(), block_record()])
-
-
-def test_run_as_claude_code_runs_it_blocks_again_after_work(tmp_path: Path) -> None:
-    session = "7e570000-test-4000-8000-session00002"
-    (tmp_path / ".claude" / "jobs" / "7e570000").mkdir(parents=True)
-    (tmp_path / ".claude" / "jobs" / "7e570000" / "state.json").write_text(json.dumps(state(session, 1, ["monitor"])))
-    transcript = tmp_path / f"{session}.jsonl"
-    stop = {"session_id": session, "stop_hook_active": True, "transcript_path": str(transcript)}
-
-    def run() -> str:
-        return subprocess.run(["python3", "-I", str(HOOK)], input=json.dumps(stop), capture_output=True,
-                              text=True, check=True, env=dict(os.environ, HOME=str(tmp_path))).stdout
-
-    transcript.write_bytes(b"\n".join([TEXT, block_record(), TEXT]) + b"\n")
-    assert run() == ""  # straight after the block, nothing done: let through
-    transcript.write_bytes(b"\n".join([TEXT, block_record(), tool_call(), tool_call(), TEXT]) + b"\n")
-    assert json.loads(run()) == BLOCK  # the session worked, the monitor still runs: blocked again
-
-
 @given(st.lists(st.binary(min_size=0, max_size=40).map(lambda b: b.replace(b"\n", b"")), max_size=30),
-       st.integers(1, 64), st.booleans())
-def test_backwards_reads_the_records_from_the_last_back(records: list[bytes], chunk: int, final_newline: bool) -> None:
+       st.booleans())
+def test_forwards_reads_the_records(records: list[bytes], final_newline: bool) -> None:
     import tempfile
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "t.jsonl"
         path.write_bytes(b"\n".join(records) + (b"\n" if final_newline and records else b""))
-        assert list(hook.backwards(path, chunk)) == [r for r in reversed(records) if r]
         assert list(hook.forwards(path)) == [r for r in records if r]
-
-
-def test_the_search_for_the_last_block_stops_at_the_deciding_record() -> None:
-    def newest_first(decisive: bytes) -> Iterator[bytes]:
-        yield TEXT
-        yield tool_call(sidechain=True)
-        yield decisive
-        raise AssertionError("read past the record that decides")
-
-    assert hook.idle_since_block(newest_first(block_record()))
-    assert not hook.idle_since_block(newest_first(tool_call()))
-
-
-def test_a_missing_transcript_reads_as_empty(tmp_path: Path) -> None:
-    assert list(hook.backwards(tmp_path / "missing.jsonl")) == []
-    assert list(hook.forwards(tmp_path / "missing.jsonl")) == []
+    assert list(hook.forwards(Path("/nonexistent/t.jsonl"))) == []
 
 
 def test_latest_ends_takes_each_agents_last_end_in_one_pass() -> None:
