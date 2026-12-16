@@ -585,3 +585,10 @@ What went right, kept to be done again.
 - [D-0043] merdiformator-common-tools; reasoning; fixed: Tried to change the defects log or its
   counters around merdiformator-defects: Bash: d = Path("docs/defects.md")
   Fixed: denied by the defects guard hook before it ran
+
+- [D-0044] webm-avif-tooling; reasoning; open: `pgrep -f` used against a standing rule. Seen: a
+  check of the DiffuEraser stage ran `pgrep -n -f "[d]iffueraser_run"`, and its output matched the
+  checking command itself (the Richmond build, 18:07). The rule (AGENTS.md: wait on and stop
+  processes by PID, never by matching command lines) was loaded. Cause: a habit typed over a written
+  rule. Check: find processes with `ps -eo pid,args` and read the PIDs; a hook refusing `pgrep
+  -f`/`pkill -f` in Bash would catch it.
