@@ -623,3 +623,10 @@ What went right, kept to be done again.
   through cat > README.md <<EOF is denied, which is what pushed the agent to the evasion of D-0048.
   Check: a heredoc's body is judged as code only for an interpreter, and as data written where the
   command writes otherwise.
+
+- [D-0051] webm-avif-tooling; reasoning; open: A rule built on an unchecked cause and followed all
+  session: the editor that blocked a session was put on the Write tool ("the agent's own calls are
+  the likely cause; how Write reaches the editor was not checked"), the check "write files through
+  Bash, not the Write or Edit tool" was written from it, and this session wrote every file through
+  heredocs because of it, with fragile edit scripts and the guard's false positives as the cost;
+  asked whose fault the editor was, the agent had nothing to show.
