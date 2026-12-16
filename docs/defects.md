@@ -349,6 +349,10 @@ others at every review.
 
 ### Fixed
 
+- [D-0021] A test helper took dict[str, object], so mypy refused the dicts the tests passed it (dict
+  is invariant).
+  Fixed: Mapping[str, object]
+
 - [D-0020] merdiformator-defects draft carried a line index across an insertion that strips blank
   lines, so a new section's index could point at the wrong line.
   Fixed: every heading found again after each insertion; mypy clean
