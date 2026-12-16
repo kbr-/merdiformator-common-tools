@@ -15,7 +15,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from merdiformator_tools.defects import Inconsistent, add, current, default_paths, problems  # noqa: E402
+from merdiformator_tools.defects import Inconsistent, add, answer_line, current, default_paths, problems  # noqa: E402
 from merdiformator_tools.guard import violation  # noqa: E402
 from merdiformator_tools.impairment import instruction  # noqa: E402
 
@@ -52,12 +52,16 @@ def main() -> None:
         except (Inconsistent, ValueError, OSError) as error:
             recorded = f"Nie dało się zapisać defektu: {error}."
         reason = denial(what, recorded)
+        output: dict[str, object] = {}
         try:
-            reason += " " + instruction(current(paths))
+            counters = current(paths)
+            reason += " " + instruction(counters)
+            output["systemMessage"] = answer_line(counters)
         except (OSError, ValueError, KeyError):
             pass
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
-                                                 "permissionDecisionReason": reason}}, ensure_ascii=False))
+        output["hookSpecificOutput"] = {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                        "permissionDecisionReason": reason}
+        print(json.dumps(output, ensure_ascii=False))
     elif event == "PostToolUse":
         found = problems(paths)
         if not found:
@@ -66,12 +70,15 @@ def main() -> None:
         message = (f"{SCOLD} Dziennik defektów albo liczniki zmieniono z pominięciem CLI: {'; '.join(found)}. "
                    f"Przywróć je: `git -C {paths.root} checkout -- {files}`, potem zapisz ten defekt przez "
                    f"`{CLI} add --repo REPO --reasoning TEXT`.")
+        after: dict[str, object] = {}
         try:
-            message += " " + instruction(current(paths))
+            counters = current(paths)
+            message += " " + instruction(counters)
+            after["systemMessage"] = answer_line(counters)
         except (OSError, ValueError, KeyError):
             pass
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": message}},
-                         ensure_ascii=False))
+        after["hookSpecificOutput"] = {"hookEventName": "PostToolUse", "additionalContext": message}
+        print(json.dumps(after, ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -1,12 +1,15 @@
-"""Claude Code hook: when "Jesteś upośledzony?" reaches the agent, it answers from the rework model.
+"""Claude Code hook: when "Jesteś upośledzony?" reaches the agent, the answer from the rework model reaches the user.
 
-- UserPromptSubmit: the prompt is the question: the answer's instruction goes in as context.
-- PostToolUse, Stop: the transcript is read back from its end to the last answer (a record with
-  ``MARK``), at most ``LOOKBACK`` records; a message the user sent during the turn or any hook's
-  output there that asks the question is answered: as context after a tool, as a block of the stop.
+What code can guarantee (docs/guarantees.md) is done by code: every output of this hook carries the
+sentence "Mam X% pewności, że jestem upośledzony." as a ``systemMessage``, which Claude Code shows
+the user whatever the model does. The model is also told to say it, and the stop is checked after:
 
-The figure comes from the counters of merdiformator-defects; how the question is spotted is in
-``merdiformator_tools.impairment``.
+- UserPromptSubmit: the prompt is the question: the instruction goes in as context.
+- PostToolUse: the transcript is read back from its end (at most ``LOOKBACK`` records, and never
+  past an answer the agent already gave); a question there from the user during the turn or from
+  any hook, not yet followed by this hook's instruction, gets it.
+- Stop: a question not followed by the agent saying the sentence blocks the stop, once per
+  question, so that a model which refuses does not hold the session in a loop.
 """
 
 import json
@@ -15,41 +18,70 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from merdiformator_tools.defects import Counters, current, default_paths  # noqa: E402
-from merdiformator_tools.impairment import MARK, asks, instruction  # noqa: E402
+from merdiformator_tools.defects import Counters, answer_line, current, default_paths  # noqa: E402
+from merdiformator_tools.impairment import MARK, answered, asks, instruction  # noqa: E402
 from merdiformator_tools.transcript import backwards, incoming_text  # noqa: E402
 
 LOOKBACK = 400
 
 
-def unanswered(transcript: Path) -> bool:
-    """Whether the question came since the last answer."""
+def said(record: dict[str, object]) -> bool:
+    """Whether a record is the session's own message saying the answer."""
+    if record.get("type") != "assistant" or record.get("isSidechain") is True:
+        return False
+    message = record.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    if not isinstance(content, list):
+        return False
+    return any(isinstance(b, dict) and b.get("type") == "text" and isinstance(b.get("text"), str)
+               and answered(b["text"]) for b in content)
+
+
+def pending(transcript: Path) -> tuple[bool, bool, bool]:
+    """(a question is pending, this hook's instruction came after it, this hook blocked a stop after it)."""
+    told = blocked = False
     for i, line in enumerate(backwards(transcript)):
-        if i >= LOOKBACK or MARK.encode() in line:
-            return False
+        if i >= LOOKBACK:
+            break
         try:
             record = json.loads(line)
         except ValueError:
             continue
+        if not isinstance(record, dict):
+            continue
+        if said(record):
+            return False, told, blocked
+        if MARK.encode() in line:
+            attachment = record.get("attachment")
+            if isinstance(attachment, dict) and attachment.get("type") == "hook_blocking_error":
+                blocked = True
+            else:
+                told = True
+            continue
         if asks(incoming_text(record)):
-            return True
-    return False
+            return True, told, blocked
+    return False, told, blocked
 
 
 def answer(hook_input: dict[str, object], counters: Counters) -> dict[str, object] | None:
     event = hook_input.get("hook_event_name")
+    shown = answer_line(counters)
     if event == "UserPromptSubmit":
         prompt = hook_input.get("prompt")
         if isinstance(prompt, str) and asks(prompt):
-            return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
-                                           "additionalContext": instruction(counters)}}
+            return {"systemMessage": shown, "hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
+                                                                   "additionalContext": instruction(counters)}}
         return None
     transcript = hook_input.get("transcript_path")
-    if event not in ("PostToolUse", "Stop") or not isinstance(transcript, str) or not unanswered(Path(transcript)):
+    if event not in ("PostToolUse", "Stop") or not isinstance(transcript, str):
         return None
-    if event == "Stop":
-        return {"decision": "block", "reason": instruction(counters)}
-    return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": instruction(counters)}}
+    question, told, blocked = pending(Path(transcript))
+    if event == "PostToolUse" and question and not told:
+        return {"systemMessage": shown, "hookSpecificOutput": {"hookEventName": "PostToolUse",
+                                                               "additionalContext": instruction(counters)}}
+    if event == "Stop" and question and not blocked:
+        return {"systemMessage": shown, "decision": "block", "reason": instruction(counters)}
+    return None
 
 
 def main() -> None:

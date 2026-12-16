@@ -34,9 +34,10 @@ Tools shared by all projects.
   log, the ledger and the counters must agree, or the agent is told to restore them from git.
 - `hooks/impairment.py`: a `UserPromptSubmit`, `PostToolUse` and `Stop` hook. When "Jesteś
   upośledzony?" reaches the agent (from the user, during a turn or not, or from any hook; typos,
-  case and Polish marks aside), the agent is told the rework model's figure on the counters
-  (criterion rounds 2, prior Gamma(0.5, 0.001)) and to answer "Mam X% pewności, że jestem
-  upośledzony."
+  case and Polish marks aside), the sentence "Mam X% pewności, że jestem upośledzony." with the
+  rework model's figure on the counters (criterion rounds 2, prior Gamma(0.5, 0.001)) is shown to
+  the user by Claude Code (`systemMessage`), whatever the model does; the agent is told to say it
+  too, and a stop after the question without it is blocked once.
 
 ## Programs
 

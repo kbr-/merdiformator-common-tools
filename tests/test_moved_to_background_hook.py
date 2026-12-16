@@ -9,7 +9,7 @@ from types import ModuleType
 
 from hypothesis import given, strategies as st
 
-from merdiformator_tools.defects import Paths, current, init
+from merdiformator_tools.defects import Paths, answer_line, current, init
 from merdiformator_tools.impairment import instruction
 
 HOOK = Path(__file__).resolve().parents[1] / "hooks" / "moved_to_background.py"
@@ -70,5 +70,6 @@ def test_run_as_claude_code_runs_it(tmp_path: Path) -> None:
     paths.log.parent.mkdir(parents=True)
     paths.log.write_text("# Defects log\n")
     init(paths, 15, 8, "a tally")
-    context = json.loads(run(moved))["hookSpecificOutput"]["additionalContext"]
-    assert context == f"{hook.MESSAGE} {instruction(current(paths))}"  # the question carries its answer
+    out = json.loads(run(moved))
+    assert out["hookSpecificOutput"]["additionalContext"] == f"{hook.MESSAGE} {instruction(current(paths))}"
+    assert out["systemMessage"] == answer_line(current(paths))  # shown to the user by code

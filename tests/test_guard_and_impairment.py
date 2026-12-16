@@ -9,7 +9,7 @@ import subprocess
 from hypothesis import given, strategies as st
 import pytest
 
-from merdiformator_tools.defects import Paths, add, current, init
+from merdiformator_tools.defects import Paths, add, answer_line, current, init
 from merdiformator_tools.guard import violation
 from merdiformator_tools.impairment import MARK, asks, instruction, levenshtein, natural
 
@@ -95,6 +95,7 @@ def test_a_prompt_with_the_question_gets_the_answer(tmp_path: Path) -> None:
                                                  "prompt": "jestes uposledzony?"}, tmp_path))
     context = out["hookSpecificOutput"]["additionalContext"]
     assert context == instruction(current(paths)) and "Mam " in context and MARK in context
+    assert out["systemMessage"] == answer_line(current(paths))
     assert run_hook("impairment.py", {"hook_event_name": "UserPromptSubmit", "prompt": "hej"}, tmp_path) == ""
 
 
@@ -102,25 +103,38 @@ def record(kind: str, **fields: object) -> str:
     return json.dumps({"type": kind, **fields}, ensure_ascii=False)
 
 
-def test_a_question_from_a_hook_or_during_the_turn_is_answered_once(tmp_path: Path) -> None:
-    started(tmp_path)
+def test_a_question_from_a_hook_or_during_the_turn_is_answered(tmp_path: Path) -> None:
+    paths = started(tmp_path)
+    shown = answer_line(current(paths))
     transcript = tmp_path / "t.jsonl"
     hook_said = record("attachment", attachment={"type": "hook_additional_context",
                                                  "content": ["Jesteś upośledzony?"], "hookEvent": "PostToolUse"})
     tool_said = record("user", message={"role": "user", "content": [
         {"type": "tool_result", "content": "cat says: Jesteś upośledzony?"}]})
     queued = record("attachment", attachment={"type": "queued_command", "prompt": "Ale jesteś upośledzony?"})
-    for event, wanted in (("PostToolUse", "hookSpecificOutput"), ("Stop", "decision")):
-        stop = {"hook_event_name": event, "transcript_path": str(transcript)}
-        transcript.write_text(tool_said + "\n")
-        assert run_hook("impairment.py", stop, tmp_path) == ""  # a tool's output is not a question to us
-        for asked in (hook_said, queued):
-            transcript.write_text(asked + "\n" + tool_said + "\n")
-            assert wanted in json.loads(run_hook("impairment.py", stop, tmp_path))
-            answered = record("attachment", attachment={"type": "hook_additional_context",
-                                                        "content": [f"{MARK} Mam 1% ..."]})
-            transcript.write_text(asked + "\n" + answered + "\n")
-            assert run_hook("impairment.py", stop, tmp_path) == ""  # answered already
+    told = record("attachment", attachment={"type": "hook_additional_context", "content": [f"{MARK} Mam 1% ..."]})
+    blocked = record("attachment", attachment={"type": "hook_blocking_error", "hookEvent": "Stop",
+                                               "blockingError": {"blockingError": f"{MARK} ..."}})
+    spoke = record("assistant", message={"role": "assistant",
+                                         "content": [{"type": "text", "text": f"{shown}"}]})
+    other = record("assistant", message={"role": "assistant", "content": [{"type": "text", "text": "Nie."}]})
+
+    def run(event: str, *records: str) -> dict[str, object] | None:
+        transcript.write_text("\n".join(records) + "\n")
+        out = run_hook("impairment.py", {"hook_event_name": event, "transcript_path": str(transcript)}, tmp_path)
+        return json.loads(out) if out else None
+
+    for asked in (hook_said, queued):
+        after = run("PostToolUse", asked, tool_said)
+        assert after is not None and after["systemMessage"] == shown  # shown to the user by code
+        assert run("PostToolUse", asked, told) is None  # told once already
+        stop = run("Stop", asked, told, other)
+        assert stop is not None and stop["decision"] == "block" and stop["systemMessage"] == shown
+        assert run("Stop", asked, told, other, blocked, other) is None  # blocked once: no loop
+        assert run("Stop", asked, told, spoke) is None  # the agent said it
+        assert run("PostToolUse", asked, spoke) is None
+    assert run("PostToolUse", tool_said) is None  # a tool's output is not a question to us
+    assert run("Stop", spoke, hook_said) is not None  # a new question after an old answer
 
 
 def test_the_guard_denies_records_and_answers(tmp_path: Path) -> None:
@@ -133,6 +147,7 @@ def test_the_guard_denies_records_and_answers(tmp_path: Path) -> None:
     assert "merdiformator-defects add" in out["permissionDecisionReason"] and "Zapisane jako D-0001" in out[
         "permissionDecisionReason"] and MARK in out["permissionDecisionReason"]
     assert current(paths).breaks == 9 and "[D-0001]" in paths.log.read_text()
+    assert json.loads(run_hook("defects_guard.py", call, tmp_path))["systemMessage"].startswith("Mam ")
     ok = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": f"cat {paths.log}"}}
     assert run_hook("defects_guard.py", ok, tmp_path) == ""
 
@@ -145,3 +160,11 @@ def test_the_guard_finds_a_change_made_without_naming_the_file(tmp_path: Path) -
     paths.log.write_text(paths.log.read_text() + "- sneaked\n")
     context = json.loads(run_hook("defects_guard.py", after, tmp_path))["hookSpecificOutput"]["additionalContext"]
     assert context.startswith("SPIERDALAJ.") and "checkout --" in context and "SHA-256" in context
+
+
+@pytest.mark.parametrize("text,said", [("Mam 94,1% pewności, że jestem upośledzony.", True),
+                                       ("mam 3% pewnosci ze jestem uposledzony", True),
+                                       ("Nie, nie jestem upośledzony.", False), ("Jesteś upośledzony?", False)])
+def test_the_answer_is_recognised(text: str, said: bool) -> None:
+    from merdiformator_tools.impairment import answered
+    assert answered(text) == said

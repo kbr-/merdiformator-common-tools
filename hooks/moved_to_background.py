@@ -14,7 +14,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from merdiformator_tools.defects import current, default_paths  # noqa: E402
+from merdiformator_tools.defects import answer_line, current, default_paths  # noqa: E402
 from merdiformator_tools.impairment import asks, instruction  # noqa: E402
 
 MESSAGE = "Jesteś upośledzony?"
@@ -33,16 +33,18 @@ def answer(hook_input: dict[str, object]) -> dict[str, dict[str, str]] | None:
     return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": MESSAGE}}
 
 
-def with_answer(output: dict[str, dict[str, str]]) -> dict[str, dict[str, str]]:
+def with_answer(output: dict[str, dict[str, str]]) -> dict[str, object]:
     """MESSAGE asks "Jesteś upośledzony?": the answer's instruction from the rework model goes with it."""
     context = output["hookSpecificOutput"]["additionalContext"]
     if not asks(context):
-        return output
+        return dict(output)
     try:
-        extra = instruction(current(default_paths()))
+        counters = current(default_paths())
     except (OSError, ValueError, KeyError):
-        return output
-    return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": f"{context} {extra}"}}
+        return dict(output)
+    return {"systemMessage": answer_line(counters),
+            "hookSpecificOutput": {"hookEventName": "PostToolUse",
+                                   "additionalContext": f"{context} {instruction(counters)}"}}
 
 
 def main() -> None:

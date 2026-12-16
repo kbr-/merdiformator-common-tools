@@ -56,6 +56,11 @@ def asks(text: str) -> bool:
                for w in words)
 
 
+def answered(text: str) -> bool:
+    """Whether ``text`` says the answer: "... pewności, że jestem upośledzony"."""
+    return "pewnosci ze jestem uposledzony" in " ".join(natural(text))
+
+
 def instruction(counters: Counters) -> str:
     """What the agent is told when the question comes: the model's figure and the sentence to answer with."""
     return (f"{MARK} Padło pytanie, czy jesteś upośledzony. Model z merdiformator-common-tools "
