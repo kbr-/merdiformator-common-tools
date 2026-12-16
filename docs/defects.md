@@ -792,3 +792,8 @@ What went right, kept to be done again.
 - [D-0076] merdiformator-common-tools; reasoning; open: Chained a commit and push after the tests
   with a check that passes a failing run: grep -q ' passed' matches "1 failed, 127 passed"; the
   chain also held a meaningless piece (! timeout 1 true | grep -q x). Stopped before it committed.
+
+- [D-0077] merdiformator-common-tools; reasoning; open: Invented an operator nobody asked for: the
+  user had ordered the answer in scientific notation with UTF-8 powers, like 1 − 2,0·10⁻³⁶, with no
+  rounding, and the agent wrote 1 − P(175/2, 26001/2000), a regularized incomplete gamma function,
+  then asked the user to choose between that and the notation already ordered.
