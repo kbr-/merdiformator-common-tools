@@ -5,6 +5,14 @@ before any fix.
 
 ## Open
 
+- The stop hook loads whole transcripts into memory. Looking for its last block it read the last
+  4 MB, and the whole transcript when the block was not in them (71 MB in a long session); looking
+  for the end of a background agent it read the session's transcript and every agent's transcript
+  whole into one list. Check: the hook reads a transcript as a stream, backwards from the end for
+  its last block (stopping at the first record that decides), forwards line by line for agents'
+  ends, so its memory is bounded by one chunk and the longest record, whatever the transcript's
+  size; a test shows the backward read stops at the deciding record.
+
 - The stop hook (`hooks/background_work.py`) is not yet shown to see two kinds of background task
   in an ordinary (non-daemon) session: an MCP call moved to the background (an MCP task) and a
   Workflow run. Both run inside the Claude Code process, like an agent, and no file of their state
