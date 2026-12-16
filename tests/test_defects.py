@@ -9,8 +9,8 @@ import subprocess
 from hypothesis import given, settings, strategies as st
 import pytest
 
-from merdiformator_tools.defects import (Counters, Inconsistent, Paths, add, answer_line, current, deliver, fix,
-                                         impairment, init, place, problems)
+from merdiformator_tools.defects import (APPENDED, Counters, Inconsistent, Paths, add, answer_line, current, deliver,
+                                         fix, impairment, init, problems)
 
 LOG = """# Defects log
 
@@ -44,56 +44,70 @@ def started(root: Path, log: str = LOG, deliveries: int = 15, breaks: int = 8) -
     return paths
 
 
-def section_of(log: str, needle: str) -> tuple[str, str]:
-    """The ## and ### headings above the line holding ``needle``."""
-    lines = log.split("\n")
-    at = next(i for i, line in enumerate(lines) if needle in line)
-    h2 = next(lines[i] for i in range(at, -1, -1) if lines[i].startswith("## "))
-    h3 = next((lines[i] for i in range(at, -1, -1) if lines[i].startswith("### ")
-               and i > lines.index(h2)), "")
-    return h2, h3
-
-
-def test_add_places_each_kind_and_counts_it(tmp_path: Path) -> None:
+def test_add_appends_and_counts(tmp_path: Path) -> None:
     paths = started(tmp_path)
+    before = paths.log.read_text()
     assert add(paths, "webm-avif-tooling", "A new open swap defect.") == "D-0001"
-    assert add(paths, "webm-avif-tooling", "A fixed one.", fixed="by X, checked by Y") == "D-0002"
-    assert add(paths, "merdiformator-common-tools", "A new repo's defect.") == "D-0003"
-    assert add(paths, "webm-avif-tooling", "A reasoning slip.", reasoning=True) == "D-0004"
-    assert add(paths, "brand-new-repo", "Its reasoning slip.", reasoning=True) == "D-0005"
+    assert add(paths, "merdiformator-common-tools", "A reasoning slip.", reasoning=True,
+               fixed="by X, checked by Y") == "D-0002"
     log = paths.log.read_text()
-    assert section_of(log, "[D-0001]") == ("## Head swap (webm-avif-tooling, faceswap-tooling)", "### Open")
-    assert section_of(log, "[D-0002]") == ("## Head swap (webm-avif-tooling, faceswap-tooling)", "### Fixed")
-    assert "  Fixed: by X, checked by Y" in log
-    assert section_of(log, "[D-0003]") == ("## merdiformator-common-tools", "### Open")
-    assert section_of(log, "[D-0004]") == ("## Reasoning defects",
-                                           "### webm-avif-tooling and faceswap-tooling (clips, head swap)")
-    assert section_of(log, "[D-0005]") == ("## Reasoning defects", "### brand-new-repo")
-    assert log.index("## merdiformator-common-tools") < log.index("## Worked")
-    for old in ("An old reasoning entry.", "An old open swap entry.", "An old fixed swap entry.", "went right"):
-        assert old in log
-    assert "\n\n\n" not in log
+    assert log.startswith(before)  # nothing before the end changed
+    tail = log[len(before):]
+    assert tail.index("[D-0001] webm-avif-tooling; result; open: A new open swap defect.") < tail.index(
+        "[D-0002] merdiformator-common-tools; reasoning; fixed: A reasoning slip.")
+    assert "  Fixed: by X, checked by Y" in tail and APPENDED in tail
+    assert log.count(APPENDED) == 1
     c = current(paths)
-    assert (c.breaks, c.deliveries, c.next_id) == (13, 15, 6)
+    assert (c.breaks, c.deliveries, c.next_id) == (10, 15, 3)
     assert problems(paths) == []
 
 
-def test_fix_moves_an_open_entry_under_its_sections_fixed(tmp_path: Path) -> None:
+def test_fix_appends_an_entry_of_its_own(tmp_path: Path) -> None:
     paths = started(tmp_path)
     add(paths, "webm-avif-tooling", "Ears beside the head.")
-    fix(paths, "D-0001", "DiffuEraser masked to the head, checked on necks.png")
-    fix(paths, "An old open swap entry", "by a test")
+    before = paths.log.read_text()
+    assert fix(paths, "D-0001", "DiffuEraser masked to the head, checked on necks.png") == "F-0001"
+    assert fix(paths, "An old open swap entry", "by a test") == "F-0002"
     log = paths.log.read_text()
-    assert section_of(log, "[D-0001]") == ("## Head swap (webm-avif-tooling, faceswap-tooling)", "### Fixed")
-    assert section_of(log, "An old open swap entry") == ("## Head swap (webm-avif-tooling, faceswap-tooling)",
-                                                         "### Fixed")
-    assert "  Fixed: DiffuEraser masked to the head, checked on necks.png" in log
+    assert log.startswith(before)
+    assert "- [F-0001] fixes D-0001: DiffuEraser masked to the head, checked on necks.png" in log
+    assert '- [F-0002] fixes "An old open swap entry": by a test' in log
     assert current(paths).breaks == 9  # a fix counts nothing
-    with pytest.raises(ValueError):
-        fix(paths, "D-0001", "again")  # no longer under Open
-    with pytest.raises(ValueError):
-        fix(paths, "old", "ambiguous: several entries hold it")
+    for selector, note in (("D-0001", "again"), ("D-0099", "no such entry"), ("old", "several entries hold it")):
+        with pytest.raises(ValueError):
+            fix(paths, selector, note)
     assert problems(paths) == []
+
+
+def test_texts_cannot_forge_ids(tmp_path: Path) -> None:
+    paths = started(tmp_path)
+    with pytest.raises(ValueError):
+        add(paths, "r", "looks like [D-0005]")
+    with pytest.raises(ValueError):
+        fix(paths, "An old open swap entry", "see [F-0001]")
+
+
+@settings(max_examples=25, deadline=None)
+@given(st.lists(st.sampled_from(["add", "fixed", "reasoning", "deliver", "fix"]), max_size=8))
+def test_every_write_only_appends(ops: list[str]) -> None:
+    import tempfile
+    with tempfile.TemporaryDirectory() as directory:
+        paths = started(Path(directory))
+        for op in ops:
+            before = paths.log.read_text()
+            if op == "deliver":
+                deliver(paths, "work")
+            elif op == "fix":
+                ids = [line.split("]")[0][3:] for line in before.split("\n") if line.startswith("- [D-")]
+                if ids:
+                    try:
+                        fix(paths, ids[-1], "a note")
+                    except ValueError:
+                        pass
+            else:
+                add(paths, "repo", "text", reasoning=op == "reasoning", fixed="n" if op == "fixed" else None)
+            assert paths.log.read_text().startswith(before)
+        assert problems(paths) == []
 
 
 def test_deliveries_go_to_the_ledger_and_the_counter(tmp_path: Path) -> None:
@@ -174,8 +188,3 @@ def test_the_answer_is_the_rounds_criterion(deliveries: int, breaks: int) -> Non
     line = answer_line(c)
     assert line.startswith("Mam ") and line.endswith("% pewności, że jestem upośledzony.")
     assert line == f"Mam {impairment(c) * 100:.1f}".replace(".", ",") + "% pewności, że jestem upośledzony."
-
-
-def test_place_into_an_empty_log() -> None:
-    log = place("", "repo-x", False, False, "- [D-0001] x\n")
-    assert log.startswith("# Defects log\n\n## repo-x\n\n### Open\n\n- [D-0001] x\n")

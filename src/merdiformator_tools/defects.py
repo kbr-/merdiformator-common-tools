@@ -1,5 +1,9 @@
 """The defects log and its counters, changed only through this program.
 
+The log is append-only, a graveyard of errors never corrected: every write of this program only
+appends at its end, checked in the code (the old log must be a prefix of the new, or nothing is
+written).
+
 The global defects log (``docs/defects.md``) and the counters of the rework model
 (``data/counters.json``: deliveries N, breaks K) change together or not at all: every change runs
 under an exclusive lock (``data/.lock``), writes each file to a temporary one and moves it into
@@ -11,7 +15,8 @@ disagree with the counters.
 Commands (``uv run --project ~/dev/merdiformator-common-tools merdiformator-defects ...``):
 
 - ``add --repo REPO [--reasoning] [--fixed NOTE] TEXT``: a new defect, breaks + 1;
-- ``fix SELECTOR NOTE``: an open entry (by id or a unique piece of its text) moves under Fixed;
+- ``fix SELECTOR NOTE``: a fix of an entry (its id, or a unique piece of an old entry's text),
+  appended as an entry of its own; the fixed entry is never touched;
 - ``deliver TEXT``: a piece of work handed over as done, deliveries + 1;
 - ``stats``: the rework model on the counters; ``answer``: its one-line answer;
 - ``check``: the log, the ledger and the counters agree (exit 1 if not);
@@ -152,130 +157,45 @@ def problems(paths: Paths) -> list[str]:
     return found
 
 
-def entry_text(ident: int | None, text: str, fixed: str | None) -> str:
-    head = f"[D-{ident:04d}] " if ident is not None else ""
-    body = textwrap.fill(" ".join((head + text).split()), WIDTH, initial_indent="- ", subsequent_indent="  ")
-    if fixed:
-        body += "\n" + textwrap.fill(" ".join(("Fixed: " + fixed).split()), WIDTH, initial_indent="  ",
-                                     subsequent_indent="  ")
-    return body + "\n"
+APPENDED = "## Appended (append-only, oldest first)"
+FIX_ID = re.compile(r"\[F-(\d{4,})\]")
 
 
-def heading_end(lines: list[str], start: int, level: int) -> int:
-    """The index of the next heading of ``level`` or higher after ``start`` (or the end)."""
-    for i in range(start + 1, len(lines)):
-        match = re.match(r"(#+) ", lines[i])
-        if match and len(match.group(1)) <= level:
-            return i
-    return len(lines)
+def wrapped(first: str, more: list[str] | None = None) -> str:
+    """An entry: its first line as a bullet, then each of ``more`` as a continuation, wrapped."""
+    lines = textwrap.fill(" ".join(first.split()), WIDTH, initial_indent="- ", subsequent_indent="  ")
+    for extra in more or []:
+        lines += "\n" + textwrap.fill(" ".join(extra.split()), WIDTH, initial_indent="  ", subsequent_indent="  ")
+    return lines + "\n"
 
 
-def find_heading(lines: list[str], level: int, accept: Callable[[str], bool], start: int = 0,
-                 end: int | None = None) -> int | None:
-    stop = len(lines) if end is None else end
-    for i in range(start, stop):
-        if lines[i].startswith("#" * level + " ") and not lines[i].startswith("#" * (level + 1)):
-            if accept(lines[i][level + 1:].strip()):
-                return i
-    return None
+def appended(log: str, block: str) -> str:
+    """``log`` with ``block`` at its end, under ``APPENDED`` (added once, also at the end): only ever
+    an extension, the old log a prefix of the new."""
+    base = log if not log or log.endswith("\n") else log + "\n"
+    if APPENDED not in base:
+        base += ("\n" if base else "") + APPENDED + "\n"
+    return base + "\n" + block
 
 
-def insert_block(lines: list[str], at: int, block: str) -> list[str]:
-    """``block`` (an entry ending in a newline) inserted at ``at``, with one blank line around it."""
-    new = block.rstrip("\n").split("\n")
-    before = lines[:at]
-    after = lines[at:]
-    while before and before[-1] == "":
-        before.pop()
-    while after and after[0] == "":
-        after.pop(0)
-    return before + [""] + new + [""] + after
+def clean(text: str) -> str:
+    if ID.search(text) or FIX_ID.search(text):
+        raise ValueError("a text may not hold [D-n] or [F-n]: those mark the log's own entries")
+    return text
 
 
-def place(log: str, repo: str, reasoning: bool, fixed: bool, block: str) -> str:
-    """The log with ``block`` added where an entry of ``repo`` of that kind and status belongs.
-
-    A missing section or subsection is made first (before "## Worked"), then found again by its
-    heading: inserting moves the lines, so no index is carried across an insertion."""
-    lines = log.rstrip("\n").split("\n") if log.strip() else ["# Defects log"]
-
-    def before_worked() -> int:
-        worked = find_heading(lines, 2, lambda t: t == "Worked")
-        return worked if worked is not None else len(lines)
-
-    def is_reasoning(t: str) -> bool:
-        return t == "Reasoning defects"
-
-    def is_repo(t: str) -> bool:
-        return repo in t and t not in ("Reasoning defects", "Worked")
-
-    if reasoning:
-        if find_heading(lines, 2, is_reasoning) is None:
-            lines = insert_block(lines, before_worked(), "## Reasoning defects\n")
-        section = find_heading(lines, 2, is_reasoning)
-        assert section is not None
-        end = heading_end(lines, section, 2)
-        if find_heading(lines, 3, lambda t: t.startswith(repo), section, end) is None:
-            lines = insert_block(lines, end, f"### {repo}\n")
-            section = find_heading(lines, 2, is_reasoning)
-            assert section is not None
-            end = heading_end(lines, section, 2)
-        sub = find_heading(lines, 3, lambda t: t.startswith(repo), section, end)
-        assert sub is not None
-        return "\n".join(insert_block(lines, heading_end(lines, sub, 3), block)) + "\n"
-    if find_heading(lines, 2, is_repo) is None:
-        lines = insert_block(lines, before_worked(), f"## {repo}\n\n### Open\n\n### Fixed\n")
-    section = find_heading(lines, 2, is_repo)
-    assert section is not None
-    status = "Fixed" if fixed else "Open"
-    end = heading_end(lines, section, 2)
-    if find_heading(lines, 3, lambda t: t == status, section, end) is None:
-        lines = insert_block(lines, end, f"### {status}\n")
-        section = find_heading(lines, 2, is_repo)
-        assert section is not None
-        end = heading_end(lines, section, 2)
-    sub = find_heading(lines, 3, lambda t: t == status, section, end)
-    assert sub is not None
-    return "\n".join(insert_block(lines, sub + 1, block)) + "\n"
-
-
-def entry_span(lines: list[str], selector: str) -> tuple[int, int]:
-    """The lines [start, end) of the one bullet entry that ``selector`` (an id or a piece of text) names."""
-    starts = [i for i, line in enumerate(lines) if line.startswith("- ")]
-    spans = []
-    for i in starts:
-        end = i + 1
-        while end < len(lines) and lines[end].startswith("  ") and not lines[end].startswith("- "):
-            end += 1
-        spans.append((i, end))
+def target(log: str, selector: str) -> str:
+    """What a fix names: a D id in the log, or a unique piece of an old entry's text, quoted."""
     wanted = selector.strip()
-    hits = [(s, e) for s, e in spans if (f"[{wanted}]" if ID.fullmatch(f"[{wanted}]") else wanted)
-            in " ".join(x.strip() for x in lines[s:e])]
-    if len(hits) != 1:
+    if re.fullmatch(r"D-\d{4,}", wanted):
+        if f"[{wanted}]" not in log:
+            raise ValueError(f"{wanted} is not in the log")
+        return wanted
+    entries = [line for line in log.split("\n") if line.startswith("- ") or line.startswith("#### ")]
+    hits = [line for line in entries if wanted in line]
+    if not wanted or len(hits) != 1:
         raise ValueError(f"{selector!r} names {len(hits)} entries, not one")
-    return hits[0]
-
-
-def move_to_fixed(log: str, selector: str, note: str) -> str:
-    lines = log.rstrip("\n").split("\n")
-    start, end = entry_span(lines, selector)
-    section = max(i for i in range(start) if lines[i].startswith("## "))
-    if lines[section][3:].strip() in ("Reasoning defects", "Worked"):
-        raise ValueError("only an entry under a repository's Open can be fixed")
-    opened = max((i for i in range(section, start) if lines[i].startswith("### ")), default=None)
-    if opened is None or lines[opened][4:].strip() != "Open":
-        raise ValueError(f"{selector!r} is not under Open")
-    block = "\n".join(lines[start:end]) + "\n" + textwrap.fill(" ".join(("Fixed: " + note).split()), WIDTH,
-                                                                 initial_indent="  ", subsequent_indent="  ")
-    lines = lines[:start] + lines[end:]
-    section_end = heading_end(lines, section, 2)
-    if find_heading(lines, 3, lambda t: t == "Fixed", section, section_end) is None:
-        lines = insert_block(lines, section_end, "### Fixed\n")
-        section_end = heading_end(lines, section, 2)
-    fixed = find_heading(lines, 3, lambda t: t == "Fixed", section, section_end)
-    assert fixed is not None
-    text = "\n".join(insert_block(lines, fixed + 1, block + "\n")) + "\n"
-    return re.sub(r"\n{3,}", "\n\n", text)
+    return f'"{wanted}"'
 
 
 def commit(paths: Paths, message: str) -> None:
@@ -298,6 +218,8 @@ def change(paths: Paths, edit: Callable[[str, Counters], tuple[str, Counters, st
         log = read_text(paths.log)
         counters = Counters.from_json(paths.counters.read_text())
         new_log, new_counters, result = edit(log, counters)
+        if not new_log.startswith(log):
+            raise ValueError("not an append: the log only grows at its end")
         new_counters = Counters(new_counters.deliveries, new_counters.breaks, new_counters.next_id,
                                 new_counters.seed_deliveries, new_counters.seed_breaks, new_counters.seed_note,
                                 sha256(new_log))
@@ -310,27 +232,39 @@ def change(paths: Paths, edit: Callable[[str, Counters], tuple[str, Counters, st
 
 
 def add(paths: Paths, repo: str, text: str, reasoning: bool = False, fixed: str | None = None) -> str:
+    """A new defect, appended: ``[D-n] repo; kind; status: text``, breaks + 1."""
     if not repo.strip() or not text.strip():
         raise ValueError("a defect needs a repository and a text")
+    clean(text)
+    if fixed is not None:
+        clean(fixed)
 
     def edit(log: str, c: Counters) -> tuple[str, Counters, str]:
         ident = c.next_id
-        new = place(log, repo.strip(), reasoning, fixed is not None, entry_text(ident, text, fixed))
-        return new, Counters(c.deliveries, c.breaks + 1, ident + 1, c.seed_deliveries, c.seed_breaks,
-                             c.seed_note, c.log_sha256), f"D-{ident:04d}"
+        head = (f"[D-{ident:04d}] {repo.strip()}; {'reasoning' if reasoning else 'result'}; "
+                f"{'fixed' if fixed is not None else 'open'}: {text}")
+        block = wrapped(head, [f"Fixed: {fixed}"] if fixed is not None else None)
+        return appended(log, block), Counters(c.deliveries, c.breaks + 1, ident + 1, c.seed_deliveries,
+                                              c.seed_breaks, c.seed_note, c.log_sha256), f"D-{ident:04d}"
 
     subject = " ".join(text.split())[:70]
     return change(paths, edit, message=lambda ident: f"defects: {ident} {subject}")
 
 
 def fix(paths: Paths, selector: str, note: str) -> str:
+    """A fix, appended as its own entry ``[F-n] fixes D-m: note``; the fixed entry is not touched."""
     if not note.strip():
         raise ValueError("a fix needs a note: by what, checked how")
+    clean(note)
 
     def edit(log: str, c: Counters) -> tuple[str, Counters, str]:
-        return move_to_fixed(log, selector, note), c, f"defects: fixed {selector}"
+        named = target(log, selector)
+        if re.search(rf"^- \[F-\d{{4,}}\] fixes {re.escape(named)}:", log, re.M):
+            raise ValueError(f"{named} has a fix already")
+        ident = max((int(m.group(1)) for m in FIX_ID.finditer(log)), default=0) + 1
+        return appended(log, wrapped(f"[F-{ident:04d}] fixes {named}: {note}")), c, f"F-{ident:04d}"
 
-    return change(paths, edit)
+    return change(paths, edit, message=lambda ident: f"defects: {ident} fixes {selector.strip()[:60]}")
 
 
 def deliver(paths: Paths, text: str) -> int:
@@ -386,7 +320,7 @@ def main(argv: list[str] | None = None) -> None:
     a.add_argument("--reasoning", action="store_true", help="a defect of reasoning, not of a result")
     a.add_argument("--fixed", metavar="NOTE", help="already fixed: by what, checked how")
     a.add_argument("text")
-    f = commands.add_parser("fix", help="an open entry moves under Fixed")
+    f = commands.add_parser("fix", help="a fix of an entry, appended as an entry of its own")
     f.add_argument("selector", help="its id (D-0003) or a unique piece of its text")
     f.add_argument("note", help="by what, checked how")
     d = commands.add_parser("deliver", help="work handed over as done: deliveries + 1")

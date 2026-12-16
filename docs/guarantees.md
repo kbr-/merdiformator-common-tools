@@ -90,6 +90,15 @@ these hold, each with its proof in the code and its tests:
    the ledger and the counters so that it holds again; any other write breaks the hash and falls
    under (2).
 
+4. Append-only:
+
+       G (log_t is a prefix of log_{t+1}), over the steps that are CLI writes
+
+   Every write of the CLI goes through one function that refuses, before writing anything, a new
+   log that does not start with the old one: an entry, a fix (its own entry, "[F-n] fixes D-m"),
+   never a change to what is there. Between CLI writes, (2) holds the log fixed. So the log is a
+   graveyard: an error once written is never corrected, only followed by more.
+
 ## Closing part of φ with code
 
 φ itself can be made to hold only for the kinds of D that code can detect. Agreeing with the stop

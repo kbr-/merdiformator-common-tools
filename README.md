@@ -44,7 +44,8 @@ Tools shared by all projects.
 - `uv run --project ~/dev/merdiformator-common-tools merdiformator-defects COMMAND`: the only way to
   change the global defects log (`docs/defects.md`) and the counters of the rework model
   (`data/counters.json`, `data/deliveries.log`). `add --repo REPO [--reasoning] [--fixed NOTE]
-  TEXT` records a defect (breaks + 1), `fix ID NOTE` moves an open one under Fixed, `deliver TEXT`
+  TEXT` records a defect (breaks + 1), `fix ID NOTE` appends a fix as an entry of its own (the log is append-only: every write only adds
+  at its end), `deliver TEXT`
   counts work handed over as done (deliveries + 1), `stats` and `answer` run the model on the
   counters, `check` says whether the log, the ledger and the counters agree. Every change runs under
   a lock, writes each file atomically and commits exactly these files.
