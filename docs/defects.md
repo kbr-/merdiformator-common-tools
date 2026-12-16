@@ -1109,3 +1109,9 @@ What went right, kept to be done again.
   task, though logging a defect waits on nothing, just like documentation and the diff; the agent
   built the list of what may wait without asking that of each question. It let defects=shell:481367
   through in a session with corrections of its own not logged.
+
+- [D-0126] faceswap-tooling; reasoning; open: Declared defects=shell:481367 at 22:22:49, as if
+  logging waited on the generated shot, with two corrections of its own work from the minutes before
+  not logged: a type alias that mypy took and the Python of the stages did not, which would have
+  stopped the composing, and code a surviving mutant showed to be redundant. Check: a correction is
+  logged when it is made.
