@@ -1471,3 +1471,7 @@ What went right, kept to be done again.
   from where the file ends now.
   Fixed: found on rereading, in the copy, before any commit: the wait goes on from the line it has
   read
+
+- [D-0195] merdiformator-common-tools; result; fixed: The new test of the waiting did not pass mypy:
+  it used the result of append, which has none.
+  Fixed: a named function in its place, in the copy, before any commit
