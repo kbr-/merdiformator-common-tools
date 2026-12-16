@@ -333,6 +333,9 @@ others at every review.
 
 ### Fixed
 
+- [D-0012] Stop hook docstring said a task in flight is seen two ways after a third was added.
+  Fixed: the docstring now says three ways
+
 - [D-0011] Stop hook draft counted every old background agent as in flight: their ends were not in
   the session's transcript at all.
   Fixed: the finished mark of meta.json and the process start time; checked on two sessions' agents
