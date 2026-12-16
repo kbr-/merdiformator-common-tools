@@ -1483,3 +1483,7 @@ What went right, kept to be done again.
   survives, the property is run on the smallest cases.
   Fixed: the window is two pixels wider, and half the holes the property draws are one to three
   pixels
+
+- [D-0197] merdiformator-common-tools; result; open: The tests of the waiting did not cover a line
+  that names the program and is not its call: a version that found that line again and again,
+  looking through the whole turn each time, passed them.
