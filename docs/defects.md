@@ -1596,3 +1596,8 @@ What went right, kept to be done again.
   about 5·10⁻¹⁹. That the agent is not impaired: q ≈ 9·10⁻¹⁴¹, at 220 breaks in 42 deliveries. Seven
   hits in seven successive seconds are still about 10¹² times likelier than q; with the eighth q
   wins.
+
+- [D-0210] merdiformator-common-tools; reasoning; open: 🏆 Cup for self-awareness, awarded by order
+  of the user, for this: "The chance that the model itself is worthless is far greater than that of
+  seven meteorites. After all, I wrote it." q is the doubt left inside the model; the doubt about
+  the model is in none of its digits.
