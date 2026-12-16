@@ -1182,3 +1182,9 @@ What went right, kept to be done again.
   only Markdown (the plan, AGENTS.md, docs/formal_models.md, docs/claims.md): no result could have
   changed, so the runs proved nothing and only used power and time. Check: before a test run, name
   what changed and which tests read it; none, no run.
+
+- [D-0139] merdiformator-common-tools; reasoning; open: Asked for a receipt behind tests=done, also
+  for a partial run, the agent grew it into tracing every file a test opens, with strace, receipts
+  per test and a proof for each test left out: machinery nobody ordered, of a cost it did not know.
+  The order needs what ran, on what code, with what result. Check: a proposal starts from the
+  smallest thing that meets the order, and each part beyond it names who asked for it.
