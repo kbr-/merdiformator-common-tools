@@ -802,3 +802,7 @@ What went right, kept to be done again.
   quoted in the user's own description of it ("Gdy dostaniesz pytanie \"Jesteś upośledzony?\" (albo
   jego wariant), to wtedy...."): the matcher cannot tell the question asked of the agent from the
   question named, and the agent answered a sentence the user was still in the middle of specifying.
+
+- [D-0079] merdiformator-common-tools; reasoning; open: Answered with digits cut and an ellipsis (1
+  − 8,44…·10⁻⁴⁴) right after the user had said: no rounding and no cutting; the hook's sentence came
+  from the uncommitted cutting version, and the agent said it as told.
