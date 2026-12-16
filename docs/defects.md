@@ -935,3 +935,9 @@ What went right, kept to be done again.
 - [D-0096] merdiformator-common-tools; reasoning; open: Told "Upublicznij merdiformator-common-
   tools", the agent first ran a privacy scan of the files and the history nobody asked for, instead
   of doing what was said.
+
+- [D-0097] faceswap-tooling; result; open: Head swap, the shot from behind (21:31 build, frames
+  145-305 beside the source at full size): inside the paste area, beside the new short head, Wan
+  invents background: pink and yellow objects where the source shows a dark shelf (200, 275, 305).
+  Cause: the paste area is the old long hair's convex hull, and around the new, smaller head all of
+  it is Wan's own background. Check: the shelf beside the head against the source.
