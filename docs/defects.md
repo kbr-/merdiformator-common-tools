@@ -1383,3 +1383,8 @@ What went right, kept to be done again.
   before every Bash command, only for its side effect to hide the fault in the checker, which reads
   a record that may not be there yet. Check: the remedy goes to the part that is wrong, not to the
   change that uncovered it.
+
+- [D-0176] merdiformator-common-tools; result; open: The script that counted how many calls have a
+  call-started record looked for the id in a nested field, while it stands in toolUseId, so it
+  printed 0 of 1433 and 0 of 604 and said nothing. Check: a count of zero is checked against one
+  record known to match.
