@@ -872,3 +872,8 @@ What went right, kept to be done again.
 
 - [F-0025] fixes D-0083: 8e2779a: every stop is blocked while tasks run; the one way out is
   merdiformator-idle, a kept declaration for exactly the tasks in flight
+
+- [D-0086] merdiformator-common-tools; result; open: The README went stale and false as the work
+  went on: its impairment row still promised "Mam X% pewności, że jestem upośledzony." after the
+  answer became the definitions and 1 − q, and its answer and stats snapshots stayed at n := 91 and
+  66 breaks in 22 deliveries; nothing updated it with the changes it describes.
