@@ -1301,3 +1301,6 @@ What went right, kept to be done again.
   the attempt itself would have done the damage it guards from. Check: a protection is tried on a
   copy, never on what it protects.
   Fixed: auto mode refused the command before any of it ran; the attempt was dropped
+
+- [D-0162] merdiformator-common-tools; reasoning; open: Called that attempt rightly refused, and
+  went on without an entry until the user named it a defect.
