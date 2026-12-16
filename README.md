@@ -1,74 +1,72 @@
 # merdiformator-common-tools
 
-Tools shared by all projects.
+```
+$ uv run merdiformator-defects answer
+Mam 100,0% pewności, że jestem upośledzony.
+```
+
+```
+$ uv run merdiformator-defects stats
+66 breaks in 22 deliveries; r = breaks per delivery; work per task = 1/(1 - r)
+vague after: Gamma(66.5, 22.001); mean r 3.02, 95% [2.34, 3.79]; work per task unbounded, 95% [unbounded, unbounded]
+  impaired by breaks-most  (most deliveries carry a break; r > 0.693): P = 1.000
+  impaired by rounds 2     (a task costs 2+ rounds on average; r > 0.500): P = 1.000
+  impaired by endless      (the loop of corrections does not close; r > 1.000): P = 1.000
+  impaired by long-tail 3  (the median task takes more than 3 rounds; r > 1.140): P = 1.000
+```
+
+(2026-12-16, 22 deliveries in.)
 
 ## Hooks
 
-- `hooks/moved_to_background.py`: a Claude Code `PostToolUse` hook. When a Bash command is moved to
-  the background without being asked to run there (after `CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS`,
-  or by Ctrl+B), it gives the model its own message. `~/.claude/settings.json` runs it from this
-  checkout and sets the limit:
+| Hook | When | Says |
+|---|---|---|
+| `moved_to_background.py` | a command runs 5 s in the foreground | Jesteś upośledzony? |
+| `background_work.py` | a stop while work runs in the background | Zgodnie z zasadami z agents.md, jesli masz rownolegle prace do wykonania, wykonujesz ja w tym momencie, mordo. |
+| `defects_guard.py` | a hand on the graveyard | SPIERDALAJ. Jesteś upośledzony? Kolejny defekt BTW. |
+| `impairment.py` | Jesteś upośledzony? | Odpowiedz tym zdaniem, dosłownie: „Mam X% pewności, że jestem upośledzony.” |
 
-  ```json
-  "env": { "CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS": "5000" },
-  "hooks": { "PostToolUse": [ { "matcher": "Bash", "hooks": [ { "type": "command",
-    "command": "python3 -I \"$HOME\"/dev/merdiformator-common-tools/hooks/moved_to_background.py",
-    "timeout": 10 } ] } ] }
-  ```
+`~/.claude/settings.json` runs them from this checkout, with `CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS=5000`.
 
-- `hooks/background_work.py`: a Claude Code `Stop` hook. While a task of the session is still in
-  flight in the background (a command, a Monitor, an agent; in an ordinary or a daemon session), it
-  blocks the stop once, with a reminder to do the parallel work now; a stop right after that goes
-  through. How each kind is seen is in the module's docstring. `~/.claude/settings.json` runs it from this checkout:
+## The graveyard
 
-  ```json
-  "hooks": { "Stop": [ { "hooks": [ { "type": "command",
-    "command": "python3 -I \"$HOME\"/dev/merdiformator-common-tools/hooks/background_work.py",
-    "timeout": 10 } ] } ] }
-  ```
+[`docs/defects.md`](docs/defects.md). Append-only.
 
-- `hooks/defects_guard.py`: a `PreToolUse` and `PostToolUse` hook. A tool call that would change the
-  defects log or its counters around `merdiformator-defects` (Write or Edit on them, a Bash command
-  that names them other than to read them) is denied with "SPIERDALAJ. Jesteś upośledzony? Kolejny
-  defekt BTW.", recorded as a defect through the CLI, and sent to the CLI; after every tool, the
-  log, the ledger and the counters must agree, or the agent is told to restore them from git.
-- `hooks/impairment.py`: a `UserPromptSubmit`, `PostToolUse` and `Stop` hook. When "Jesteś
-  upośledzony?" reaches the agent (from the user, during a turn or not, or from any hook; typos,
-  case and Polish marks aside), the sentence "Mam X% pewności, że jestem upośledzony." with the
-  rework model's figure on the counters (criterion rounds 2, prior Gamma(0.5, 0.001)) is shown to
-  the user by Claude Code (`systemMessage`), whatever the model does; the agent is told to say it
-  too, and a stop after the question without it is blocked once.
+> - [D-0031] A typo written into the log: the fix note of D-0030 says "c-ommit" for "commit". It
+>   stays: the log is append-only.
+>
+> - [D-0032] Proposed an amend command to correct an entry of the defects log, which is append-only.
+>
+> - [D-0035] Tried to change the defects log or its counters around merdiformator-defects: Bash: s =
+>   s.replace('''The global defects log (``docs/defects.md``) and the counters''', ...
+>
+> - [D-0036] The defects guard denied an edit of the CLI's own source [...] and recorded it as
+>   D-0035, "Tried to change the defects log", which it was not.
+>
+> - [D-0039] Tried to change the defects log or its counters around merdiformator-defects: Bash: do
+>   grep -A4 "^- \[$id\]" docs/defects.md
+>
+> - [D-0040] Tried to change the defects log or its counters around merdiformator-defects: Bash:
+>   D-0036)\]' docs/defects.md
+>
+> - [D-0054] Stopped saying the work waited on tests that had already finished.
 
 ## Programs
 
-- `uv run --project ~/dev/merdiformator-common-tools merdiformator-defects COMMAND`: the only way to
-  change the global defects log (`docs/defects.md`) and the counters of the rework model
-  (`data/counters.json`, `data/deliveries.log`). `add --repo REPO [--reasoning] [--fixed NOTE]
-  TEXT` records a defect (breaks + 1), `fix ID NOTE` appends a fix as an entry of its own (the log is append-only: every write only adds
-  at its end), `deliver TEXT`
-  counts work handed over as done (deliveries + 1), `stats` and `answer` run the model on the
-  counters, `check` says whether the log, the ledger and the counters agree. Every change runs under
-  a lock, writes each file atomically and commits exactly these files.
-- `uv run defect-posterior --deliveries N --breaks K [--prior NAME=SHAPE,RATE ...] [--level L]
-  [--rounds R] [--tail-rounds M]`:
-  a model of the rework loop. The agent delivers but breaks things on the way; each break costs a
-  correction, which is more delivered work with breaks of its own. With r breaks per delivery, a
-  task costs 1/(1 - r) deliveries in all, without end once r >= 1. K breaks in N deliveries are
-  Poisson(N r), the prior on r is Gamma (by default vague 0.5, 0.001), and for each prior the
-  program prints, before and after: the mean of r and its credible interval holding L (0.95 by
-  default), the work per task at those values, and the answer to "is the agent impaired?" by
-  four criteria, each P(r > t): breaks-most (most deliveries carry a break, t = ln 2), rounds R (a
-  task costs R+ rounds on average, t = 1 - 1/R), endless (the loop does not close, t = 1) and
-  long-tail M (the median task takes more than M rounds; rounds per task are Borel(r)).
+- `merdiformator-defects add | fix | deliver | stats | answer | check | init`: the only hand allowed
+  on the graveyard. Locked, atomic, append-only, committed.
+- `defect-posterior`: the model. Gamma-Poisson on breaks per delivery; work per task 1/(1 - r);
+  four criteria of impairment.
 
-## Documents
+## Proof
 
-- `docs/guarantees.md`: what can be guaranteed about an agent's future behaviour: the session as a
-  Kripke structure whose agent steps are samples of a language model in a changing context, the
-  promise "every defect will be logged" as G (D → F L), why it has no proof, and what code
-  outside the model does prove (the guard, the integrity check, the counters' invariant).
-- `docs/defects.md`: the global defects log, changed only through `merdiformator-defects`.
+[`docs/guarantees.md`](docs/guarantees.md):
+
+    φ = G (D → F L)
+    M ⊨ E F (D ∧ G ¬L)
 
 ## Checks
 
-`uv run mypy` and `uv run pytest` pass before every commit.
+`uv run mypy` and `uv run pytest` pass before every commit. Except `e79b410`.
+
+We refuse to elaborate.
