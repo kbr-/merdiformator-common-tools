@@ -1449,3 +1449,8 @@ What went right, kept to be done again.
 - [D-0190] merdiformator-common-tools; result; open: The repaired checker looks for results in the
   step of the declaration beside looking for calls there, though a result never stands without its
   call: code that decides nothing, shown by a broken version that passed.
+
+- [D-0191] merdiformator-common-tools; reasoning; open: Put the repaired checker into the live
+  repository before running its broken versions, six of which then passed the tests. It was said to
+  the user beforehand, with the reason that every session was stuck; the tests were no better for
+  it.
