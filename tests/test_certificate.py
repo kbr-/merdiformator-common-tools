@@ -329,6 +329,23 @@ def test_a_call_beside_it_found_only_at_the_stop_voids_it() -> None:
     assert not overtaken(reversed([human(), call("own", idle(NONE)), result("own")]), "own")  # the first call of all
 
 
+def test_which_earlier_calls_stand_beside_it() -> None:
+    own = [started("own", idle(NONE)), call("own", idle(NONE), message="m")]
+    earlier = [human(), started("c", "ls"), result("c"), REQUEST]  # its assistant record has not come
+    assert errors([*earlier, own[0]], NONE, {"shell:1"}) == []
+    same = [human(), call("c", "cat out", message="m"), result("c"), REQUEST]  # a request in between, as happens
+    for order in (own, own[::-1]):
+        assert names(errors([*same, *order], NONE, {"shell:1"})) == {"Odczyt i claim naraz"}
+        assert not overtaken(reversed([*earlier, *order]), "own")
+        assert overtaken(reversed([*same, started("c", "cat out"), *order]), "own")
+
+
+def test_an_end_read_before_the_declaration_does_not_void_it() -> None:
+    records = [human(), call("c", "ls"), result("c"), ended("b1"), delivered("b1"), REQUEST, call("own", idle(NONE)), result("own")]
+    assert not overtaken(reversed(records), "own")
+    assert overtaken(reversed(records), "another") and overtaken([], "own")  # a declaration that is not there
+
+
 def test_the_declaring_call_must_be_there() -> None:
     assert look(reversed([human(), call("c", "ls"), result("c")]), []) is None
     earlier = [human(), call("c", idle(NONE)), result("c")]  # an earlier declaration is not this one

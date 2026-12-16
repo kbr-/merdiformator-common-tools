@@ -217,7 +217,7 @@ def look(backwards: Iterable[bytes], named: Iterable[str], files: Iterable[str] 
     seen: Seen | None = None
     message: object = None  # the message of the declaring call, once a record gives it
     same_step = True  # no request for a message yet, going back from the declaring call
-    in_step = False  # another call, or a result, in that step
+    in_step = False  # another call in that step
     finished: dict[object, float] = {}  # when each call ended: not those at work in the background
     answered: set[object] = set()
     came: dict[str, float] = {}  # when the end of each task came
@@ -262,7 +262,6 @@ def look(backwards: Iterable[bytes], named: Iterable[str], files: Iterable[str] 
             holder = attachment if isinstance(attachment, dict) else record
             results = {b.get("tool_use_id") for b in blocks(record, "tool_result")}
             answered |= results
-            in_step = in_step or (bool(results) and seen is not None and same_step)
             outcome = record.get("toolUseResult")
             task = outcome.get("backgroundTaskId") if isinstance(outcome, dict) else None
             if task is None or task in read:

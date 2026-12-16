@@ -1,14 +1,17 @@
 """The stop hook that keeps the session working while its tasks are in flight, and its declarations."""
 
+from collections.abc import Iterable
 import json
 import os
 from pathlib import Path
 import subprocess
+import threading
 import time
 from hypothesis import given, strategies as st
 import pytest
 
 from merdiformator_tools import inflight as hook
+from merdiformator_tools.certificate import Seen, look
 
 HOOK = Path(__file__).resolve().parents[1] / "hooks" / "background_work.py"
 ids = st.text("abcdef0123456789-", min_size=1, max_size=12)
@@ -120,6 +123,41 @@ def test_declarations_are_appended_and_the_last_unspent_one_counts(tmp_path: Pat
     assert hook.declarations("s", tmp_path).read_text().splitlines()[:2] == log
     hook.declare("s", first, {}, tmp_path)
     assert hook.declared("s", tmp_path) == first
+
+
+def test_waiting_for_its_call_the_program_reads_only_what_is_appended(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = tmp_path / "t.jsonl"
+    other = json.dumps({"type": "other"})
+    own = json.dumps({"type": "call-started", "toolUseId": "own", "input": {"command": "merdiformator-idle docs=none"}})
+    mention = json.dumps({"type": "other", "text": "merdiformator-idle"})
+    path.write_text(f"{other}\n" * 3 + other[:5])  # the last record is still being written
+    looks = []
+
+    def counted(lines: Iterable[bytes], named: Iterable[str], files: Iterable[str]) -> Seen | None:
+        looks.append(1)
+        return look(lines, named, files)
+    monkeypatch.setattr(hook, "look", counted)
+
+    def append() -> None:
+        half = own.index("docs")  # past the name of the program
+        for piece in (other[5:] + "\n", f"{mention}\n", own[:half], own[half:] + "\n"):
+            time.sleep(0.25)
+            with path.open("a") as f:
+                f.write(piece)
+    writer = threading.Thread(target=append)
+    writer.start()
+    seen = hook.seen_by(str(path), [], [])
+    writer.join()
+    assert seen.call == "own" and len(looks) == 3  # at first, at the mention, and at the call
+
+
+def test_the_wait_goes_on_from_the_line_it_found(tmp_path: Path) -> None:
+    path = tmp_path / "t"
+    path.write_bytes(b"word 0\nother\nword 1\nword 2\n")
+    assert hook.wait_for(b"word", path, 0) == 7
+    assert hook.wait_for(b"word", path, 7) == 20  # past the line without it
+    assert hook.wait_for(b"word", path, 23) == 27  # from the middle of the line
+    assert hook.wait_for(b"word", path, 20) == 27
 
 
 def test_the_command_is_found_in_the_line_of_a_tool_shell(tmp_path: Path) -> None:

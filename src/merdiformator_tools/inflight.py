@@ -36,7 +36,7 @@ import sys
 import time
 from typing import NoReturn
 
-from merdiformator_tools.certificate import QUESTIONS, WAITS, Refusal, Seen, check, dirty, look, parse
+from merdiformator_tools.certificate import PROGRAM, QUESTIONS, WAITS, Refusal, Seen, check, dirty, look, parse
 from merdiformator_tools.defects import Inconsistent, add, default_paths
 from merdiformator_tools.receipts import STATE, passed
 from merdiformator_tools.transcript import backwards
@@ -344,10 +344,32 @@ def transcript_of(session: str) -> str | None:
     return str(found[0]) if found else None
 
 
+def wait_for(word: bytes, path: Path, start: int) -> int:
+    """Wait for a whole line with ``word`` after byte ``start`` of the file, reading only what comes
+    after it, and the line it may stand in the middle of; where that line ends."""
+    with path.open("rb") as f:
+        while start > 0:
+            f.seek(start - 1)
+            if f.read(1) == b"\n":
+                break
+            start -= 1
+        while True:
+            f.seek(start)
+            line = f.readline()
+            if not line.endswith(b"\n"):
+                time.sleep(0.1)
+            elif word in line:
+                return f.tell()
+            else:
+                start = f.tell()
+
+
 def seen_by(transcript: str, named: Iterable[str], files: Iterable[str]) -> Seen:
     """``look``, once the declaring call is in the transcript, which may take it seconds."""
-    while (seen := look(backwards(Path(transcript)), named, files)) is None:
-        time.sleep(0.1)
+    path = Path(transcript)
+    end = path.stat().st_size
+    while (seen := look(backwards(path), named, files)) is None:
+        end = wait_for(PROGRAM.encode(), path, end)
     return seen
 
 
