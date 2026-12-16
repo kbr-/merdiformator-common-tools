@@ -918,3 +918,7 @@ What went right, kept to be done again.
   diagnosis and one remedy for every problem check reports: for README blocks that only lag the
   counters it said the log or the counters were changed around the CLI and told the agent to restore
   them from git, which would not help; the remedy there is merdiformator-defects render.
+
+- [D-0094] merdiformator-common-tools; result; open: merdiformator-defects refused every change
+  while the README's generated blocks lagged the counters, though each change rewrites those blocks
+  anyway: logging a defect was blocked by a lag the logging would have cured, in every session.
