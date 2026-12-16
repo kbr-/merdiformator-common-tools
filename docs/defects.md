@@ -1608,3 +1608,6 @@ What went right, kept to be done again.
   the trust in claims, and D-0210 gave it a cup. It is true all the same, which is not the same as
   known: the model counts every entry of the log as a break, and the cups are entries. Check: before
   a probability is compared with another, both have a number and its source.
+
+- [D-0212] merdiformator-common-tools; reasoning; open: Did not see that claim as a defect, and took
+  the cup for it; the user had to point at it.
