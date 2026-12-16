@@ -13,3 +13,4 @@
 2026-12-16T18:35:47+0100	Stop hook with formal declarations through merdiformator-idle
 2026-12-16T18:40:50+0100	docs/snapshots.md: why a number copied into a document goes stale
 2026-12-16T18:45:27+0100	README blocks generated with the counters, in the same commit
+2026-12-16T21:55:40+0100	A declaration of nothing to do lets one stop through, and docs/declarations.md models the bug
