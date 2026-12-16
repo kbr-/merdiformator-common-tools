@@ -685,3 +685,9 @@ What went right, kept to be done again.
   test run: the command that committed showed the output's last two lines, a blank and the exit
   code, not the run's result; the run had passed, which was read only after the commit. The checks-
   then-commit rule (as after e79b410) broken again.
+
+- [D-0059] merdiformator-common-tools; reasoning; fixed: Wrote code nobody ordered to carry out a
+  limit nobody ordered: the impairment hook read the transcript for its own earlier stop blocks (a
+  blocked flag, kept apart from the told flag, with its own branch and test) only to let a stop
+  without the answer through after one block.
+  Fixed: the block tracking removed in 4b99aeb
