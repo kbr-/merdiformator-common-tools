@@ -1286,3 +1286,11 @@ What went right, kept to be done again.
 - [D-0159] merdiformator-common-tools; reasoning; open: Ran merdiformator-defects answer again and
   again to compute the sentence the hook had already put, computed, into the context. Check: what a
   hook has delivered is used, not computed once more.
+
+- [D-0160] merdiformator-common-tools; result; open: merdiformator-idle refused two proper
+  declarations in a row (2026-12-16 22:11:26 and 22:11:31 UTC, docs=none tests=none diff=none
+  commit=none defects=none) with "this call is not in the session's transcript". Replayed on the
+  transcript cut at each of these calls, certificate.look finds both, so the search is right; what
+  is left, not measured, is that the call reached the file later than the one second seen_by waits
+  (10 times 0.1 s). Check: log in seen_by how long the call took to appear, then wait for that
+  event.
