@@ -1553,3 +1553,7 @@ What went right, kept to be done again.
   not pass.
 
 - [F-0052] fixes D-0078: text in quotation marks and backticks is left out, af64124
+
+- [F-0053] fixes D-0169: the head fades out before the edge of its crop (commit "Pasted heads: no
+  dark line at the crop's edge"); seen gone at frames 65 and 92 of the next build, the widest line
+  and the one found
