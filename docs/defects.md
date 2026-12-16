@@ -869,3 +869,6 @@ What went right, kept to be done again.
   needless the question whether to build the formal declaration, but the user had asked what the
   agent thought (WDYT), so asking before building was right; the conclusion went too far, taken from
   a pattern of earlier needless questions rather than from this case.
+
+- [F-0025] fixes D-0083: 8e2779a: every stop is blocked while tasks run; the one way out is
+  merdiformator-idle, a kept declaration for exactly the tasks in flight
