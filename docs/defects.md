@@ -1104,3 +1104,8 @@ What went right, kept to be done again.
   accepted the certificate of 22:22:49 in the left session, before looking at when they came in:
   they were committed at 22:33:31, and the first version had judged it. Check: a verdict is put down
   to a version of the checker only after its commit time is compared with the time of the verdict.
+
+- [D-0125] merdiformator-common-tools; reasoning; open: The certificate lets defects= wait on a
+  task, though logging a defect waits on nothing, just like documentation and the diff; the agent
+  built the list of what may wait without asking that of each question. It let defects=shell:481367
+  through in a session with corrections of its own not logged.
