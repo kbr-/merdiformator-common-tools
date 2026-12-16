@@ -1136,3 +1136,7 @@ What went right, kept to be done again.
   expire after "e.g. 5 minutes": a time limit nobody ordered, with a number taken from nowhere, no
   measurement and no source. Check: a proposal holds no limit and no number unless the user asked
   for one or it is derived, and the derivation is given.
+
+- [D-0131] merdiformator-common-tools; reasoning; open: Did not see the invented 5 minutes as a
+  defect, minutes after writing into AGENTS.md that anything not ordered, a limit included, is one;
+  the user had to point at it.
