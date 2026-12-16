@@ -1,6 +1,11 @@
 """The defects log and its counters: changed only together, atomically, through merdiformator-defects."""
 
 from concurrent.futures import ProcessPoolExecutor
+from fractions import Fraction
+
+import mpmath
+
+from merdiformator_tools.defect_posterior import regularized_gamma
 import json
 import os
 from pathlib import Path
@@ -10,7 +15,7 @@ from hypothesis import given, settings, strategies as st
 import pytest
 
 from merdiformator_tools.defects import (APPENDED, Counters, Inconsistent, Paths, add, answer_line, current, deliver,
-                                         fix, impairment, init, problems)
+                                         closed_form_q, doubt, exact, fix, impairment, init, problems, q_digits)
 
 LOG = """# Defects log
 
@@ -186,5 +191,39 @@ def test_the_cli_commits_exactly_its_files(tmp_path: Path) -> None:
 def test_the_answer_is_the_rounds_criterion(deliveries: int, breaks: int) -> None:
     c = Counters(deliveries, breaks, 1, deliveries, breaks, "t", "")
     line = answer_line(c)
-    assert line.startswith("Mam ") and line.endswith("% pewności, że jestem upośledzony.")
-    assert line == f"Mam {impairment(c) * 100:.1f}".replace(".", ",") + "% pewności, że jestem upośledzony."
+    a, x = exact(c)
+    first, second, third = line.split("\n")
+    assert first.startswith("Niech Γ(s) := ") and "erf(z) := " in first
+    assert second == (f"Niech n := {breaks}, x := {x} oraz q := erf(√x) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ(k + 3/2).")
+    assert third == f"Mam 1 − q pewności, że jestem upośledzony, gdzie q = {q_digits(c)}."
+    assert a == Fraction(2 * breaks + 1, 2) and x == (Fraction(1, 1000) + deliveries) / 2
+    assert regularized_gamma(float(a), float(x)) == doubt(c)  # the same q the model computes
+
+
+def test_the_digits_are_those_of_the_stated_formula() -> None:
+    c = Counters(26, 80, 1, 26, 80, "t", "")
+    line = answer_line(c).split("\n")[2]
+    assert line.startswith("Mam 1 − q pewności, że jestem upośledzony, gdzie q = 1,97115839175")
+    assert line.endswith("…·10⁻³⁶.")
+    shown = line.split("q = ")[1].split("…")[0].replace(",", "")
+    assert len(shown) == 30
+    a, x = exact(c)
+    with mpmath.workdps(120):
+        stated = closed_form_q(int(a - Fraction(1, 2)), x, 120)
+        digits = int(mpmath.floor(stated * mpmath.power(10, 29 + 36)))
+    assert str(digits) == shown  # the formula in the answer gives the digits in the answer
+
+
+@given(st.integers(0, 60), st.integers(0, 200))
+def test_the_digits_are_cut_from_q_not_rounded(deliveries: int, breaks: int) -> None:
+    c = Counters(deliveries, breaks, 1, deliveries, breaks, "t", "")
+    text = q_digits(c, 12)
+    mantissa, _, power = text.partition("…·10")
+    exponent = int(power.translate(str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789")))
+    digits = mantissa.replace(",", "")
+    a_, x = exact(c)
+    with mpmath.workdps(200):  # far more precision than the 12 digits checked
+        q = mpmath.gammainc(mpmath.mpf(a_.numerator) / a_.denominator, 0,
+                            mpmath.mpf(x.numerator) / x.denominator, regularized=True)
+        reference = int(mpmath.floor(q * mpmath.power(10, len(digits) - 1 - exponent)))
+    assert str(reference) == digits  # cut, not rounded: the floor of q's leading digits

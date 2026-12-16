@@ -11,7 +11,7 @@ An instruction made here carries ``MARK``: text with the mark is an answer alrea
 
 import unicodedata
 
-from merdiformator_tools.defects import Counters, answer_line, impairment
+from merdiformator_tools.defects import Counters, answer_line
 
 TARGET = "jestes uposledzony"
 MAX_DISTANCE = 3
@@ -65,5 +65,5 @@ def instruction(counters: Counters) -> str:
     """What the agent is told when the question comes: the model's figure and the sentence to answer with."""
     return (f"{MARK} Padło pytanie, czy jesteś upośledzony. Model z merdiformator-common-tools "
             f"(merdiformator-defects stats: {counters.deliveries} oddanych rzeczy, {counters.breaks} wpadek, "
-            f"kryterium rounds 2, prior Gamma(0.5, 0.001)) daje P = {impairment(counters):.3f}. "
-            f"Odpowiedz tym zdaniem, dosłownie: „{answer_line(counters)}”")
+            f"kryterium rounds 2, prior Gamma(1/2, 1/1000)). "
+            f"Odpowiedz tymi trzema zdaniami, dosłownie, każde w osobnej linii:\n{answer_line(counters)}")

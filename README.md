@@ -2,7 +2,9 @@
 
 ```
 $ uv run merdiformator-defects answer
-Mam 100,0% pewności, że jestem upośledzony.
+Niech Γ(s) := ∫₀^∞ tˢ⁻¹ e⁻ᵗ dt oraz erf(z) := (2/√π) ∫₀ᶻ e⁻ᵗ² dt.
+Niech n := 91, x := 26001/2000 oraz q := erf(√x) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ(k + 3/2).
+Mam 1 − q pewności, że jestem upośledzony, gdzie q = 1,71661424119826665249741330397…·10⁻⁴⁵.
 ```
 
 ```

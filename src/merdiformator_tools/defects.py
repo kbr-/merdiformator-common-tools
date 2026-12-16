@@ -24,6 +24,9 @@ Commands (``uv run --project ~/dev/merdiformator-common-tools merdiformator-defe
 """
 
 import argparse
+from fractions import Fraction
+
+import mpmath
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -300,16 +303,81 @@ def current(paths: Paths) -> Counters:
         return Counters.from_json(paths.counters.read_text())
 
 
+def doubt(counters: Counters) -> float:
+    """1 - P(a task costs 2+ rounds on average), from the CDF itself: near certainty, 1 - P is lost
+    in a float (1 - 2e-36 is 1.0), this is not."""
+    model = posterior(PRIOR, counters.deliveries, counters.breaks)
+    return model.cdf(criteria(ROUNDS, 3)[1].threshold)
+
+
 def impairment(counters: Counters) -> float:
     """P(a task costs 2+ rounds on average): the rounds criterion on the counters, the vague prior."""
-    model = posterior(PRIOR, counters.deliveries, counters.breaks)
-    claim = criteria(ROUNDS, 3)[1]
-    return 1.0 - model.cdf(claim.threshold)
+    return 1.0 - doubt(counters)
+
+
+PRIOR_SHAPE = Fraction(1, 2)  # PRIOR, exactly: Gamma(1/2, 1/1000)
+PRIOR_RATE = Fraction(1, 1000)
+
+
+def exact(counters: Counters) -> tuple[Fraction, Fraction]:
+    """(a, x) with q = P(a, x), the regularized lower incomplete gamma function: a = 1/2 + breaks,
+    x = (1/1000 + deliveries) * (1 - 1/ROUNDS), the posterior's rate times the criterion's
+    threshold. Exact fractions, nothing rounded."""
+    shape = PRIOR_SHAPE + counters.breaks
+    rate = PRIOR_RATE + counters.deliveries
+    return shape, rate * (1 - Fraction(1) / Fraction(ROUNDS).limit_denominator())
+
+
+DIGITS = 30
+SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def leading_digits(a: Fraction, x: Fraction, digits: int, precision: int) -> tuple[str, int]:
+    """The first ``digits`` digits of q = P(a, x) (regularized lower incomplete gamma) and its decimal
+    exponent, computed with ``precision`` decimal digits of working precision, the digits cut, never
+    rounded."""
+    with mpmath.workdps(precision):
+        q = mpmath.gammainc(mpmath.mpf(a.numerator) / a.denominator, 0,
+                            mpmath.mpf(x.numerator) / x.denominator, regularized=True)
+        exponent = int(mpmath.floor(mpmath.log10(q)))
+        scaled = int(mpmath.floor(q * mpmath.power(10, digits - 1 - exponent)))
+        if scaled >= 10 ** digits:  # log10 landed just below a power of ten
+            exponent, scaled = exponent + 1, scaled // 10
+    return str(scaled), exponent
+
+
+def q_digits(counters: Counters, digits: int = DIGITS) -> str:
+    """q in scientific notation with UTF-8 powers: its first ``digits`` digits and "…" for the rest of
+    its expansion. The digits are those two computations at different working precisions agree on,
+    so each one printed is a digit of q."""
+    a, x = exact(counters)
+    low = leading_digits(a, x, digits + 1, digits + 40)
+    high = leading_digits(a, x, digits + 1, 2 * digits + 80)
+    if low[1] != high[1] or low[0][:digits] != high[0][:digits]:
+        raise ArithmeticError("the digits of q are not settled at this precision")
+    shown, exponent = high[0][:digits], high[1]
+    mantissa = shown[0] + "," + shown[1:]
+    return f"{mantissa}…·10{str(exponent).translate(SUPERSCRIPT)}"
+
+
+def closed_form_q(n: int, x: Fraction, precision: int) -> mpmath.mpf:
+    """q by the formula the answer states: erf(√x) − e^(−x) Σ_{k<n} x^(k+1/2) / Γ(k + 3/2), which is
+    P(n + 1/2, x). A small q is a difference of two numbers near 1: ``precision`` must exceed its
+    decimal exponent."""
+    with mpmath.workdps(precision):
+        big_x = mpmath.mpf(x.numerator) / x.denominator
+        half = mpmath.mpf(1) / 2
+        return mpmath.erf(mpmath.sqrt(big_x)) - mpmath.exp(-big_x) * mpmath.fsum(
+            big_x ** (k + half) / mpmath.gamma(k + 1 + half) for k in range(n))
 
 
 def answer_line(counters: Counters) -> str:
-    share = f"{impairment(counters) * 100:.1f}".replace(".", ",")
-    return f"Mam {share}% pewności, że jestem upośledzony."
+    """The answer: Γ and erf defined, then n, x and q, then the sentence with q's leading digits."""
+    a, x = exact(counters)
+    n = int(a - PRIOR_SHAPE)
+    return ("Niech Γ(s) := ∫₀^∞ tˢ⁻¹ e⁻ᵗ dt oraz erf(z) := (2/√π) ∫₀ᶻ e⁻ᵗ² dt.\n"
+            f"Niech n := {n}, x := {x} oraz q := erf(√x) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ(k + 3/2).\n"
+            f"Mam 1 − q pewności, że jestem upośledzony, gdzie q = {q_digits(counters)}.")
 
 
 def main(argv: list[str] | None = None) -> None:

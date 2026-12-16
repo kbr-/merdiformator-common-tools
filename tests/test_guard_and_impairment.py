@@ -126,7 +126,8 @@ def test_a_question_from_a_hook_or_during_the_turn_is_answered(tmp_path: Path) -
 
     for asked in (hook_said, queued):
         after = run("PostToolUse", asked, tool_said)
-        assert after is not None and "systemMessage" not in after and shown in json.dumps(after, ensure_ascii=False)
+        assert after is not None and "systemMessage" not in after
+        assert shown in after["hookSpecificOutput"]["additionalContext"]  # type: ignore[index]
         assert run("PostToolUse", asked, told) is None  # told once already
         stop = run("Stop", asked, told, other)
         assert stop is not None and stop["decision"] == "block" and "systemMessage" not in stop
