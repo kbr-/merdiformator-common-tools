@@ -922,3 +922,8 @@ What went right, kept to be done again.
 - [D-0094] merdiformator-common-tools; result; open: merdiformator-defects refused every change
   while the README's generated blocks lagged the counters, though each change rewrites those blocks
   anyway: logging a defect was blocked by a lag the logging would have cured, in every session.
+
+- [D-0095] merdiformator-common-tools; reasoning; fixed: Wrote \$D for $D in a command chain, so the
+  shell looked for a program named $D and the chain stopped before appending the fixes and the
+  delivery; the agent saw it only after starting the chain.
+  Fixed: the steps rerun with $D unescaped
