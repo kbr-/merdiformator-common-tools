@@ -1365,3 +1365,8 @@ What went right, kept to be done again.
 - [D-0172] merdiformator-common-tools; result; open: The script that lined up the settings change
   with the refusals took a time from every record and broke on one without it, so it gave no answer;
   the change was dated from the file instead.
+
+- [D-0173] merdiformator-common-tools; reasoning; open: Told the user that the breakage was logged
+  as D-0167 and D-0168, with the invented second named beside them as if it were in there; it was
+  not, nor were the two failed measurements. The user had to ask whether the defects were written
+  down.
