@@ -562,3 +562,7 @@ What went right, kept to be done again.
   an entry of its own
 
 - [F-0002] fixes D-0034: same change: fix no longer rewrites entries
+
+- [D-0039] merdiformator-common-tools; reasoning; fixed: Tried to change the defects log or its
+  counters around merdiformator-defects: Bash: do grep -A4 "^- \[$id\]" docs/defects.md
+  Fixed: denied by the defects guard hook before it ran
