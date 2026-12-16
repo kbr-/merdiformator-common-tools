@@ -746,3 +746,5 @@ What went right, kept to be done again.
 - [D-0068] webm-avif-tooling; reasoning; open: Ran sleep 15 in the foreground to wait for a run,
   under the 5 s limit that moves any longer command to the background: the sleep itself went to the
   background and the wait did nothing.
+
+- [F-0013] fixes D-0066: CLAUDE.md removed in 491b974; AGENTS.md loads by default
