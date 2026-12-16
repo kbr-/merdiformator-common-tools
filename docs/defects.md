@@ -1051,3 +1051,8 @@ What went right, kept to be done again.
   through merdiformator-idle while the one command doing both was still running in the background: a
   false claim, made within minutes of writing the checker against such claims. The right answer was
   the id of that task. Check: done is said of work whose result has been read.
+
+- [D-0116] merdiformator-common-tools; result; open: The certificate checker took a call still
+  running in the background for a trace of finished work, so commit=done passed while the commit had
+  not happened. Check: a call whose result carries a background task id is a trace only once the end
+  of that task was delivered.
