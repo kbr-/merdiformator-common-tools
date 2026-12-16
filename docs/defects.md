@@ -566,3 +566,7 @@ What went right, kept to be done again.
 - [D-0039] merdiformator-common-tools; reasoning; fixed: Tried to change the defects log or its
   counters around merdiformator-defects: Bash: do grep -A4 "^- \[$id\]" docs/defects.md
   Fixed: denied by the defects guard hook before it ran
+
+- [D-0040] merdiformator-common-tools; reasoning; fixed: Tried to change the defects log or its
+  counters around merdiformator-defects: Bash: D-0036)\]' docs/defects.md
+  Fixed: denied by the defects guard hook before it ran
