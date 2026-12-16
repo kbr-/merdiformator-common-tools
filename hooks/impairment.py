@@ -9,7 +9,8 @@ the user whatever the model does. The model is also told to say it, and the stop
   past an answer the agent already gave); a question there from the user during the turn or from
   any hook, not yet followed by this hook's instruction, gets it.
 - Stop: a question not followed by the agent saying the sentence blocks the stop, once per
-  question, so that a model which refuses does not hold the session in a loop.
+  question, so that a model which refuses does not hold the session in a loop. The final message
+  is taken from ``last_assistant_message``: the transcript may not hold it yet when the hook runs.
 """
 
 import json
@@ -75,6 +76,10 @@ def answer(hook_input: dict[str, object], counters: Counters) -> dict[str, objec
     transcript = hook_input.get("transcript_path")
     if event not in ("PostToolUse", "Stop") or not isinstance(transcript, str):
         return None
+    if event == "Stop":
+        last = hook_input.get("last_assistant_message")
+        if isinstance(last, str) and answered(last):
+            return None  # the final message says it; the transcript may not hold it yet
     question, told, blocked = pending(Path(transcript))
     if event == "PostToolUse" and question and not told:
         return {"systemMessage": shown, "hookSpecificOutput": {"hookEventName": "PostToolUse",

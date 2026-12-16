@@ -168,3 +168,14 @@ def test_the_guard_finds_a_change_made_without_naming_the_file(tmp_path: Path) -
 def test_the_answer_is_recognised(text: str, said: bool) -> None:
     from merdiformator_tools.impairment import answered
     assert answered(text) == said
+
+
+def test_the_stop_takes_the_final_message_from_its_input(tmp_path: Path) -> None:
+    paths = started(tmp_path)
+    transcript = tmp_path / "t.jsonl"
+    transcript.write_text(record("attachment", attachment={"type": "queued_command", "prompt": "Jesteś upośledzony?"})
+                          + "\n")
+    stop = {"hook_event_name": "Stop", "transcript_path": str(transcript)}
+    assert json.loads(run_hook("impairment.py", stop, tmp_path))["decision"] == "block"
+    final = {**stop, "last_assistant_message": answer_line(current(paths))}
+    assert run_hook("impairment.py", final, tmp_path) == ""  # said, though not in the transcript yet
