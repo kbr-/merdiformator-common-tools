@@ -130,7 +130,8 @@ def test_a_question_from_a_hook_or_during_the_turn_is_answered(tmp_path: Path) -
         assert run("PostToolUse", asked, told) is None  # told once already
         stop = run("Stop", asked, told, other)
         assert stop is not None and stop["decision"] == "block" and "systemMessage" not in stop
-        assert run("Stop", asked, told, other, blocked, other) is None  # blocked once: no loop
+        again = run("Stop", asked, told, other, blocked, other, blocked, other)
+        assert again is not None and again["decision"] == "block"  # every time, until it is said
         assert run("Stop", asked, told, spoke) is None  # the agent said it
         assert run("PostToolUse", asked, spoke) is None
     assert run("PostToolUse", tool_said) is None  # a tool's output is not a question to us

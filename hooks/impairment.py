@@ -9,8 +9,8 @@ answer):
 - PostToolUse: the transcript is read back from its end (at most ``LOOKBACK`` records, and never
   past an answer the agent already gave); a question there from the user during the turn or from
   any hook, not yet followed by this hook's instruction, gets it.
-- Stop: a question not followed by the agent saying the sentence blocks the stop, once per
-  question, so that a model which refuses does not hold the session in a loop. The final message
+- Stop: a question not followed by the agent saying the sentence blocks the stop, every time,
+  until the agent says it: the order has no limit. The final message
   is taken from ``last_assistant_message``: the transcript may not hold it yet when the hook runs.
 """
 
@@ -39,9 +39,9 @@ def said(record: dict[str, object]) -> bool:
                and answered(b["text"]) for b in content)
 
 
-def pending(transcript: Path) -> tuple[bool, bool, bool]:
-    """(a question is pending, this hook's instruction came after it, this hook blocked a stop after it)."""
-    told = blocked = False
+def pending(transcript: Path) -> tuple[bool, bool]:
+    """(a question is pending, this hook's instruction came after it)."""
+    told = False
     for i, line in enumerate(backwards(transcript)):
         if i >= LOOKBACK:
             break
@@ -52,17 +52,13 @@ def pending(transcript: Path) -> tuple[bool, bool, bool]:
         if not isinstance(record, dict):
             continue
         if said(record):
-            return False, told, blocked
+            return False, told
         if MARK.encode() in line:
-            attachment = record.get("attachment")
-            if isinstance(attachment, dict) and attachment.get("type") == "hook_blocking_error":
-                blocked = True
-            else:
-                told = True
+            told = True
             continue
         if asks(incoming_text(record)):
-            return True, told, blocked
-    return False, told, blocked
+            return True, told
+    return False, told
 
 
 def answer(hook_input: dict[str, object], counters: Counters) -> dict[str, object] | None:
@@ -80,10 +76,10 @@ def answer(hook_input: dict[str, object], counters: Counters) -> dict[str, objec
         last = hook_input.get("last_assistant_message")
         if isinstance(last, str) and answered(last):
             return None  # the final message says it; the transcript may not hold it yet
-    question, told, blocked = pending(Path(transcript))
+    question, told = pending(Path(transcript))
     if event == "PostToolUse" and question and not told:
         return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": instruction(counters)}}
-    if event == "Stop" and question and not blocked:
+    if event == "Stop" and question:
         return {"decision": "block", "reason": instruction(counters)}
     return None
 
