@@ -1514,3 +1514,6 @@ What went right, kept to be done again.
   frame in the median and up to 2.1 px, where the camera moves 23 px over 178 frames; still pictures
   do not show it. Check: the frame-to-frame change of the uncovered background beside the same
   measure in the source, and the steps of the alignment.
+
+- [F-0041] fixes D-0145: a call beside the declaration is named as such before its message is
+  written, 61c5b42
