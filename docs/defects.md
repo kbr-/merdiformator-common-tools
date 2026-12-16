@@ -333,6 +333,10 @@ others at every review.
 
 ### Fixed
 
+- [D-0010] Stop hook draft counted a background agent ended once a task notification with a status
+  was written, though an agent is resumed by SendMessage after it and notifies again.
+  Fixed: ends compared with the agent's last message by time; tested with a resumed agent
+
 - A fixed defect filed under Open, and that slip not logged. The entry for the series cut at a
   fixed length, already fixed, went under "Open" (`93eba98`); it was moved under "Fixed"
   (`acb8aa4`) without an entry of its own, until the user pointed at it. Check: an entry's section
