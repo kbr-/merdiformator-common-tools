@@ -1294,3 +1294,10 @@ What went right, kept to be done again.
   is left, not measured, is that the call reached the file later than the one second seen_by waits
   (10 times 0.1 s). Check: log in seen_by how long the call took to appear, then wait for that
   event.
+
+- [D-0161] merdiformator-common-tools; reasoning; fixed: Put into the command that brought in the
+  read-only files two attempts to write into the live log, with >> and with awk, to see them
+  refused: the log is written through the CLI only, for a trial too, and had the protection failed
+  the attempt itself would have done the damage it guards from. Check: a protection is tried on a
+  copy, never on what it protects.
+  Fixed: auto mode refused the command before any of it ran; the attempt was dropped
