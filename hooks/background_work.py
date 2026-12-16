@@ -1,6 +1,6 @@
 """Claude Code Stop hook: while a task of this session is in flight, every stop is blocked, unless the
 session declared, through merdiformator-idle, that it has nothing to do while exactly these tasks
-run. How tasks are seen and declarations kept: ``merdiformator_tools.inflight``.
+run. A declaration lets one stop through. How tasks are seen and declarations kept: ``merdiformator_tools.inflight``.
 """
 
 import json
@@ -9,7 +9,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from merdiformator_tools.inflight import declared, decision, tasks_in_flight  # noqa: E402
+from merdiformator_tools.inflight import declared, decision, spend, tasks_in_flight  # noqa: E402
 
 
 def main() -> None:
@@ -24,6 +24,8 @@ def main() -> None:
     answer = decision(tasks, declared(session))
     if answer is not None:
         print(json.dumps(answer, ensure_ascii=False))
+    elif tasks:
+        spend(session)
 
 
 if __name__ == "__main__":

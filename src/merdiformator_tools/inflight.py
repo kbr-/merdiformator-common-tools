@@ -18,7 +18,8 @@ A task in flight is seen three ways, each giving its id:
 A declaration says, for one set of tasks in flight, that the session has nothing to do while they
 run, and why. It is appended to ``<state>/idle/<session>.jsonl`` (``<state>`` is
 ``$MERDIFORMATOR_STATE`` or ``~/.local/state/merdiformator``), never changed, so each one can be
-checked afterwards; it holds only while the set of tasks in flight is the one it names.
+checked afterwards. It lets one stop through, and only while the set of tasks in flight is the one it
+names; that stop spends it, which is appended too, so the next stop needs a declaration of its own.
 
 Only the descendants of the Claude Code process are looked at, not the whole machine.
 """
@@ -278,8 +279,15 @@ def declare(session: str, tasks: frozenset[str], reason: str, state: Path = STAT
         log.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
+def spend(session: str, state: Path = STATE) -> None:
+    """Append that the session's last declaration has let its one stop through."""
+    with declarations(session, state).open("a") as log:
+        log.write(json.dumps({"at": datetime.now(timezone.utc).isoformat(), "spent": True}) + "\n")
+
+
 def declared(session: str, state: Path = STATE) -> frozenset[str] | None:
-    """The set of tasks the session's last declaration names, or None if it made none."""
+    """The set of tasks the session's last declaration names, or None if it made none or a stop
+    has spent it."""
     last = None
     for line in forwards(declarations(session, state)):
         try:
@@ -288,6 +296,8 @@ def declared(session: str, state: Path = STATE) -> frozenset[str] | None:
             continue
         if isinstance(record, dict) and isinstance(record.get("tasks"), list):
             last = frozenset(str(t) for t in record["tasks"])
+        elif isinstance(record, dict) and record.get("spent") is True:
+            last = None
     return last
 
 
@@ -299,7 +309,7 @@ def decision(tasks: frozenset[str], declaration: frozenset[str] | None) -> dict[
     return {"decision": "block",
             "reason": f"{MESSAGE} Jeśli naprawdę nie masz nic do zrobienia równolegle, powiedz to formalnie: "
                       f"`{DECLARE} \"na co czekasz i dlaczego nic innego\"`; deklaracja dotyczy zadań "
-                      f"{', '.join(sorted(tasks))} i wygasa, gdy się zmienią."}
+                      f"{', '.join(sorted(tasks))} i przepuszcza jeden stop."}
 
 
 def transcript_of(session: str) -> str | None:
@@ -308,8 +318,8 @@ def transcript_of(session: str) -> str | None:
 
 
 def main_idle(argv: list[str] | None = None) -> None:
-    """merdiformator-idle REASON: declare that this session has nothing to do while its current
-    tasks run."""
+    """merdiformator-idle REASON: declare, for the next stop only, that this session has nothing to
+    do while its current tasks run."""
     import argparse
     parser = argparse.ArgumentParser(prog="merdiformator-idle", description=main_idle.__doc__)
     parser.add_argument("reason", help="what the session waits on, and why there is nothing else to do")

@@ -117,9 +117,11 @@ def test_run_as_claude_code_runs_it_blocks_until_declared(tmp_path: Path) -> Non
     assert blocks(run_hook(dict(stop, stop_hook_active=True), tmp_path))  # again, and again
     hook.declare(session, frozenset({"daemon:bd8swtva2"}), "waiting on the build", tmp_path / "state")
     assert run_hook(stop, tmp_path) == ""  # declared for exactly this task
+    assert blocks(run_hook(stop, tmp_path))  # the same task, but the declaration is spent
+    hook.declare(session, frozenset({"daemon:bd8swtva2"}), "still waiting", tmp_path / "state")
     running["fan"] = [{"id": "bd8swtva2", "kind": "monitor"}, {"id": "b7k244ojq", "kind": "shell"}]
     (jobs / "state.json").write_text(json.dumps(running))
-    assert blocks(run_hook(stop, tmp_path))  # the tasks changed: the declaration is gone
+    assert blocks(run_hook(stop, tmp_path))  # declared for other tasks
     (jobs / "state.json").write_text(json.dumps(state(session, 0, [])))
     assert run_hook(stop, tmp_path) == ""
 
@@ -132,6 +134,11 @@ def test_declarations_are_appended_and_the_last_one_counts(tmp_path: Path) -> No
     log = hook.declarations("s", tmp_path).read_text().splitlines()
     assert [json.loads(line)["reason"] for line in log] == ["one", "two"]  # both kept, in order
     assert hook.declared("s", tmp_path) == second
+    hook.spend("s", tmp_path)
+    assert hook.declared("s", tmp_path) is None  # spent, and the one before it does not come back
+    assert hook.declarations("s", tmp_path).read_text().splitlines()[:2] == log
+    hook.declare("s", first, "three", tmp_path)
+    assert hook.declared("s", tmp_path) == first
     for bad in (("", first, "x"), ("s", frozenset(), "x"), ("s", first, " ")):
         with pytest.raises(ValueError):
             hook.declare(*bad, state=tmp_path)
