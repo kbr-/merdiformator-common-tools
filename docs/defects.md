@@ -1551,3 +1551,5 @@ What went right, kept to be done again.
   said "0 alive" although it had just found the unbroken code failing, so its answer meant nothing.
   The same could pass for a success at a glance. Check: the script stops when the unbroken code does
   not pass.
+
+- [F-0052] fixes D-0078: text in quotation marks and backticks is left out, af64124
