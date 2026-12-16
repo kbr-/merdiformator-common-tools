@@ -89,9 +89,22 @@ def test_not_the_question(text: str) -> None:
     assert not asks(text)
 
 
-@given(st.text(max_size=30), st.text(max_size=30))
+plain = st.text(st.characters(exclude_characters="\"„”`", exclude_categories=["Cs"]), max_size=30)
+
+
+@given(plain, plain)
 def test_the_question_inside_any_text(before: str, after: str) -> None:
     assert asks(f"{before} jesteś upośledzony? {after}") or MARK in before + after
+
+
+@given(st.sampled_from(QUESTIONS), st.sampled_from(['""', "„”", '„"', "``"]), plain, plain)
+def test_a_quoted_question_is_not_asked(question: str, marks: str, before: str, after: str) -> None:
+    quoted = f"{marks[0]}{question}{marks[1]}"
+    around = f"{before} {after}"
+    assert asks(f"{before} {quoted} {after}") == asks(around)
+    assert asks(f"{before} {quoted} {question} {after}")  # asked beside the quotation
+    assert asks(f"{before} {marks[0]}x{marks[1]} {question} {marks[0]}y{marks[1]}")  # between two
+    assert asks(f"{marks[0]} {question}")  # a mark that closes nothing
 
 
 @given(st.text("abcdefghij", max_size=12), st.text("abcdefghij", max_size=12))

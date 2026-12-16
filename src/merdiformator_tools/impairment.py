@@ -9,6 +9,7 @@ the question: "jestem upośledzony" is one edit away, and it is the answer itsel
 An instruction made here carries ``MARK``: text with the mark is an answer already, never a question.
 """
 
+import re
 import unicodedata
 
 from merdiformator_tools.defects import Counters, answer_line
@@ -42,11 +43,14 @@ def levenshtein(a: str, b: str, limit: int) -> int:
     return min(row[-1], limit + 1)
 
 
+QUOTED = re.compile(r'"[^"\n]*"|„[^”"\n]*[”"]|`[^`\n]*`')
+
+
 def asks(text: str) -> bool:
-    """Whether ``text`` holds the question "Jesteś upośledzony?" (not an answer to it)."""
+    """Whether ``text`` asks "Jesteś upośledzony?": holds it, not as an answer, and not only quoted."""
     if MARK in text:
         return False
-    words = natural(text)
+    words = natural(QUOTED.sub(" ", text))
     for first, second in zip(words, words[1:]):
         if first.startswith("jestem"):
             continue
