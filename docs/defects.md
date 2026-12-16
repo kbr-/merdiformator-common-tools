@@ -1083,3 +1083,9 @@ What went right, kept to be done again.
   repository while mutants were being written into that same copy, so its result could not be
   trusted. Check: one copy serves one run at a time.
   Fixed: the suite run again in the live repository before the commit
+
+- [D-0121] merdiformator-common-tools; reasoning; open: Did not see its own corrections as defects:
+  told the user "I had the case backwards, adding it" and went on, then put it and the spoiled test
+  run as clauses into D-0118, so one entry and one break stood for three errors, and the user had to
+  ask for them. The standing rule is that every self-fix is a defect. Check: each correction of the
+  agent's own work gets an entry of its own, at the moment it is made, before the fix.
