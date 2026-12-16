@@ -1388,3 +1388,8 @@ What went right, kept to be done again.
   call-started record looked for the id in a nested field, while it stands in toolUseId, so it
   printed 0 of 1433 and 0 of 604 and said nothing. Check: a count of zero is checked against one
   record known to match.
+
+- [D-0177] merdiformator-common-tools; result; open: The script that was to change the checker
+  looked for two lines as neighbours that are not, stopped, and the tests after it ran on the old
+  code under the heading "new code". Check: the lines to replace are read from the file first, and
+  what follows a failed edit does not run.
