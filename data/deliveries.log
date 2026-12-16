@@ -18,3 +18,4 @@
 2026-12-16T22:00:21+0100	docs/claims.md, an epistemic model of the declaration of D-0102
 2026-12-16T22:18:57+0100	merdiformator-idle takes a certificate, checked for the errors of docs/claims.md
 2026-12-16T22:33:31+0100	The certificate closes four ways around it: false none, a mention taken for reading docs, an invented wait, Lean
+2026-12-16T22:38:25+0100	defects= in the certificate can no longer wait on a task
