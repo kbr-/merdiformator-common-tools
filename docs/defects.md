@@ -668,3 +668,8 @@ What went right, kept to be done again.
 - [D-0055] webm-avif-tooling; reasoning; open: Stopped again on checks that were already done (the
   README's mypy and tests finished in 6 s), minutes after logging the same defect as D-0054: the
   lesson logged did not change the next step.
+
+- [D-0056] merdiformator-common-tools; reasoning; open: Added a give-up nobody asked for, again: the
+  order was that the agent tells the user how sure it is that it is impaired, with no limit; the
+  impairment hook's stop check blocked once per question and then let a stop without the answer
+  through.
