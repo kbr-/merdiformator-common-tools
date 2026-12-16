@@ -216,6 +216,10 @@ others at every review.
   it), and the probe ran nothing.
   Fixed: the prompt after --
 
+- [D-0014] An MCP probe in a claude -p session called claude-artifacts, a server that session does
+  not load, so nothing could go to the background.
+  Fixed: the probe moved to a RunPod tool loaded there
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
