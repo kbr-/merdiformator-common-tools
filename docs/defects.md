@@ -272,12 +272,6 @@ others at every review.
 
 ### Open
 
-- A test of a sum cut at a fixed length: the check that a task's rounds are Borel(r) with mean
-  1/(1 - r) summed 400 terms for every r up to 0.9, but the tail falls like exp(-n (r - 1 - ln r)),
-  so at r = 0.875 it left 1.6e-4 of the mass out and failed. Caught before the commit. Check: a
-  truncated series in a test takes its length from its rate of decay, to a stated remainder.
-  Fixed before `b1b530b`: the length is 40 / (r - 1 - ln r) + 50 terms.
-
 - The stop hook (`hooks/background_work.py`) is not yet shown to see two kinds of background task
   in an ordinary (non-daemon) session: an MCP call moved to the background (an MCP task) and a
   Workflow run. Both run inside the Claude Code process, like an agent, and no file of their state
@@ -288,6 +282,12 @@ others at every review.
   test, and check the hook blocks while it runs and lets the stop through after.
 
 ### Fixed
+
+- A test of a sum cut at a fixed length: the check that a task's rounds are Borel(r) with mean
+  1/(1 - r) summed 400 terms for every r up to 0.9, but the tail falls like exp(-n (r - 1 - ln r)),
+  so at r = 0.875 it left 1.6e-4 of the mass out and failed. Caught before the commit. Check: a
+  truncated series in a test takes its length from its rate of decay, to a stated remainder.
+  Fixed before `b1b530b`: the length is 40 / (r - 1 - ln r) + 50 terms.
 
 - A commit with a failing test: `e79b410` (credible intervals) was committed by the same command
   that printed `1 failed, 29 passed`, so the result was read only after the commit. Check: the
