@@ -1404,3 +1404,7 @@ What went right, kept to be done again.
   knew this fault of the agent from before; that the order was about the checker and this a script
   for one run was not said to the user either. Check: a script that reads transcripts streams them,
   whatever it is for.
+
+- [D-0180] merdiformator-common-tools; reasoning; open: The replay handed the checker at most the
+  6000 records before each declaration, a number from nowhere, not told to the user: had a turn been
+  longer, the result would have been of a cut transcript.
