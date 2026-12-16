@@ -14,8 +14,7 @@ import subprocess
 from hypothesis import given, settings, strategies as st
 import pytest
 
-from merdiformator_tools.defects import (APPENDED, Counters, Inconsistent, Paths, add, answer_line, current, deliver,
-                                         closed_form_q, doubt, exact, fix, impairment, init, problems, q_digits)
+from merdiformator_tools.defects import (APPENDED, Counters, Inconsistent, Paths, add, answer_line, closed_form_q, current, deliver, doubt, exact, fix, impairment, init, problems, q_digits, render, rendered)
 
 LOG = """# Defects log
 
@@ -227,3 +226,56 @@ def test_the_digits_are_cut_from_q_not_rounded(deliveries: int, breaks: int) -> 
                             mpmath.mpf(x.numerator) / x.denominator, regularized=True)
         reference = int(mpmath.floor(q * mpmath.power(10, len(digits) - 1 - exponent)))
     assert str(reference) == digits  # cut, not rounded: the floor of q's leading digits
+
+
+README = """# repo
+
+<!-- generated: answer -->
+old answer
+<!-- /generated -->
+
+Some prose that stays.
+
+<!-- generated: stats -->
+old stats
+<!-- /generated -->
+"""
+
+
+def test_generated_blocks_are_rewritten_and_nothing_else() -> None:
+    c = Counters(28, 102, 1, 28, 102, "t", "")
+    once = rendered(README, c)
+    assert "old answer" not in once and "old stats" not in once
+    assert "Some prose that stays." in once and once.startswith("# repo\n")
+    assert f"$ uv run merdiformator-defects answer\n{answer_line(c)}\n" in once
+    assert "102 breaks in 28 deliveries" in once
+    assert once.count("<!-- generated: ") == 2 and once.count("<!-- /generated -->") == 2  # markers kept
+    assert rendered(once, c) == once  # idempotent
+    assert rendered("# no markers\n", c) == "# no markers\n"
+
+
+def test_every_change_rewrites_the_readme_in_the_same_commit(tmp_path: Path) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    for key, value in (("user.name", "t"), ("user.email", "t@t")):
+        subprocess.run(["git", "-C", str(tmp_path), "config", key, value], check=True)
+    (tmp_path / "README.md").write_text(README)
+    paths = started(tmp_path)
+    assert problems(paths)  # the old blocks disagree
+    assert render(paths) and not render(paths) and problems(paths) == []
+    add(paths, "r", "One more.")
+    assert problems(paths) == []
+    shown = subprocess.run(["git", "-C", str(tmp_path), "show", "--name-only", "--format=", "HEAD"],
+                           capture_output=True, text=True, check=True).stdout.split()
+    assert "README.md" in shown and str(paths.log.relative_to(tmp_path)) in shown
+    assert "n := 9," in paths.readme.read_text()  # 8 breaks at the start, one more
+
+
+def test_a_hand_edit_inside_a_block_is_found(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text(README)
+    paths = started(tmp_path)
+    render(paths)
+    paths.readme.write_text(paths.readme.read_text().replace("Mam 1 − q", "Mam 0 − q"))
+    assert any("README" in problem for problem in problems(paths))
+    paths.readme.write_text(paths.readme.read_text().replace("Some prose", "Other prose"))  # outside: fine
+    render(paths)
+    assert problems(paths) == []

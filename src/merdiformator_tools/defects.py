@@ -19,7 +19,10 @@ Commands (``uv run --project ~/dev/merdiformator-common-tools merdiformator-defe
   appended as an entry of its own; the fixed entry is never touched;
 - ``deliver TEXT``: a piece of work handed over as done, deliveries + 1;
 - ``stats``: the rework model on the counters; ``answer``: its one-line answer;
-- ``check``: the log, the ledger and the counters agree (exit 1 if not);
+- ``check``: the log, the ledger, the counters and the README's generated blocks agree (exit 1 if not);
+- ``render``: rewrite the README's generated blocks (``<!-- generated: answer|stats -->`` ...
+  ``<!-- /generated -->``) from the counters, and commit them; every change rewrites them too, in
+  the same commit, so the README never disagrees with the counters;
 - ``init --deliveries N --breaks K --note NOTE``: start the counters from an earlier tally, once.
 """
 
@@ -65,6 +68,10 @@ class Paths:
     @property
     def ledger(self) -> Path:
         return self.root / "data" / "deliveries.log"
+
+    @property
+    def readme(self) -> Path:
+        return self.root / "README.md"
 
     @property
     def lock(self) -> Path:
@@ -138,6 +145,21 @@ def read_text(path: Path) -> str:
         return ""
 
 
+GENERATED = re.compile(r"(<!-- generated: (answer|stats) -->\n)(.*?)(<!-- /generated -->)", re.S)
+
+
+def block(name: str, counters: Counters) -> str:
+    """The text a generated README block holds: the command and its output on ``counters``."""
+    output = answer_line(counters) if name == "answer" else report([("vague", PRIOR)], counters.deliveries,
+                                                                     counters.breaks)
+    return f"```\n$ uv run merdiformator-defects {name}\n{output}\n```\n"
+
+
+def rendered(readme: str, counters: Counters) -> str:
+    """``readme`` with each generated block rewritten from ``counters``; the rest as it is."""
+    return GENERATED.sub(lambda m: m.group(1) + block(m.group(2), counters) + m.group(4), readme)
+
+
 def problems(paths: Paths) -> list[str]:
     """What disagrees between the log, the ledger and the counters (none: they agree)."""
     try:
@@ -153,6 +175,9 @@ def problems(paths: Paths) -> list[str]:
         found.append(f"the log's ids {sorted(ids)} are not 1..{counters.next_id - 1}, each once")
     if counters.breaks - counters.seed_breaks != counters.next_id - 1:
         found.append(f"breaks {counters.breaks} - seed {counters.seed_breaks} != ids {counters.next_id - 1}")
+    readme = read_text(paths.readme)
+    if GENERATED.search(readme) and rendered(readme, counters) != readme:
+        found.append("the README's generated blocks disagree with the counters (rewrite them: merdiformator-defects render)")
     entries = [line for line in read_text(paths.ledger).splitlines() if line.strip()]
     if counters.deliveries - counters.seed_deliveries != len(entries):
         found.append(f"deliveries {counters.deliveries} - seed {counters.seed_deliveries} != "
@@ -205,7 +230,7 @@ def commit(paths: Paths, message: str) -> None:
     """Commit exactly the log, the counters and the ledger, if the root is a git checkout."""
     if not (paths.root / ".git").exists():
         return
-    files = [str(p.relative_to(paths.root)) for p in paths.protected() if p.exists()]
+    files = [str(p.relative_to(paths.root)) for p in [*paths.protected(), paths.readme] if p.exists()]
     subprocess.run(["git", "-C", str(paths.root), "add", "--", *files], check=True, capture_output=True)
     subprocess.run(["git", "-C", str(paths.root), "commit", "-q", "-m", message, "--", *files], check=True,
                    capture_output=True)
@@ -230,6 +255,9 @@ def change(paths: Paths, edit: Callable[[str, Counters], tuple[str, Counters, st
             write_atomically(paths.ledger, read_text(paths.ledger) + ledger_line + "\n")
         write_atomically(paths.log, new_log)
         write_atomically(paths.counters, new_counters.to_json())
+        readme = read_text(paths.readme)
+        if GENERATED.search(readme):
+            write_atomically(paths.readme, rendered(readme, new_counters))
         commit(paths, message(result))
         return result
 
@@ -296,6 +324,23 @@ def init(paths: Paths, deliveries: int, breaks: int, note: str) -> None:
         write_atomically(paths.counters, Counters(deliveries, breaks, 1, deliveries, breaks, note,
                                                   sha256(read_text(paths.log))).to_json())
         commit(paths, f"defects: counters started at {deliveries} deliveries, {breaks} breaks")
+
+
+def render(paths: Paths) -> bool:
+    """Rewrite the README's generated blocks from the counters and commit them; False if there was
+    nothing to change."""
+    with locked(paths):
+        readme = read_text(paths.readme)
+        counters = Counters.from_json(paths.counters.read_text())
+        new = rendered(readme, counters)
+        if new == readme:
+            return False
+        write_atomically(paths.readme, new)
+        if (paths.root / ".git").exists():
+            subprocess.run(["git", "-C", str(paths.root), "commit", "-q", "-m",
+                            "README: generated blocks from the counters", "--", "README.md"],
+                           check=True, capture_output=True)
+        return True
 
 
 def current(paths: Paths) -> Counters:
@@ -395,7 +440,8 @@ def main(argv: list[str] | None = None) -> None:
     d.add_argument("text")
     commands.add_parser("stats", help="the rework model on the counters")
     commands.add_parser("answer", help="the one-line answer to 'Jesteś upośledzony?'")
-    commands.add_parser("check", help="the log, the ledger and the counters agree")
+    commands.add_parser("check", help="the log, the ledger, the counters and the README's generated blocks agree")
+    commands.add_parser("render", help="rewrite the README's generated blocks from the counters, and commit them")
     i = commands.add_parser("init", help="start the counters from an earlier tally, once")
     i.add_argument("--deliveries", type=int, required=True)
     i.add_argument("--breaks", type=int, required=True)
@@ -412,6 +458,8 @@ def main(argv: list[str] | None = None) -> None:
         elif args.command == "stats":
             c = current(paths)
             print(report([("vague", PRIOR)], c.deliveries, c.breaks))
+        elif args.command == "render":
+            print("README rewritten" if render(paths) else "README already agrees")
         elif args.command == "init":
             init(paths, args.deliveries, args.breaks, args.note)
         elif args.command == "answer":
