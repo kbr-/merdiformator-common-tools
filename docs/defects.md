@@ -159,6 +159,10 @@ others at every review.
   left.
   Fixed: the stop hook blocked the stop and the work was done
 
+- [D-0009] Ran git rm on .claude/settings.json while it had local changes: git refused, and the
+  cleanup half ran (the hooks gone, the settings left).
+  Fixed: git rm -f, checked by git status
+
 ### merdiformator-common-tools
 
 - A measure nobody asked for, invented and then reported as the answer. Asked whether the agent is
