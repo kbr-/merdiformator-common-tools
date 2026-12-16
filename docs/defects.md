@@ -1013,3 +1013,7 @@ What went right, kept to be done again.
   from 298), so the old long hair stays there and leaks into the collected background. Check: the
   outline of the tracked person drawn over brightened frames across the whole run, its ends
   included.
+
+- [D-0109] faceswap-tooling; result; open: Head swap, seen from behind: Wan draws a ring in the ear
+  that the photo does not have. It was visible in the 21:31 build and was not noticed in its review.
+  Check: the ears, glasses and jewellery of the result against the photo at full resolution.
