@@ -243,6 +243,11 @@ others at every review.
   the user is put there by code (a hook's systemMessage), and what the model is asked to do is
   checked after it (the stop hook), per docs/guarantees.md.
 
+- [D-0026] An editing script for the impairment hook searched for a text that was not there and died
+  before writing anything (a leftover expression that indexed into the file); mypy then passed on
+  the unchanged files, which could have read as the change being done.
+  Fixed: the hook rewritten whole; each edit checks its text is there and stops if not
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
