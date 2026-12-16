@@ -5,6 +5,14 @@ before any fix.
 
 ## Open
 
+- The stop hook let a session stop with a monitor still running after it had done work. It blocked
+  a stop once; the session then ran two commands and stopped again, and the hook let that stop
+  through because `stop_hook_active` was true. Claude Code keeps `stop_hook_active` true for the
+  whole continuation after a block, work done in it included, so "a stop after a block" let through
+  every later stop of the continuation, not only the stop that comes straight after the block with
+  nothing done. Check: a stop is let through only when the session has used no tool since the last
+  block by this hook; after any tool use, a stop with a task in flight is blocked again.
+
 - The stop hook (`hooks/background_work.py`) is not yet shown to see two kinds of background task
   in an ordinary (non-daemon) session: an MCP call moved to the background (an MCP task) and a
   Workflow run. Both run inside the Claude Code process, like an agent, and no file of their state
