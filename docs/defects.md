@@ -1527,3 +1527,5 @@ What went right, kept to be done again.
 - [F-0045] fixes D-0188: the case added, the broken version then caught, a890731
 
 - [F-0046] fixes D-0189: the case added, the broken version then caught, a890731
+
+- [F-0047] fixes D-0190: the code removed, a890731
