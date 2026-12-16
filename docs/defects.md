@@ -864,3 +864,8 @@ What went right, kept to be done again.
 - [D-0084] merdiformator-common-tools; reasoning; open: Asked twice whether to build what the user
   had just proposed (a formal "nothing to do" through a CLI, so the stop hook stops looping): the
   answer was plain, and the question only delayed it.
+
+- [D-0085] merdiformator-common-tools; reasoning; open: D-0084 was itself a defect: it logged as
+  needless the question whether to build the formal declaration, but the user had asked what the
+  agent thought (WDYT), so asking before building was right; the conclusion went too far, taken from
+  a pattern of earlier needless questions rather than from this case.
