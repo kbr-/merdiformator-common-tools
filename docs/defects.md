@@ -1246,3 +1246,10 @@ What went right, kept to be done again.
   guard lets write: a false positive and a hole side by side, defended as a design. The user had to
   laugh at it first. Check: a refusal of harmless work is reported as a fault of the guard, not
   praised.
+
+- [D-0151] merdiformator-common-tools; reasoning; open: Built the guard of the log to guess from the
+  text of a command whether it writes: lists of reading and writing programs, quotes, heredocs,
+  interpreters. A text does not say what a program does, so it refused reading and let writing
+  through, and each mistake (D-0035, D-0036, D-0039 to D-0042, D-0050, D-0146, D-0149) brought
+  another exception. Check: a protection acts on the write itself, not on what the command looks
+  like.
