@@ -1125,3 +1125,9 @@ What went right, kept to be done again.
   the front shot. With noise seed 1 the hair is glossy black instead of greying, and the profile at
   the end (frames 290-315) is of another person. Check: the last frames of the back shot beside a
   front frame and the photo, at full resolution.
+
+- [D-0129] faceswap-tooling; reasoning; open: A trial taken for the full run without comparing their
+  inputs: the seeds were tried on the first segment on the assumption that it comes out the same in
+  the whole shot. The trial cropped 907 px about the head, the whole shot 1051 px, so the same seed
+  gave another head. Check: before a short trial stands in for a long run, the settings both print
+  are compared.
