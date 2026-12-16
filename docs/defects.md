@@ -853,3 +853,10 @@ What went right, kept to be done again.
 - [F-0023] fixes D-0081: the hook test reads the context from the parsed output
 
 - [F-0024] fixes D-0082: the digits test's reference is gammainc at 200 digits
+
+- [D-0083] merdiformator-common-tools; reasoning; open: Invented the stop hook's pass-through
+  condition, twice: first "block once" (stop_hook_active), then, when a session slipped through it,
+  "let the stop through if no tool was used since the last block"; neither was ordered (the order
+  was only: when there is parallel work, do it). The second counts reading a run's output as work,
+  so every status check re-arms the block, and the session loops: the agent declares nothing to do,
+  checks, is blocked, declares again.
