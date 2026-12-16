@@ -1537,3 +1537,7 @@ What went right, kept to be done again.
 - [F-0050] fixes D-0199: the sentence corrected, 7d9f471
 
 - [F-0051] fixes D-0158: the case added, the broken version then caught, 7c1024b
+
+- [D-0201] merdiformator-common-tools; result; open: Two of three searches of the Claude Code binary
+  failed, their patterns too wide for grep, and the third printed whole runs of joined names instead
+  of the few sought. Check: a search of a binary is tried on one name first.
