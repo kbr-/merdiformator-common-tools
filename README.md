@@ -4,21 +4,21 @@
 ```
 $ uv run merdiformator-defects answer
 Niech Γ(s) := ∫₀^∞ tˢ⁻¹ e⁻ᵗ dt oraz erf(z) := (2/√π) ∫₀ᶻ e⁻ᵗ² dt.
-Niech n := 113, x := 30001/2000 oraz q := erf(√x) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ(k + 3/2).
-Mam 1 − q pewności, że jestem upośledzony, gdzie q = 4,54729227799304381910594120968…·10⁻⁵⁹.
+Niech n := 114, x := 30001/2000 oraz q := erf(√x) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ(k + 3/2).
+Mam 1 − q pewności, że jestem upośledzony, gdzie q = 5,94961689636286689991261500533…·10⁻⁶⁰.
 ```
 <!-- /generated -->
 
 <!-- generated: stats -->
 ```
 $ uv run merdiformator-defects stats
-113 breaks in 30 deliveries; r = breaks per delivery; work per task = 1/(1 - r)
+114 breaks in 30 deliveries; r = breaks per delivery; work per task = 1/(1 - r)
 vague before: Gamma(0.5, 0.001); mean r 500.00, 95% [0.49, 2511.94]; work per task unbounded, 95% [1.96x, unbounded]
   impaired by breaks-most  (most deliveries carry a break; r > 0.693): P = 0.970
   impaired by rounds 2     (a task costs 2+ rounds on average; r > 0.500): P = 0.975
   impaired by endless      (the loop of corrections does not close; r > 1.000): P = 0.964
   impaired by long-tail 3  (the median task takes more than 3 rounds; r > 1.140): P = 0.962
-vague after: Gamma(113.5, 30.001); mean r 3.78, 95% [3.12, 4.51]; work per task unbounded, 95% [unbounded, unbounded]
+vague after: Gamma(114.5, 30.001); mean r 3.82, 95% [3.15, 4.55]; work per task unbounded, 95% [unbounded, unbounded]
   impaired by breaks-most  (most deliveries carry a break; r > 0.693): P = 1.000
   impaired by rounds 2     (a task costs 2+ rounds on average; r > 0.500): P = 1.000
   impaired by endless      (the loop of corrections does not close; r > 1.000): P = 1.000

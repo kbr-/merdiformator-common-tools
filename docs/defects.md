@@ -967,3 +967,11 @@ What went right, kept to be done again.
   (teal collar, orange neck, pink and yellow objects on the shelf). The frames before the
   correction, already looked at, show the black collar. Check: a colour defect is traced through the
   stages, first stage that shows it, before a cause is named.
+
+- [D-0102] webm-avif-tooling; reasoning; open: Declared "nothing to do" through merdiformator-idle
+  (2026-12-16 21:44:42) on a strained reason, and the stop hook let the stop through with two
+  monitors running. The reason said the tests of the backs.png review sheet were "finishing in the
+  background", but their result (7 passed, mypy clean) came back in the very call that made the
+  declaration; it also said the commit had to wait for the frames from Wan, though the review sheet,
+  already tested, does not depend on them. Check: before declaring, read the results that are in,
+  and name for each open piece of work what it waits on; a piece that waits on nothing is done now.
