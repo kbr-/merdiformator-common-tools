@@ -557,3 +557,6 @@ What went right, kept to be done again.
   the append-only tests ran): the README still described fix as moving an entry under Fixed, and
   that did not wait on the tests.
   Fixed: the stop hook blocked the stop; the README was updated then
+
+- [F-0001] fixes D-0033: every CLI write appends, checked by a prefix test in the code; fix appends
+  an entry of its own
