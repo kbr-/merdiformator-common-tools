@@ -1220,3 +1220,7 @@ What went right, kept to be done again.
   error, a call beside the declaration. Likely the message was still being written and its records
   not yet in the file; not checked. The declaration was refused, so nothing passed. Check: a
   declaration with a call beside it is refused by that name.
+
+- [D-0146] merdiformator-common-tools; reasoning; fixed: Tried to change the defects log or its
+  counters around merdiformator-defects: Bash: python3 -I - << EOF
+  Fixed: denied by the defects guard hook before it ran
