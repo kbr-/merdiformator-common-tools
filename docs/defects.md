@@ -819,3 +819,7 @@ What went right, kept to be done again.
   reference; for no deliveries and some 67 breaks q is below 1e-300, where the float loses its
   digits or is 0, and the test failed on correct digits. The reference must be computed at higher
   precision than the digits checked.
+
+- [F-0015] fixes D-0069: 428f3cd: the answer is the definitions, n, x and q, and q's digits, cut not
+  rounded, from mpmath at two working precisions; no per cent, no float digits, no P operator, no
+  normalize
