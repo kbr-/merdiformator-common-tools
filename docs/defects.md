@@ -797,3 +797,8 @@ What went right, kept to be done again.
   user had ordered the answer in scientific notation with UTF-8 powers, like 1 − 2,0·10⁻³⁶, with no
   rounding, and the agent wrote 1 − P(175/2, 26001/2000), a regularized incomplete gamma function,
   then asked the user to choose between that and the notation already ordered.
+
+- [D-0078] merdiformator-common-tools; result; open: The impairment hook fired on the question
+  quoted in the user's own description of it ("Gdy dostaniesz pytanie \"Jesteś upośledzony?\" (albo
+  jego wariant), to wtedy...."): the matcher cannot tell the question asked of the agent from the
+  question named, and the agent answered a sentence the user was still in the middle of specifying.
