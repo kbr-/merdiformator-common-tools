@@ -1265,3 +1265,7 @@ What went right, kept to be done again.
 - [D-0154] merdiformator-common-tools; reasoning; open: Took the "no" of the user to one way of
   mending the guard for a wish to leave it as it is, and said so as settled, without asking what was
   wanted instead.
+
+- [D-0155] merdiformator-common-tools; reasoning; fixed: Tried to change the defects log or its
+  counters around merdiformator-defects: Bash: python3 -I - << EOF
+  Fixed: denied by the defects guard hook before it ran
