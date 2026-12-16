@@ -1261,3 +1261,7 @@ What went right, kept to be done again.
 - [D-0153] merdiformator-common-tools; reasoning; open: Proposed to let any Bash command write to
   the log and to find out from the hash afterwards, when the damage is done, though the order was to
   protect the log from being changed directly. The user had to point at it.
+
+- [D-0154] merdiformator-common-tools; reasoning; open: Took the "no" of the user to one way of
+  mending the guard for a wish to leave it as it is, and said so as settled, without asking what was
+  wanted instead.
