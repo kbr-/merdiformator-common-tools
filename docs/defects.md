@@ -831,3 +831,7 @@ What went right, kept to be done again.
 - [F-0017] fixes D-0071: 428f3cd: the answer is the definitions, n, x and q, and q's digits, cut not
   rounded, from mpmath at two working precisions; no per cent, no float digits, no P operator, no
   normalize
+
+- [F-0018] fixes D-0072: 428f3cd: the answer is the definitions, n, x and q, and q's digits, cut not
+  rounded, from mpmath at two working precisions; no per cent, no float digits, no P operator, no
+  normalize
