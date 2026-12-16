@@ -237,6 +237,12 @@ others at every review.
   written right after each block, and reported 0.
   Fixed: collect up to the first stop summary after the agent spoke
 
+- [D-0025] The impairment hook was designed to make the agent answer "Mam X% pewności, że jestem
+  upośledzony." by telling it to, which is a hint, not a mechanism: in a live claude -p test the
+  model (Haiku) took the hook's context as untrusted and refused to say it. Check: what must reach
+  the user is put there by code (a hook's systemMessage), and what the model is asked to do is
+  checked after it (the stop hook), per docs/guarantees.md.
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
