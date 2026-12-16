@@ -1006,3 +1006,10 @@ What went right, kept to be done again.
   its PID"; it was not: kill answered "No such process", the process had ended by itself with the
   pytest it followed. The fix was written into the same command as the kill, before its result was
   known. Check: a fix is logged after its result is read.
+
+- [D-0108] faceswap-tooling; result; open: Head swap, the person seen from behind: back_heads.py
+  ANDs the SAM 2 head track with a per-frame person matte, and the matte drops the dark head in some
+  frames of the Richmond clip (none or almost none at 154, 162 and 170, the top of the head missing
+  from 298), so the old long hair stays there and leaks into the collected background. Check: the
+  outline of the tracked person drawn over brightened frames across the whole run, its ends
+  included.
