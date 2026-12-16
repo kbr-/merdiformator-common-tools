@@ -29,13 +29,13 @@ Tools shared by all projects.
 
 ## Programs
 
-- `uv run defect-posterior --deliveries N --defects K [--prior NAME=A,B ...] [--threshold T] [--level L]`: a
-  Beta-Binomial model of an agent's defect rate p, the probability that work it hands over as done
-  carries a defect the user has to catch. For each prior Beta(A, B) (by default uniform 1,1, kind
-  2,8 and harsh 8,2) it prints the posterior Beta(A + K, B + N - K), its mean, and P(p > T) before
-  and after (with T = 0.5, the probability that the agent breaks more often than it delivers), and
-  the equal-tailed credible interval of p holding L of the probability (0.95 by default) before
-  and after.
+- `uv run defect-posterior --deliveries N --breaks K [--prior NAME=SHAPE,RATE ...] [--level L]`:
+  a model of the rework loop. The agent delivers but breaks things on the way; each break costs a
+  correction, which is more delivered work with breaks of its own. With r breaks per delivery, a
+  task costs 1/(1 - r) deliveries in all, without end once r >= 1. K breaks in N deliveries are
+  Poisson(N r), the prior on r is Gamma (by default vague 0.5, 0.001), and for each prior the
+  program prints, before and after: the mean of r and its credible interval holding L (0.95 by
+  default), the work per task at those values, and P(r >= 1), that the loop does not close.
 
 ## Checks
 

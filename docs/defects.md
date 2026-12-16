@@ -133,6 +133,10 @@ others at every review.
   rate, not a probability capped at 1) and the work it multiplies: 1 + r + r^2 + ... = 1/(1 - r),
   without end once r >= 1. Check: a model's question, threshold and output are taken from the
   user's words, quoted, before any is chosen; a criterion not in them is asked about, not set.
+  Fixed: `defect-posterior` now models the loop the user described: r breaks per delivery
+  (Gamma-Poisson), the work per task 1/(1 - r) at the mean and the credible interval's ends, and
+  P(r >= 1), where the loop does not close: the point where the series has no sum, not a threshold
+  of the agent's choosing. The Beta-Binomial model and its threshold are gone.
 
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
