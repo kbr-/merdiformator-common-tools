@@ -897,3 +897,6 @@ What went right, kept to be done again.
   counters around merdiformator-defects: Bash: python3 -c import
   json;print(json.load(open('data/counters.json'))['deliveries'])
   Fixed: denied by the defects guard hook before it ran
+
+- [F-0026] fixes D-0086: README snapshots taken again from the CLI's output, the impairment row
+  quotes the hook
