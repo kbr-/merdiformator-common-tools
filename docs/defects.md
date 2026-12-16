@@ -1351,3 +1351,8 @@ What went right, kept to be done again.
   draws the head in: in 38 of 137 frames the head reaches that edge, and paste_heads.py blends its
   last row with the black outside the crop. Check: the pasted head over a flat frame has no pixel
   darker than both the head and the frame.
+
+- [D-0170] merdiformator-common-tools; reasoning; open: Let merdiformator-idle wait at most one
+  second for its own call to reach the transcript, a number taken from nowhere and never measured;
+  in the first measurement the record came after 3.1 s. The same kind of error as the 5 minutes of
+  D-0130. Check: a program waits for an event, or for a time that was measured and says where.
