@@ -1034,3 +1034,8 @@ What went right, kept to be done again.
   sleeps, for a background command whose end is announced by a notification: the same error as
   D-0068. The automatic move to the background cut it off after 5 s. Check: after a command goes to
   the background, the next call does other work or the turn ends on a declaration; it never polls.
+
+- [D-0113] faceswap-tooling; result; open: Head swap, seen from behind: with noise seed 0 Wan puts
+  headphones on the head for the whole shot, nothing of the kind being in the photo or the source.
+  Same class as the ear ring: things invented on the head. Check: each new seed is looked at on its
+  first segment before the whole shot is generated.
