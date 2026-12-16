@@ -700,3 +700,8 @@ What went right, kept to be done again.
 - [D-0061] merdiformator-common-tools; reasoning; open: Ran the probe of whether the Write tool
   opens an editor as an inline bash script in a scratch folder, against the rule that every script
   used for the work goes into the repository as a typed, tested command.
+
+- [D-0062] webm-avif-tooling; reasoning; open: Asked the user, twice, to allow a probe that needed
+  the user's attention (one Write call that might open VS Code and hold the session until it was
+  closed), when a probe needing none was at hand: a detached tmux session with stub editors. Check:
+  before asking the user to take part in a check, look for one that runs without them.
