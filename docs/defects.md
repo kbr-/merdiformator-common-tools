@@ -738,3 +738,7 @@ What went right, kept to be done again.
   copied from webm-avif-tooling without a check: Claude Code 2.1.349 loads AGENTS.md as the
   project's instructions by default where the project has no CLAUDE.md ("AGENTS.md as project
   instructions: by default loaded where the project has no CLAUDE.md", in its own text).
+
+- [D-0067] merdiformator-common-tools; reasoning; open: Wrote the fix of a defect logged in the same
+  command under a guessed id (D-0067) instead of the one the add printed (D-0066); the CLI refused
+  it, as no such entry existed.
