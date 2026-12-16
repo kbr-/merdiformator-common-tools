@@ -647,3 +647,6 @@ What went right, kept to be done again.
 - [D-0054] webm-avif-tooling; reasoning; open: Stopped saying the work waited on tests that had
   already finished: the guard's tests ran 13 s and were done, the agent did not look, and told the
   user it was waiting on them; then stopped again on that claim.
+
+- [F-0003] fixes D-0041: the guard rewritten to cut commands as the shell does (shlex, keywords,
+  redirections, heredoc bodies by program), tests in test_guard_shell.py
