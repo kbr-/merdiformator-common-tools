@@ -1393,3 +1393,8 @@ What went right, kept to be done again.
   looked for two lines as neighbours that are not, stopped, and the tests after it ran on the old
   code under the heading "new code". Check: the lines to replace are read from the file first, and
   what follows a failed edit does not run.
+
+- [D-0178] faceswap-tooling; result; open: Head swap, seen from behind: compose_behind.py cuts out
+  of Wan's frames every person that touches the new head, as one connected matte; a woman Wan
+  invented beside the face comes along, from about frame 230 without her head. Check: the cut-out
+  person alone on a flat colour, through the whole shot, before it goes over the background.
