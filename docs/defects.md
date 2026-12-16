@@ -1199,3 +1199,8 @@ What went right, kept to be done again.
 
 - [F-0032] fixes D-0141: the subject names the entry and its repository, the whole text stands in
   the body, 94ae6ac; the messages already published stay cut
+
+- [D-0142] merdiformator-common-tools; result; fixed: Named a function "tested" and imported it into
+  a test file, where pytest takes every name that begins with "test" for a test and failed on it.
+  Check: nothing imported into a test file has a name beginning with "test", unless it is a test.
+  Fixed: renamed to passed before it was committed
