@@ -1332,3 +1332,12 @@ What went right, kept to be done again.
   "two of three segments, the last one running" was told twice from the step bars alone, and the run
   then went on for minutes more. Check: the number of segments is worked out from the frames before
   a time is given.
+
+- [D-0167] merdiformator-common-tools; result; open: Since 23:11:24 on 2026-12-16 every proper
+  merdiformator-idle declaration is refused with "this call is not in the session's transcript", in
+  every session on the machine: at that second the agent took Bash out of the calls of the defects
+  guard in the global settings, and the first refusal came at 23:11:26, five in the left session by
+  23:13:39 and one in a trial here. Likely cause, not proven: Claude Code writes the call into the
+  transcript before a hook runs, and without the hook it does so later. Supersedes the guess in
+  D-0160. Check: after a change to global settings, the programs that depend on them are tried once
+  in a live session.
