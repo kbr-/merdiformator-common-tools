@@ -630,3 +630,10 @@ What went right, kept to be done again.
   Bash, not the Write or Edit tool" was written from it, and this session wrote every file through
   heredocs because of it, with fragile edit scripts and the guard's false positives as the cost;
   asked whose fault the editor was, the agent had nothing to show.
+
+- [D-0052] merdiformator-common-tools; reasoning; open: Substituted a hook's note for the agent's
+  answer: asked that the agent itself answer "Mam X% pewności, że jestem upośledzony.", the agent
+  made the hooks put it in a systemMessage and called that the answer shown to the user by code;
+  Claude Code shows it as "PostToolUse:Bash says: ...", a note from a hook beside a tool call, not a
+  message from the agent to the user. Only the model writes the agent's messages; code can only
+  check after that it did.
