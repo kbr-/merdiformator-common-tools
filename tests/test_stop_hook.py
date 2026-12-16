@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import time
 from types import ModuleType
+from collections.abc import Iterator
 
 from hypothesis import given, strategies as st
 
@@ -230,13 +231,16 @@ TEXT = message("assistant", "2026-12-16T16:00:02Z")
 
 
 def test_idle_only_with_no_tool_of_the_session_since_the_last_block() -> None:
-    assert hook.idle_since_block([tool_call(), block_record(), TEXT])
-    assert not hook.idle_since_block([block_record(), tool_call(), TEXT])  # worked after the block
-    assert hook.idle_since_block([block_record(), tool_call(sidechain=True)])  # an agent's call
-    assert not hook.idle_since_block([block_record(), tool_call(), block_record().replace(b"Stop", b"PreToolUse")])
-    assert not hook.idle_since_block([block_record("other_hook.py"), TEXT])  # another hook's block
-    assert not hook.idle_since_block([TEXT])
-    assert hook.idle_since_block([block_record(), tool_call(), block_record()])
+    def idle(oldest_first: list[bytes]) -> bool:
+        return bool(hook.idle_since_block(reversed(oldest_first)))
+
+    assert idle([tool_call(), block_record(), TEXT])
+    assert not idle([block_record(), tool_call(), TEXT])  # worked after the block
+    assert idle([block_record(), tool_call(sidechain=True)])  # an agent's call
+    assert not idle([block_record(), tool_call(), block_record().replace(b"Stop", b"PreToolUse")])
+    assert not idle([block_record("other_hook.py"), TEXT])  # another hook's block
+    assert not idle([TEXT])
+    assert idle([block_record(), tool_call(), block_record()])
 
 
 def test_run_as_claude_code_runs_it_blocks_again_after_work(tmp_path: Path) -> None:
@@ -256,8 +260,34 @@ def test_run_as_claude_code_runs_it_blocks_again_after_work(tmp_path: Path) -> N
     assert json.loads(run()) == BLOCK  # the session worked, the monitor still runs: blocked again
 
 
-def test_tail_falls_back_to_the_whole_transcript(tmp_path: Path) -> None:
-    transcript = tmp_path / "t.jsonl"
-    transcript.write_bytes(b"\n".join([block_record()] + [TEXT] * 50) + b"\n")
-    assert hook.idle_since_block(hook.tail(transcript, size=200))
-    assert hook.tail(tmp_path / "missing.jsonl") == []
+@given(st.lists(st.binary(min_size=0, max_size=40).map(lambda b: b.replace(b"\n", b"")), max_size=30),
+       st.integers(1, 64), st.booleans())
+def test_backwards_reads_the_records_from_the_last_back(records: list[bytes], chunk: int, final_newline: bool) -> None:
+    import tempfile
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "t.jsonl"
+        path.write_bytes(b"\n".join(records) + (b"\n" if final_newline and records else b""))
+        assert list(hook.backwards(path, chunk)) == [r for r in reversed(records) if r]
+        assert list(hook.forwards(path)) == [r for r in records if r]
+
+
+def test_the_search_for_the_last_block_stops_at_the_deciding_record() -> None:
+    def newest_first(decisive: bytes) -> Iterator[bytes]:
+        yield TEXT
+        yield tool_call(sidechain=True)
+        yield decisive
+        raise AssertionError("read past the record that decides")
+
+    assert hook.idle_since_block(newest_first(block_record()))
+    assert not hook.idle_since_block(newest_first(tool_call()))
+
+
+def test_a_missing_transcript_reads_as_empty(tmp_path: Path) -> None:
+    assert list(hook.backwards(tmp_path / "missing.jsonl")) == []
+    assert list(hook.forwards(tmp_path / "missing.jsonl")) == []
+
+
+def test_latest_ends_takes_each_agents_last_end_in_one_pass() -> None:
+    records = iter([notification(AGENT, "T1"), notification("b" * 17, "T2"), notification(AGENT, "T3"),
+                    notification(AGENT, "T0")])
+    assert hook.latest_ends([AGENT, "b" * 17, "c" * 17], records) == {AGENT: "T3", "b" * 17: "T2"}

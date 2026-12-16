@@ -5,14 +5,6 @@ before any fix.
 
 ## Open
 
-- The stop hook loads whole transcripts into memory. Looking for its last block it read the last
-  4 MB, and the whole transcript when the block was not in them (71 MB in a long session); looking
-  for the end of a background agent it read the session's transcript and every agent's transcript
-  whole into one list. Check: the hook reads a transcript as a stream, backwards from the end for
-  its last block (stopping at the first record that decides), forwards line by line for agents'
-  ends, so its memory is bounded by one chunk and the longest record, whatever the transcript's
-  size; a test shows the backward read stops at the deciding record.
-
 - The stop hook (`hooks/background_work.py`) is not yet shown to see two kinds of background task
   in an ordinary (non-daemon) session: an MCP call moved to the background (an MCP task) and a
   Workflow run. Both run inside the Claude Code process, like an agent, and no file of their state
@@ -23,6 +15,18 @@ before any fix.
   test, and check the hook blocks while it runs and lets the stop through after.
 
 ## Fixed
+
+- The stop hook loads whole transcripts into memory. Looking for its last block it read the last
+  4 MB, and the whole transcript when the block was not in them (71 MB in a long session); looking
+  for the end of a background agent it read the session's transcript and every agent's transcript
+  whole into one list. Check: the hook reads a transcript as a stream, backwards from the end for
+  its last block (stopping at the first record that decides), forwards line by line for agents'
+  ends, so its memory is bounded by one chunk and the longest record, whatever the transcript's
+  size; a test shows the backward read stops at the deciding record.
+  Fixed: `backwards` reads a transcript from the end in 1 MB chunks and the search for the last
+  block stops at the first record that decides; `forwards` reads agents' transcripts line by line
+  in one pass for all agents. On the 71 MB transcript of a long session: 4 MB of extra peak memory
+  instead of 136 MB, 0.24 s instead of 0.42 s.
 
 - The stop hook let a session stop with a monitor still running after it had done work. It blocked
   a stop once; the session then ran two commands and stopped again, and the hook let that stop

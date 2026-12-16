@@ -31,7 +31,7 @@ Only the descendants of the Claude Code process running the hook are looked at, 
 machine: Theta(c) for its c descendants.
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 import json
 import os
 from pathlib import Path
@@ -80,17 +80,34 @@ def candidate_agents(subagents: Path, since: float | None) -> list[str]:
     return found
 
 
-def ends(agent: str, transcript: Iterable[bytes]) -> Iterable[str]:
-    """Times of the records of ``transcript`` (its lines) that write down an end of task ``agent``."""
+def end_time(agent: str, line: bytes) -> str | None:
+    """The time of ``line`` if it is a record that writes down an end of task ``agent``."""
+    if agent.encode() not in line:
+        return None
     task = re.escape(agent.encode())
     marker = re.compile(rb"<task-id>" + task + rb"</task-id>(?:(?!</task-notification>).){0,4000}?<status>"
                         rb"|Successfully stopped task: " + task + rb"\b", re.S)
-    needle = agent.encode()
+    return timestamp(line) if marker.search(line) else None
+
+
+def ends(agent: str, transcript: Iterable[bytes]) -> Iterable[str]:
+    """Times of the records of ``transcript`` (its lines) that write down an end of task ``agent``."""
     for line in transcript:
-        if needle in line and marker.search(line):
-            when = timestamp(line)
-            if when is not None:
-                yield when
+        when = end_time(agent, line)
+        if when is not None:
+            yield when
+
+
+def latest_ends(agents: Iterable[str], transcript: Iterable[bytes]) -> dict[str, str]:
+    """The latest end written down in ``transcript`` of each of ``agents`` that has one: one pass."""
+    wanted = list(agents)
+    latest: dict[str, str] = {}
+    for line in transcript:
+        for agent in wanted:
+            when = end_time(agent, line)
+            if when is not None and when > latest.get(agent, ""):
+                latest[agent] = when
+    return latest
 
 
 def timestamp(line: bytes) -> str | None:
@@ -151,9 +168,10 @@ def used_a_tool(line: bytes) -> bool:
     return isinstance(content, list) and any(isinstance(b, dict) and b.get("type") == "tool_use" for b in content)
 
 
-def idle_since_block(lines: list[bytes]) -> bool:
-    """Whether the transcript ends with a block by this hook and no tool used after it."""
-    for line in reversed(lines):
+def idle_since_block(newest_first: Iterable[bytes]) -> bool:
+    """Whether a transcript, given as its records from the last back, ends with a block by this hook
+    and no tool used after it. It reads only back to the first record that decides."""
+    for line in newest_first:
         if blocked(line):
             return True
         if used_a_tool(line):
@@ -249,25 +267,37 @@ def started(pid: int) -> float | None:
     return boot + ticks / os.sysconf("SC_CLK_TCK")
 
 
-def tail(path: Path, size: int = 1 << 22) -> list[bytes]:
-    """The last records of a transcript: its last ``size`` bytes, or all of it when they hold no
-    block by this hook (then the answer needs the whole of it)."""
+def backwards(path: Path, chunk: int = 1 << 20) -> Iterator[bytes]:
+    """The records (non-empty lines) of a file from the last back, read ``chunk`` bytes at a time: memory for
+    one chunk and the longest record, whatever the file's size."""
     try:
-        with path.open("rb") as f:
-            f.seek(0, os.SEEK_END)
-            f.seek(max(0, f.tell() - size))
-            data = f.read()
+        f = path.open("rb")
     except OSError:
-        return []
-    found = data.splitlines()[1:] if len(data) == size else data.splitlines()
-    return found if any(blocked(line) for line in found) else lines(path)
+        return
+    with f:
+        position = f.seek(0, os.SEEK_END)
+        rest = b""
+        while position > 0:
+            size = min(chunk, position)
+            position -= size
+            f.seek(position)
+            pieces = (f.read(size) + rest).split(b"\n")
+            rest = pieces[0]
+            yield from (line for line in reversed(pieces[1:]) if line)
+        if rest:
+            yield rest
 
 
-def lines(path: Path) -> list[bytes]:
+def forwards(path: Path) -> Iterator[bytes]:
+    """The records (non-empty lines) of a file, one at a time."""
     try:
-        return path.read_bytes().splitlines()
+        f = path.open("rb")
     except OSError:
-        return []
+        return
+    with f:
+        for line in f:
+            if line.rstrip(b"\n"):
+                yield line.rstrip(b"\n")
 
 
 def background_agents(transcript_path: str) -> bool:
@@ -279,8 +309,10 @@ def background_agents(transcript_path: str) -> bool:
     if not candidates:
         return False
     # An agent's end is written into the transcript of whoever started it: the session or an agent.
-    records = [line for path in [transcript, *subagents.glob("agent-*.jsonl")] for line in lines(path)]
-    return any(in_flight(last_turn(lines(subagents / f"agent-{agent}.jsonl")), ends(agent, records))
+    records = (line for path in [transcript, *subagents.glob("agent-*.jsonl")] for line in forwards(path))
+    latest = latest_ends(candidates, records)
+    return any(in_flight(last_turn(forwards(subagents / f"agent-{agent}.jsonl")),
+                         [latest[agent]] if agent in latest else [])
                for agent in candidates)
 
 
@@ -302,7 +334,7 @@ def main() -> None:
     transcript = hook_input.get("transcript_path")
     agents = isinstance(transcript, str) and bool(transcript) and background_agents(transcript)
     idle = (hook_input.get("stop_hook_active") is True and isinstance(transcript, str) and bool(transcript)
-            and idle_since_block(tail(Path(transcript))))
+            and idle_since_block(backwards(Path(transcript))))
     answer = decision(hook_input, state, tool_shells(), agents, idle)
     if answer is not None:
         print(json.dumps(answer))
