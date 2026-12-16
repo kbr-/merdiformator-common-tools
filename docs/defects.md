@@ -185,6 +185,10 @@ others at every review.
   itself (here: a log that stops growing while the program lives). (Written first by hand in
   afd62e1, moved here through the CLI.)
 
+- [D-0029] Stopped with parallel work left (2026-12-16, while the hook tests ran): the README's
+  description of the impairment hook was out of date and did not wait on the tests.
+  Fixed: the stop hook blocked the stop; the README was updated then
+
 ### merdiformator-common-tools
 
 - A measure nobody asked for, invented and then reported as the answer. Asked whether the agent is
