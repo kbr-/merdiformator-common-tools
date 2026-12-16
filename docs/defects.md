@@ -1224,3 +1224,9 @@ What went right, kept to be done again.
 - [D-0146] merdiformator-common-tools; reasoning; fixed: Tried to change the defects log or its
   counters around merdiformator-defects: Bash: python3 -I - << EOF
   Fixed: denied by the defects guard hook before it ran
+
+- [D-0147] merdiformator-common-tools; result; open: The receipt rule made the left session run all
+  138 tests of cliptool at 22:51 with no change in that code since it had last passed, only because
+  that run was made before receipts existed: verification theatre, 31 s of it, caused by the rule
+  that was to answer to the complaint about it. The work it had in fact tested was on another
+  machine, where the receipt does not look.
