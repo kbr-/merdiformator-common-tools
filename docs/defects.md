@@ -1149,3 +1149,7 @@ What went right, kept to be done again.
   2026-12-16 without an entry in the log. Check: a cause is written into the documentation after it
   is measured.
   Fixed: the passage in docs/head-swap.md rewritten from the measurement, not yet committed
+
+- [D-0133] faceswap-tooling; reasoning; open: Declared defects=shell:647000 at 22:37:03, as if
+  logging waited on the trial of the reference, four seconds after correcting a false statement in
+  the documentation and not logging it: the error of D-0126 again.
