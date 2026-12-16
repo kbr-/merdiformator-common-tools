@@ -887,3 +887,8 @@ What went right, kept to be done again.
 - [D-0088] faceswap-tooling; result; open: Head swap, the shot from behind with Wan (same test): a
   white object by the neck at frame 275, not in the source. Check: the neck and collar at full size,
   frame by frame where the head turns.
+
+- [D-0089] merdiformator-common-tools; reasoning; open: Proposed adding explicit exhibits to the
+  README (the trophy, sleep 15, a defect about a defect, the counts) to underline the absurd, though
+  the user had set the rules for it, SHOW, DON'T TELL and WE REFUSE TO ELABORATE: picking out the
+  funny parts and pointing at them is telling, not showing.
