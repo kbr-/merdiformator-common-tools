@@ -75,6 +75,10 @@ vague after: Gamma(102.5, 28.001); mean r 3.66, 95% [2.99, 4.40]; work per task 
 
     Tₖ = { τ(oᵢ) : i ≤ k, τ(oᵢ) defined }
 
+[`docs/snapshots.md`](docs/snapshots.md):
+
+    G F (R ≠ c)
+
 ## Checks
 
 `uv run mypy` and `uv run pytest` pass before every commit. Except `e79b410`.
