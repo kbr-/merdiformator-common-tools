@@ -727,3 +727,9 @@ What went right, kept to be done again.
 
 - [F-0011] fixes D-0064: Enter sent apart from the text; a run with no file and no editor call is
   UNDECIDED
+
+- [F-0012] fixes D-0051: checked with editor-probe (2026-12-16 18:18): in an interactive Claude Code
+  2.1.349 session in a detached tmux, the Write tool wrote its file and called no editor (code, xdg-
+  open, gio, EDITOR, VISUAL all stubbed), and no 'close the editor' showed; the rule to write
+  through Bash rather than Write or Edit has no ground. Not covered: a session connected to the VS
+  Code extension. What opened the editor that day stays unknown.
