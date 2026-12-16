@@ -212,6 +212,10 @@ others at every review.
   property (no test failed). Check: a test result is read from the runner's own summary line, or
   the pipeline runs with `set -o pipefail`.
 
+- [D-0013] A claude -p probe took its prompt as a value of --allowedTools (a variadic option before
+  it), and the probe ran nothing.
+  Fixed: the prompt after --
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
