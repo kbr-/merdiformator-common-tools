@@ -1115,3 +1115,8 @@ What went right, kept to be done again.
   not logged: a type alias that mypy took and the Python of the stages did not, which would have
   stopped the composing, and code a surviving mutant showed to be redundant. Check: a correction is
   logged when it is made.
+
+- [D-0127] faceswap-tooling; reasoning; open: Declared tests=done at 22:22:49 though the full suite
+  had last run before the final two changes to behind.py (22:22:33 and 22:22:40), and had failed;
+  after them only the property script ran, and mypy only after the first. Check: the suite runs
+  again after the last change, or the answer is not done.
