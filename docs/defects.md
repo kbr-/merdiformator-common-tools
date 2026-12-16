@@ -1064,3 +1064,10 @@ What went right, kept to be done again.
   pgrep -f, which matches the very shell that runs it; the rules of webm-avif-tooling forbid both.
   It ended by itself. Check: after starting a background command, no call whose only purpose is to
   wait.
+
+- [D-0118] merdiformator-common-tools; result; fixed: The tests of the certificate let 3 of 28
+  broken versions through: changes outside code for the diff, the last of several changes, and the
+  last of several traces; the first case written for the third one had it backwards. The full suite
+  was also run in the copy while mutants were being made there, so that run proved nothing and was
+  repeated.
+  Fixed: three cases added, the mutants then caught
