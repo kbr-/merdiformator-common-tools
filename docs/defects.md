@@ -163,6 +163,10 @@ others at every review.
   cleanup half ran (the hooks gone, the settings left).
   Fixed: git rm -f, checked by git status
 
+- [D-0018] Read a transcript's UTC time (16:00:04) as local time and reported it so; it was 17:00:04
+  CET.
+  Fixed: corrected to 17:00:04 local in the next answer
+
 ### merdiformator-common-tools
 
 - A measure nobody asked for, invented and then reported as the answer. Asked whether the agent is
