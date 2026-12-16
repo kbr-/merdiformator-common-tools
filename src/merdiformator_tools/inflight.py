@@ -1,7 +1,7 @@
 """The tasks of a Claude Code session still in flight, and the session's declarations of having
 nothing to do meanwhile.
 
-A task in flight is seen three ways, each giving its id:
+A task in flight is seen four ways, each giving its id:
 
 - ``daemon:<id>``: Claude Code's own state of a session run by its daemon (``claude attach``,
   ``--bg``), ``~/.claude/jobs/<first 8 characters of the session id>/state.json``, which lists every
@@ -14,6 +14,10 @@ A task in flight is seen three ways, each giving its id:
   beside the transcript asks for the background and is not marked ``finished``, it was written
   since the Claude Code process started, and no end of it (a task notification with a status, or
   TaskStop) is written down at or after its own last message.
+- ``mcp:<id>``: an MCP call moved to the background, noted in ``<state>/mcp/<session>.jsonl`` by the
+  hook that saw it moved (``hooks/moved_to_background.py``) since the Claude Code process started,
+  with no end of it in the transcript since. The transcript is read from its end, no further back
+  than the note; an end found is noted too, and not looked for again.
 
 A declaration says, for one set of tasks in flight, that the session has nothing to do while they
 run, with a certificate that ``merdiformator_tools.certificate`` has checked. It is appended to ``<state>/idle/<session>.jsonl`` (``<state>`` is
@@ -36,7 +40,7 @@ import sys
 import time
 from typing import NoReturn
 
-from merdiformator_tools.certificate import PROGRAM, QUESTIONS, WAITS, Refusal, Seen, check, dirty, look, parse
+from merdiformator_tools.certificate import PROGRAM, QUESTIONS, WAITS, Refusal, Seen, check, dirty, look, parse, when
 from merdiformator_tools.defects import Inconsistent, add, default_paths
 from merdiformator_tools.receipts import STATE, passed
 from merdiformator_tools.transcript import backwards
@@ -100,7 +104,8 @@ def end_time(agent: str, line: bytes) -> str | None:
         return None
     task = re.escape(agent.encode())
     marker = re.compile(rb"<task-id>" + task + rb"</task-id>(?:(?!</task-notification>).){0,4000}?<status>"
-                        rb"|Successfully stopped task: " + task + rb"\b", re.S)
+                        rb"|Successfully stopped task: " + task + rb"\b"
+                        rb"|Task " + task + rb" \([^)]*\) is stopped", re.S)
     return timestamp(line) if marker.search(line) else None
 
 
@@ -264,11 +269,46 @@ def tool_shells() -> Iterable[Shell]:
     return shells_of(pid for pid in descendants(claude) if pid not in mine)
 
 
+def mcp_notes(session: str, state: Path) -> Path:
+    return state / "mcp" / f"{session}.jsonl"
+
+
+def note_mcp_task(session: str, task: str, state: Path = STATE) -> None:
+    """Append that an MCP call of ``session`` went on in the background as ``task``."""
+    append(mcp_notes(session, state), {"task": task})
+
+
+def mcp_tasks(session: str, records: Iterable[bytes], since: float | None, state: Path = STATE) -> set[str]:
+    """``mcp:<id>`` for each MCP task noted at or after ``since`` (any, if None) and not ended, from
+    the transcript's ``records``, the last first."""
+    noted: dict[str, float] = {}
+    for line in forwards(mcp_notes(session, state)):
+        note = json.loads(line)
+        if "ended" in note:
+            noted.pop(note["ended"], None)
+        elif since is None or when(note, "at") >= since:
+            noted[note["task"]] = when(note, "at")
+    if not noted:
+        return set()
+    earliest = min(noted.values())
+    for line in records:
+        for task in list(noted):
+            if end_time(task, line) is not None:
+                del noted[task]
+                append(mcp_notes(session, state), {"ended": task})
+        at = timestamp(line)
+        if not noted or (at is not None and datetime.fromisoformat(at).timestamp() < earliest):
+            break
+    return {f"mcp:{task}" for task in noted}
+
+
 def tasks_in_flight(session: str, transcript: str | None) -> frozenset[str]:
     """Every task of ``session`` in flight, by its id."""
     tasks = daemon_tasks(session, job_state(session)) | tool_shell_tasks(session, tool_shells())
     if transcript:
-        tasks |= background_agents(transcript)
+        claude = claude_ancestor(os.getpid())
+        tasks |= background_agents(transcript) | mcp_tasks(session, backwards(Path(transcript)),
+                                                           started(claude) if claude is not None else None)
     return frozenset(tasks)
 
 
@@ -282,8 +322,7 @@ class Declaration:
     call: str  # the id of the call that made it
 
 
-def append(session: str, record: dict[str, object], state: Path) -> None:
-    path = declarations(session, state)
+def append(path: Path, record: dict[str, object]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a") as log:
         log.write(json.dumps({"at": datetime.now(timezone.utc).isoformat(), **record}, ensure_ascii=False) + "\n")
@@ -291,12 +330,12 @@ def append(session: str, record: dict[str, object], state: Path) -> None:
 
 def declare(session: str, declaration: Declaration, answers: dict[str, str], state: Path = STATE) -> None:
     """Append a declaration: nothing to do while exactly its tasks are in flight, with its certificate."""
-    append(session, {"tasks": sorted(declaration.tasks), "call": declaration.call, "answers": answers}, state)
+    append(declarations(session, state), {"tasks": sorted(declaration.tasks), "call": declaration.call, "answers": answers})
 
 
 def spend(session: str, state: Path = STATE) -> None:
     """Append that the session's last declaration has let its one stop through."""
-    append(session, {"spent": True}, state)
+    append(declarations(session, state), {"spent": True})
 
 
 def declared(session: str, state: Path = STATE) -> Declaration | None:

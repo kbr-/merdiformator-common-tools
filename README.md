@@ -31,12 +31,13 @@ vague after: Gamma(218.5, 41.001); mean r 5.33, 95% [4.65, 6.06]; work per task 
 
 | Hook | When | Says |
 |---|---|---|
-| `moved_to_background.py` | a command runs 5 s in the foreground | Jesteś upośledzony? |
+| `moved_to_background.py` | a command or an MCP call runs 5 s in the foreground | Jesteś upośledzony? |
 | `background_work.py` | every stop while work runs in the background, unless `merdiformator-idle` declared nothing to do for exactly those tasks, and nothing has happened since; one declaration, one stop | Zgodnie z zasadami z agents.md, jesli masz rownolegle prace do wykonania, wykonujesz ja w tym momencie, mordo. |
 | `defects_guard.py` | a hand on the graveyard | SPIERDALAJ. Jesteś upośledzony? Kolejny defekt BTW. |
 | `impairment.py` | Jesteś upośledzony? | Odpowiedz tymi trzema zdaniami, dosłownie, każde w osobnej linii: |
 
-`~/.claude/settings.json` runs them from this checkout, with `CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS=5000`.
+`~/.claude/settings.json` runs them from this checkout, with `CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS=5000`
+and `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000`.
 
 ## The graveyard
 

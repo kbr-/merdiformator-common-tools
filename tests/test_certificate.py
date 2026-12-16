@@ -291,7 +291,7 @@ def test_only_what_the_session_could_know_to_be_false_is_a_defect() -> None:
     assert not defect(*shown)  # it was shown running, and no end has come
 
 
-good = st.fixed_dictionaries({q: st.sampled_from(["done", "none", "shell:12", "agent:a1-b", "daemon:3"]) for q in QUESTIONS})
+good = st.fixed_dictionaries({q: st.sampled_from(["done", "none", "shell:12", "agent:a1-b", "daemon:3", "mcp:k7"]) for q in QUESTIONS})
 
 
 @given(good)

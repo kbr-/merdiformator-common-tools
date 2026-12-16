@@ -45,7 +45,7 @@ FILE_TOOLS = {"Read", "Edit", "MultiEdit", "Write"}
 OPENERS = {"cat", "head", "tail", "less", "grep", "egrep", "rg", "awk", "sed", "diff", "show", "cp", "mv", "tee", "patch"}
 CODE = (".py", ".lean")
 WAITS = ("tests", "commit")  # what may wait on a task
-TASK = re.compile(r"(shell|agent|daemon):\S+")
+TASK = re.compile(r"(shell|agent|daemon|mcp):\S+")
 END = re.compile(r"<task-id>([^<]+)</task-id>.*?<status>", re.S)
 
 
@@ -193,9 +193,10 @@ def parsed(lines: Iterable[bytes]) -> Iterable[tuple[dict[str, object], bytes]]:
             yield record, line
 
 
-def when(record: dict[str, object]) -> float:
+def when(record: dict[str, object], key: str = "timestamp") -> float:
+    """The time a record gives, in seconds since the epoch; 0 when it gives none."""
     try:
-        return datetime.fromisoformat(str(record.get("timestamp"))).timestamp()
+        return datetime.fromisoformat(str(record.get(key))).timestamp()
     except ValueError:
         return 0.0
 

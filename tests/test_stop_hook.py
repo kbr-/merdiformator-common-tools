@@ -1,6 +1,7 @@
 """The stop hook that keeps the session working while its tasks are in flight, and its declarations."""
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -164,6 +165,59 @@ def test_the_command_is_found_in_the_line_of_a_tool_shell(tmp_path: Path) -> Non
     line = ("/bin/bash -c source /h/.claude/shell-snapshots/snapshot-bash-1-x.sh 2>/dev/null || true && "
             "{ 'eval' 'case x in esac'; } && eval 'echo '\"'\"'a b'\"'\"' | cat' && pwd -P >| /tmp/claude-1-cwd")
     assert hook.command_of(line) == "'echo 'a b' | cat'"
+
+
+def record(at: float, **fields: object) -> bytes:
+    return json.dumps({"timestamp": datetime.fromtimestamp(at, timezone.utc).isoformat(), **fields}).encode()
+
+
+def test_mcp_tasks_are_in_flight_until_their_end(tmp_path: Path) -> None:
+    def ended(task: str, at: float) -> bytes:
+        return record(at, type="queue-operation", operation="enqueue",
+                      content=f"<task-notification>\n<task-id>{task}</task-id>\n<status>completed</status>")
+
+    def read(*records: bytes, last: int = 0) -> Iterator[bytes]:
+        """The records from the last back; reading past record ``last`` fails."""
+        for i in range(len(records) - 1, -1, -1):
+            assert i >= last, f"read record {i}"
+            yield records[i]
+    assert hook.mcp_tasks("s", read(b"", last=1), None, tmp_path) == set()  # none noted: nothing is read
+    before = time.time()
+    hook.note_mcp_task("s", "k1", tmp_path)
+    hook.note_mcp_task("s", "k2", tmp_path)
+    old = [record(before - 9, type="user"), record(before - 8, type="user")]
+    later = [b'{"type": "mode"}', record(time.time() + 1, type="user", message={"content": "k1 k2"})]
+    assert hook.mcp_tasks("s", read(*old, *later, last=1), None, tmp_path) == {"mcp:k1", "mcp:k2"}
+    assert hook.mcp_tasks("other", read(), None, tmp_path) == set()
+    assert hook.mcp_tasks("s", read(*old), time.time() + 1, tmp_path) == set()  # of a process that is gone
+    late = [*old, *later, ended("k1", time.time() + 2), record(time.time() + 2, type="user")]  # more after the end
+    assert hook.mcp_tasks("s", read(*late, last=1), None, tmp_path) == {"mcp:k2"}
+    assert hook.mcp_tasks("s", read(*old, *later, last=1), None, tmp_path) == {"mcp:k2"}  # its end is noted
+    # As TaskStop of Claude Code 2.1.350 says it of an MCP task.
+    said = json.dumps({"message": "Task k2 (“slow/wait”) is stopped. Cancellations are fire and forget.", "task_id": "k2"}, ensure_ascii=False)
+    other = record(time.time() + 3, type="user", message={"content": [{"type": "tool_result", "content": said.replace("k2", "k22")}]})
+    assert hook.mcp_tasks("s", read(*late, other, last=1), None, tmp_path) == {"mcp:k2"}
+    stopped = record(time.time() + 3, type="user", message={"content": [{"type": "tool_result", "content": said}]})
+    assert hook.mcp_tasks("s", read(*late, stopped, last=len(late)), None, tmp_path) == set()
+
+
+def test_the_end_of_an_mcp_task_is_found_before_the_note_of_another(tmp_path: Path) -> None:
+    notes = tmp_path / "mcp" / "s.jsonl"
+    notes.parent.mkdir()
+    notes.write_text("".join(json.dumps({"at": json.loads(record(at))["timestamp"], "task": task}) + "\n"
+                             for at, task in ((100, "k1"), (200, "k2"))))
+    end = record(150, content="<task-notification><task-id>k1</task-id><status>completed</status>")
+    records = [record(90), record(110), end, record(190), record(210)]
+    assert hook.mcp_tasks("s", reversed(records), None, tmp_path) == {"mcp:k2"}
+
+
+def test_a_stop_is_blocked_while_an_mcp_task_runs(tmp_path: Path) -> None:
+    transcript = tmp_path / "t.jsonl"
+    transcript.write_text(json.dumps({"type": "mode"}) + "\n")
+    stop: dict[str, object] = {"session_id": "s", "transcript_path": str(transcript)}
+    assert run_hook(stop, tmp_path) == ""
+    hook.note_mcp_task("s", "k70va9x2b", tmp_path / "state")
+    assert "mcp:k70va9x2b" in json.loads(run_hook(stop, tmp_path))["reason"]
 
 
 AGENT = "acdb38258c34edbfd"
