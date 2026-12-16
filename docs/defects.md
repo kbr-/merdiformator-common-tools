@@ -883,3 +883,7 @@ What went right, kept to be done again.
   source's back of the head is a dark silhouette against the light; it looks pasted in. Seen at
   frames 180, 230, 275 beside the source. Check: the head's brightness beside the source's dark head
   at full size.
+
+- [D-0088] faceswap-tooling; result; open: Head swap, the shot from behind with Wan (same test): a
+  white object by the neck at frame 275, not in the source. Check: the neck and collar at full size,
+  frame by frame where the head turns.
