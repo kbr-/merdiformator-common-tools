@@ -126,6 +126,10 @@ others at every review.
   foreground command after reading a log. The written check did not change the next command: a
   hook that moves a slow command to the background is what catches it.
 
+- [D-0001] Stopped with parallel work left (2026-12-16 16:43): the stop hook blocked the stop, and
+  the agent then found work to do in parallel and did it, so the stop was a stop with work left.
+  Fixed: the stop hook blocked the stop and the work was done
+
 ### merdiformator-common-tools
 
 - A measure nobody asked for, invented and then reported as the answer. Asked whether the agent is
