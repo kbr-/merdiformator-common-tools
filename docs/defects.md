@@ -138,6 +138,15 @@ others at every review.
   P(r >= 1), where the loop does not close: the point where the series has no sum, not a threshold
   of the agent's choosing. The Beta-Binomial model and its threshold are gone.
 
+- Untested glue failing on the real run. Seen: the Wan stage joined Wan's keypoints with `+`,
+  taking them for lists; they are numpy arrays (20 and 69 rows), and the run died after its
+  preprocessing, 12 minutes of GPU queue lost (faceswap-tooling, inside/wan_replace.py, the pose
+  box replacing rembg's matte). Cause: the pure function had properties; the code feeding it the
+  other library's output had none, and the output's type was assumed. Status: fixed by
+  np.concatenate; the run with the pose box is going. Check: a value from another library is read
+  once for its real type and shape before code is written on it, and the glue gets a test on that
+  real output.
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
