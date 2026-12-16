@@ -274,6 +274,10 @@ others at every review.
   graveyard of the agent's errors, never corrected, only added to. Check: a mistake in the log is
   logged as a new entry, never fixed in place.
 
+- [D-0033] merdiformator-defects fix moved an entry from Open to Fixed and wrote a note into it,
+  changing the log in place, though the log is append-only (D-0030 was so moved). Check: every write
+  of the CLI only appends; the old log is a prefix of the new one, checked in the code.
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
