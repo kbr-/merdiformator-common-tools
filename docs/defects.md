@@ -576,3 +576,8 @@ What went right, kept to be done again.
   and the guard takes do for the program, not in its list of readers. Shell keywords (do, then,
   else, while, if, for, !) are not skipped. The entry stays (append-only); this one says it was a
   false positive.
+
+- [D-0042] merdiformator-common-tools; result; open: The defects guard denied a plain grep and
+  recorded it as D-0040: it cuts a command at every | even inside quotes, so an alternation in a
+  quoted regex (D-0023|D-0031) became pieces whose first word was taken for a program. The cutting
+  ignores shell quoting. The entry stays (append-only); this one says it was a false positive.
