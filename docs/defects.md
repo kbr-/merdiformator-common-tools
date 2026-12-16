@@ -1408,3 +1408,7 @@ What went right, kept to be done again.
 - [D-0180] merdiformator-common-tools; reasoning; open: The replay handed the checker at most the
   6000 records before each declaration, a number from nowhere, not told to the user: had a turn been
   longer, the result would have been of a cut transcript.
+
+- [D-0181] merdiformator-common-tools; reasoning; open: Told the user "87 of 87 real declarations":
+  the replay counted every short command that named merdiformator-idle, calls without a certificate
+  and prose ones included. Check: a number is given with what was counted.
