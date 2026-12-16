@@ -1572,3 +1572,5 @@ What went right, kept to be done again.
 - [D-0206] merdiformator-common-tools; result; open: The tests of the MCP tasks did not cover two
   tasks noted at different times with the end of the first before the note of the second: a version
   that read back only to the later note passed them. Found by a broken version, before any commit.
+
+- [F-0054] fixes D-0204: the case added, 38ef984
