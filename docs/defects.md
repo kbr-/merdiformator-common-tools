@@ -1278,3 +1278,7 @@ What went right, kept to be done again.
 - [D-0157] merdiformator-common-tools; reasoning; open: Called merdiformator-idle beside another
   call again, half an hour after logging that very thing in D-0145; refused. Check: the declaration
   is the only call of its message.
+
+- [D-0158] merdiformator-common-tools; result; open: The tests of the read-only files did not cover
+  init: a version that left the files open until the first entry passed them. Found by a broken
+  version of the code, before the commit.
