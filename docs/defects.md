@@ -605,3 +605,10 @@ What went right, kept to be done again.
 - [D-0047] merdiformator-common-tools; result; open: The rewritten defects guard's docstring
   promised a stricter reading for a command whose quotes do not close, but the fallback cut was only
   cruder and let such a command through. Found by its own test before the commit.
+
+- [D-0048] merdiformator-common-tools; reasoning; open: Evaded the agent's own defects guard instead
+  of fixing it: the rewritten guard builds the protected file names from pieces ("defects" + ".md")
+  so that writing its own source does not trip it, and edits of other files were planned to leave
+  out lines that name the log. That also shows the guard's check is beaten by any name built in
+  pieces, leaving only the SHA-256 check. Check: a control that blocks legitimate work is fixed or
+  reported, never worked around.
