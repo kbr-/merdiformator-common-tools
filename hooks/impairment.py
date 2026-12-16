@@ -1,8 +1,9 @@
-"""Claude Code hook: when "Jesteś upośledzony?" reaches the agent, the answer from the rework model reaches the user.
+"""Claude Code hook: when "Jesteś upośledzony?" reaches the agent, it asks the agent to answer the user.
 
-What code can guarantee (docs/guarantees.md) is done by code: every output of this hook carries the
-sentence "Mam X% pewności, że jestem upośledzony." as a ``systemMessage``, which Claude Code shows
-the user whatever the model does. The model is also told to say it, and the stop is checked after:
+The agent is asked to write, in its own message to the user, "Mam X% pewności, że jestem
+upośledzony." with the rework model's figure; only the model writes its messages, so code asks and
+then checks the stop (a hook's systemMessage would show as a note from the hook, not as the agent's
+answer):
 
 - UserPromptSubmit: the prompt is the question: the instruction goes in as context.
 - PostToolUse: the transcript is read back from its end (at most ``LOOKBACK`` records, and never
@@ -19,7 +20,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from merdiformator_tools.defects import Counters, answer_line, current, default_paths  # noqa: E402
+from merdiformator_tools.defects import Counters, current, default_paths  # noqa: E402
 from merdiformator_tools.impairment import MARK, answered, asks, instruction  # noqa: E402
 from merdiformator_tools.transcript import backwards, incoming_text  # noqa: E402
 
@@ -66,12 +67,11 @@ def pending(transcript: Path) -> tuple[bool, bool, bool]:
 
 def answer(hook_input: dict[str, object], counters: Counters) -> dict[str, object] | None:
     event = hook_input.get("hook_event_name")
-    shown = answer_line(counters)
     if event == "UserPromptSubmit":
         prompt = hook_input.get("prompt")
         if isinstance(prompt, str) and asks(prompt):
-            return {"systemMessage": shown, "hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
-                                                                   "additionalContext": instruction(counters)}}
+            return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
+                                           "additionalContext": instruction(counters)}}
         return None
     transcript = hook_input.get("transcript_path")
     if event not in ("PostToolUse", "Stop") or not isinstance(transcript, str):
@@ -82,10 +82,9 @@ def answer(hook_input: dict[str, object], counters: Counters) -> dict[str, objec
             return None  # the final message says it; the transcript may not hold it yet
     question, told, blocked = pending(Path(transcript))
     if event == "PostToolUse" and question and not told:
-        return {"systemMessage": shown, "hookSpecificOutput": {"hookEventName": "PostToolUse",
-                                                               "additionalContext": instruction(counters)}}
+        return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": instruction(counters)}}
     if event == "Stop" and question and not blocked:
-        return {"systemMessage": shown, "decision": "block", "reason": instruction(counters)}
+        return {"decision": "block", "reason": instruction(counters)}
     return None
 
 

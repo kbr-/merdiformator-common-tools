@@ -14,7 +14,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from merdiformator_tools.defects import answer_line, current, default_paths  # noqa: E402
+from merdiformator_tools.defects import current, default_paths  # noqa: E402
 from merdiformator_tools.impairment import asks, instruction  # noqa: E402
 
 MESSAGE = "Jesteś upośledzony?"
@@ -42,8 +42,7 @@ def with_answer(output: dict[str, dict[str, str]]) -> dict[str, object]:
         counters = current(default_paths())
     except (OSError, ValueError, KeyError):
         return dict(output)
-    return {"systemMessage": answer_line(counters),
-            "hookSpecificOutput": {"hookEventName": "PostToolUse",
+    return {"hookSpecificOutput": {"hookEventName": "PostToolUse",
                                    "additionalContext": f"{context} {instruction(counters)}"}}
 
 

@@ -15,7 +15,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from merdiformator_tools.defects import Inconsistent, add, answer_line, current, default_paths, problems  # noqa: E402
+from merdiformator_tools.defects import Inconsistent, add, current, default_paths, problems  # noqa: E402
 from merdiformator_tools.guard import violation  # noqa: E402
 from merdiformator_tools.impairment import instruction  # noqa: E402
 
@@ -56,7 +56,6 @@ def main() -> None:
         try:
             counters = current(paths)
             reason += " " + instruction(counters)
-            output["systemMessage"] = answer_line(counters)
         except (OSError, ValueError, KeyError):
             pass
         output["hookSpecificOutput"] = {"hookEventName": "PreToolUse", "permissionDecision": "deny",
@@ -74,7 +73,6 @@ def main() -> None:
         try:
             counters = current(paths)
             message += " " + instruction(counters)
-            after["systemMessage"] = answer_line(counters)
         except (OSError, ValueError, KeyError):
             pass
         after["hookSpecificOutput"] = {"hookEventName": "PostToolUse", "additionalContext": message}

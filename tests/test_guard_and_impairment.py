@@ -95,7 +95,7 @@ def test_a_prompt_with_the_question_gets_the_answer(tmp_path: Path) -> None:
                                                  "prompt": "jestes uposledzony?"}, tmp_path))
     context = out["hookSpecificOutput"]["additionalContext"]
     assert context == instruction(current(paths)) and "Mam " in context and MARK in context
-    assert out["systemMessage"] == answer_line(current(paths))
+    assert "systemMessage" not in out  # the agent answers; a hook note is not its answer
     assert run_hook("impairment.py", {"hook_event_name": "UserPromptSubmit", "prompt": "hej"}, tmp_path) == ""
 
 
@@ -126,10 +126,10 @@ def test_a_question_from_a_hook_or_during_the_turn_is_answered(tmp_path: Path) -
 
     for asked in (hook_said, queued):
         after = run("PostToolUse", asked, tool_said)
-        assert after is not None and after["systemMessage"] == shown  # shown to the user by code
+        assert after is not None and "systemMessage" not in after and shown in json.dumps(after, ensure_ascii=False)
         assert run("PostToolUse", asked, told) is None  # told once already
         stop = run("Stop", asked, told, other)
-        assert stop is not None and stop["decision"] == "block" and stop["systemMessage"] == shown
+        assert stop is not None and stop["decision"] == "block" and "systemMessage" not in stop
         assert run("Stop", asked, told, other, blocked, other) is None  # blocked once: no loop
         assert run("Stop", asked, told, spoke) is None  # the agent said it
         assert run("PostToolUse", asked, spoke) is None
@@ -147,7 +147,7 @@ def test_the_guard_denies_records_and_answers(tmp_path: Path) -> None:
     assert "merdiformator-defects add" in out["permissionDecisionReason"] and "Zapisane jako D-0001" in out[
         "permissionDecisionReason"] and MARK in out["permissionDecisionReason"]
     assert current(paths).breaks == 9 and "[D-0001]" in paths.log.read_text()
-    assert json.loads(run_hook("defects_guard.py", call, tmp_path))["systemMessage"].startswith("Mam ")
+    assert "systemMessage" not in json.loads(run_hook("defects_guard.py", call, tmp_path))
     ok = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": f"cat {paths.log}"}}
     assert run_hook("defects_guard.py", ok, tmp_path) == ""
 
