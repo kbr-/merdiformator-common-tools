@@ -546,3 +546,9 @@ What went right, kept to be done again.
 - 🏆 After a sharp correction, went straight back to the open work instead of more words: read
   the running job's state (segment 1 of 3, step 2 of 4, 40 s a step) and gave the time it ends.
   What made it useful: a fact read from the run, and the next thing the user needs, nothing else.
+
+## Appended (append-only, oldest first)
+
+- [D-0037] merdiformator-common-tools; reasoning; fixed: A script replacing the placement tests died
+  on a stray second cut() call looking for a marker that was not there, before it wrote anything.
+  Fixed: the stray call removed; the script rerun
