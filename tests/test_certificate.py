@@ -105,8 +105,8 @@ steps = st.lists(st.one_of(
 @given(steps, st.fixed_dictionaries({q: st.sampled_from(["done", "none", "shell:1", "shell:2"]) for q in QUESTIONS}))
 def test_each_error_is_found_exactly_when_it_is_there(drawn: list[tuple[str, object]], answers: dict[str, str]) -> None:
     """Over any turn: ``done`` needs its work since the user's last message and after the last change
-    it is about; ``none`` is false of the session's own changes since then; documentation and the diff
-    wait on nothing, the rest on a task in flight; every ended task must have been delivered."""
+    it is about; ``none`` is false of the session's own changes since then; tests and the commit may
+    wait on a task in flight, the rest on nothing; every ended task must have been delivered."""
     records, done, pending = [human(), call("c", "ls"), result("c")], dict[str, int](), list[str]()
     files, mine = dict[str, float](), dict[str, float]()
     for n, (kind, what) in enumerate(drawn):
@@ -139,7 +139,7 @@ def test_each_error_is_found_exactly_when_it_is_there(drawn: list[tuple[str, obj
             expected.add(("Brak śladu", q))
         elif a == "done" and any(at > done[q] for at in about[q]):
             expected.add(("Ślad sprzed zmiany", q))
-        elif a.startswith("shell") and q in ("docs", "diff"):
+        elif a.startswith("shell") and q in ("docs", "diff", "defects"):
             expected.add(("Na to się nie czeka", q))
         elif a == "shell:2":
             expected.add(("Zadanie nie trwa", q))
@@ -341,25 +341,25 @@ def test_declared_through_the_program_and_let_through_by_the_hook(tmp_path: Path
                               input=json.dumps({"session_id": session, "transcript_path": str(transcript)}),
                               capture_output=True).stdout
 
-    certificate = [f"{q}=none" for q in QUESTIONS[:-1]]
+    certificate = [f"{q}=none" for q in QUESTIONS if q != "commit"]
     assert "block" in stop()
     prose = run("c1", "czekam na build")
     assert prose.returncode == 1 and "SPIERDALAJ. To nie jest certyfikat" in prose.stderr
-    untrue = run("c2", *certificate, "defects=daemon:b0")
+    untrue = run("c2", *certificate, "commit=daemon:b0")
     assert "SPIERDALAJ. Zadanie nie trwa" in untrue.stderr and "Zapisane jako" in untrue.stderr
-    assert "defects waits on daemon:b0" in tools.log.read_text()
+    assert "commit waits on daemon:b0" in tools.log.read_text()
     log = tools.log.read_text()
-    assert "SPIERDALAJ. Brak śladu" in run("c3", *certificate, "defects=done").stderr
+    assert "SPIERDALAJ. Brak śladu" in run("c3", *certificate, "commit=done").stderr
     assert tools.log.read_text() == log  # no trace is no proof of a falsehood
     assert "block" in stop()
-    good = run("c4", *certificate, "defects=daemon:b1")
+    good = run("c4", *certificate, "commit=daemon:b1")
     assert good.returncode == 0 and "declared for" in good.stdout, good.stderr
     assert stop() == ""
     assert "block" in stop()  # spent
-    run("c5", *certificate, "defects=daemon:b1")
+    run("c5", *certificate, "commit=daemon:b1")
     records += [call("c6", "ls"), result("c6")]
     assert "nieważna" in stop()
     (checkout / "work.py").write_text("x = 1")
     records += [call("c7", "sed -i s/1/2/ work.py"), result("c7")]
-    hidden = run("c8", *certificate, "defects=none").stderr
+    hidden = run("c8", *certificate, "commit=none").stderr
     assert hidden.count("SPIERDALAJ. Nieprawda, że nie dotyczy") == 4 and "work.py" in tools.log.read_text()

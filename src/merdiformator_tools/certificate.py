@@ -2,7 +2,7 @@
 check that looks for the errors of ``docs/claims.md`` in it.
 
 An answer is ``done``, ``none`` (does not apply) or the id of a task in flight that the work waits
-on; documentation and the reading of the diff wait on nothing. The session gives only these; what can
+on; documentation, the reading of the diff and the logging of defects wait on nothing. The session gives only these; what can
 be read off is read off: the tasks and the uncommitted files (``dirty``) from the machine, what the
 session has seen from its transcript (``look``). Whether work really has to wait is not judged.
 
@@ -38,7 +38,7 @@ FILE_TOOLS = {"Read", "Edit", "MultiEdit", "Write"}
 # Programs that read or change the files they are given.
 OPENERS = {"cat", "head", "tail", "less", "grep", "egrep", "rg", "awk", "sed", "diff", "show", "cp", "mv", "tee", "patch"}
 CODE = (".py", ".lean")
-WAITS = ("tests", "commit", "defects")  # what may wait on a task
+WAITS = ("tests", "commit")  # what may wait on a task
 TASK = re.compile(r"(shell|agent|daemon):\S+")
 END = re.compile(r"<task-id>([^<]+)</task-id>.*?<status>", re.S)
 

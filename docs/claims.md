@@ -104,7 +104,7 @@ errors, by the code, under A1 of `guarantees.md`:
   that kind, ended, since the user's last message and after the last uncommitted change it is about;
   for docs, one that reads or changes a `.md` file. `none` is false of the session's own uncommitted
   changes, and recorded as a defect.
-- 4: docs and diff wait on nothing, so d could not have been left for the frames. For the others the
+- 4: docs, diff and defects wait on nothing, so d could not have been left for the frames. For the others the
   task named must be in flight. That the work needs it is not checked.
 - 5: a task that ends, or a call made, after the declaration makes it void.
 

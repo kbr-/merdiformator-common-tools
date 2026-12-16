@@ -6,7 +6,7 @@ Stan: zbudowane (`merdiformator_tools.certificate`). Podstawa: D-0102 i `docs/cl
 
 ## Jak to wygląda
 - `merdiformator-idle docs=done tests=done diff=done commit=shell:90739 defects=none`
-- Każde z pięciu pytań musi dostać odpowiedź: `done`, `none` (nie dotyczy) albo, dla `tests`, `commit` i `defects`, id trwającego zadania. Dokumentacja i przegląd diffa na nic nie czekają.
+- Każde z pięciu pytań musi dostać odpowiedź: `done`, `none` (nie dotyczy) albo, dla `tests` i `commit`, id trwającego zadania. Dokumentacja, przegląd diffa i logowanie defektów na nic nie czekają.
 - Wolny tekst powodu znika: nikt go nie sprawdza, a to w nim było „testy kończą się w tle”.
 
 ## Co sprawdza checker
