@@ -788,3 +788,7 @@ What went right, kept to be done again.
   asked not to round, the agent offered only ways to print decimals (shortest float, arbitrary
   precision with bounds) and asked the user to pick one, when the exact answer needs no decimal at
   all: 1 − P(a, x) with a and x exact fractions.
+
+- [D-0076] merdiformator-common-tools; reasoning; open: Chained a commit and push after the tests
+  with a check that passes a failing run: grep -q ' passed' matches "1 failed, 127 passed"; the
+  chain also held a meaningless piece (! timeout 1 true | grep -q x). Stopped before it committed.
