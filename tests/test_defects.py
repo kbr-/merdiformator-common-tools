@@ -14,7 +14,7 @@ import subprocess
 from hypothesis import given, settings, strategies as st
 import pytest
 
-from merdiformator_tools.defects import (APPENDED, Counters, Inconsistent, Paths, add, answer_line, closed_form_q, current, deliver, doubt, exact, fix, impairment, init, problems, q_digits, render, rendered)
+from merdiformator_tools.defects import (APPENDED, README_LAGS, Counters, Inconsistent, Paths, add, answer_line, closed_form_q, current, deliver, doubt, exact, fix, impairment, init, problems, q_digits, render, rendered)
 
 LOG = """# Defects log
 
@@ -278,4 +278,12 @@ def test_a_hand_edit_inside_a_block_is_found(tmp_path: Path) -> None:
     assert any("README" in problem for problem in problems(paths))
     paths.readme.write_text(paths.readme.read_text().replace("Some prose", "Other prose"))  # outside: fine
     render(paths)
+    assert problems(paths) == []
+
+
+def test_a_lagging_readme_does_not_block_a_change_and_is_cured_by_it(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text(README)
+    paths = started(tmp_path)
+    assert problems(paths) == [README_LAGS] and problems(paths, readme=False) == []
+    add(paths, "r", "Logged while the README lagged.")
     assert problems(paths) == []

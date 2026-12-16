@@ -160,8 +160,12 @@ def rendered(readme: str, counters: Counters) -> str:
     return GENERATED.sub(lambda m: m.group(1) + block(m.group(2), counters) + m.group(4), readme)
 
 
-def problems(paths: Paths) -> list[str]:
-    """What disagrees between the log, the ledger and the counters (none: they agree)."""
+README_LAGS = "the README's generated blocks disagree with the counters (rewrite them: merdiformator-defects render)"
+
+
+def problems(paths: Paths, readme: bool = True) -> list[str]:
+    """What disagrees between the log, the ledger and the counters, and with ``readme`` the README's
+    generated blocks (none: they agree)."""
     try:
         counters = Counters.from_json(paths.counters.read_text())
     except (OSError, ValueError, KeyError, TypeError) as error:
@@ -175,9 +179,8 @@ def problems(paths: Paths) -> list[str]:
         found.append(f"the log's ids {sorted(ids)} are not 1..{counters.next_id - 1}, each once")
     if counters.breaks - counters.seed_breaks != counters.next_id - 1:
         found.append(f"breaks {counters.breaks} - seed {counters.seed_breaks} != ids {counters.next_id - 1}")
-    readme = read_text(paths.readme)
-    if GENERATED.search(readme) and rendered(readme, counters) != readme:
-        found.append("the README's generated blocks disagree with the counters (rewrite them: merdiformator-defects render)")
+    if readme and GENERATED.search(text := read_text(paths.readme)) and rendered(text, counters) != text:
+        found.append(README_LAGS)
     entries = [line for line in read_text(paths.ledger).splitlines() if line.strip()]
     if counters.deliveries - counters.seed_deliveries != len(entries):
         found.append(f"deliveries {counters.deliveries} - seed {counters.seed_deliveries} != "
@@ -240,7 +243,7 @@ def change(paths: Paths, edit: Callable[[str, Counters], tuple[str, Counters, st
            message: Callable[[str], str] = lambda result: result) -> str:
     """Under the lock: refuse if anything disagrees, apply ``edit``, write both files atomically, commit."""
     with locked(paths):
-        found = problems(paths)
+        found = problems(paths, readme=False)  # a lagging README is rewritten by this very change
         if found:
             raise Inconsistent("; ".join(found))
         log = read_text(paths.log)

@@ -15,7 +15,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from merdiformator_tools.defects import Inconsistent, add, current, default_paths, problems  # noqa: E402
+from merdiformator_tools.defects import README_LAGS, Inconsistent, add, current, default_paths, problems  # noqa: E402
 from merdiformator_tools.guard import violation  # noqa: E402
 from merdiformator_tools.impairment import instruction  # noqa: E402
 
@@ -64,6 +64,10 @@ def main() -> None:
     elif event == "PostToolUse":
         found = problems(paths)
         if not found:
+            return
+        if found == [README_LAGS]:
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext":
+                  f"The README's generated blocks lag the counters: `{CLI} render`."}}, ensure_ascii=False))
             return
         files = " ".join(str(p.relative_to(paths.root)) for p in paths.protected())
         message = (f"{SCOLD} Dziennik defektów albo liczniki zmieniono z pominięciem CLI: {'; '.join(found)}. "
