@@ -710,3 +710,9 @@ What went right, kept to be done again.
   the editor probe and the test runs): the README did not yet list editor-probe, and that did not
   wait on either run.
   Fixed: the stop hook blocked the stop; the README line was written then
+
+- [D-0064] merdiformator-common-tools; result; open: The editor probe typed its request into the
+  Claude Code session but never sent it: tmux send-keys gave the text and Enter in one call, the
+  Enter was taken in with the pasted text, and the request sat in the input box; the probe then
+  reported "no editor called", which reads as an answer but answers nothing, since the Write call
+  never ran. editor-probe carried the same flaw.
