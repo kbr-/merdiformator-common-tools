@@ -877,3 +877,9 @@ What went right, kept to be done again.
   went on: its impairment row still promised "Mam X% pewności, że jestem upośledzony." after the
   answer became the definitions and 1 − q, and its answer and stats snapshots stayed at n := 91 and
   66 breaks in 22 deliveries; nothing updated it with the changes it describes.
+
+- [D-0087] faceswap-tooling; result; open: Head swap, the shot from behind with Wan (test on frames
+  171-278 of the 18:20 build): the head is lit as if from the front, grey and bright, where the
+  source's back of the head is a dark silhouette against the light; it looks pasted in. Seen at
+  frames 180, 230, 275 beside the source. Check: the head's brightness beside the source's dark head
+  at full size.
