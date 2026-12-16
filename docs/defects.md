@@ -1159,3 +1159,8 @@ What went right, kept to be done again.
   in 210). Check: the collected background itself, brightened, before any layer goes over it.
   Fixed: the hole is grown 51 px over the rim the old hair darkens, and filled from above the
   shoulders only; seen on the collected background of the Richmond clip
+
+- [D-0135] faceswap-tooling; result; fixed: compose_behind.py ran out of GPU memory: it held the
+  matting model while LaMa ran, against the rule of one stage of models at a time. Check: in a stage
+  with two models, the first is freed before the second loads.
+  Fixed: the mattes are all made first and their model freed, then LaMa is loaded
