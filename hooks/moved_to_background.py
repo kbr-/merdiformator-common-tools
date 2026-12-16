@@ -9,7 +9,13 @@ model already knows it chose the background, so it gets nothing.
 """
 
 import json
+from pathlib import Path
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from merdiformator_tools.defects import current, default_paths  # noqa: E402
+from merdiformator_tools.impairment import asks, instruction  # noqa: E402
 
 MESSAGE = "Jesteś upośledzony?"
 
@@ -27,11 +33,23 @@ def answer(hook_input: dict[str, object]) -> dict[str, dict[str, str]] | None:
     return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": MESSAGE}}
 
 
+def with_answer(output: dict[str, dict[str, str]]) -> dict[str, dict[str, str]]:
+    """MESSAGE asks "Jesteś upośledzony?": the answer's instruction from the rework model goes with it."""
+    context = output["hookSpecificOutput"]["additionalContext"]
+    if not asks(context):
+        return output
+    try:
+        extra = instruction(current(default_paths()))
+    except (OSError, ValueError, KeyError):
+        return output
+    return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": f"{context} {extra}"}}
+
+
 def main() -> None:
     hook_input = json.loads(sys.stdin.read() or "{}")
     output = answer(hook_input if isinstance(hook_input, dict) else {})
     if output is not None:
-        print(json.dumps(output))
+        print(json.dumps(with_answer(output), ensure_ascii=False))
 
 
 if __name__ == "__main__":

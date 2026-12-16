@@ -2,11 +2,15 @@
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 from types import ModuleType
 
 from hypothesis import given, strategies as st
+
+from merdiformator_tools.defects import Paths, current, init
+from merdiformator_tools.impairment import instruction
 
 HOOK = Path(__file__).resolve().parents[1] / "hooks" / "moved_to_background.py"
 
@@ -53,11 +57,18 @@ def test_moved_by_hand_without_a_timeout_also_counts() -> None:
     assert hook.answer(event("Bash", {"command": "sleep 30"}, response)) == EXPECTED
 
 
-def test_run_as_claude_code_runs_it() -> None:
+def test_run_as_claude_code_runs_it(tmp_path: Path) -> None:
     def run(stdin: str) -> str:
         return subprocess.run(["python3", "-I", str(HOOK)], input=stdin, capture_output=True, text=True,
-                              check=True).stdout
+                              check=True, env=dict(os.environ, MERDIFORMATOR_TOOLS_ROOT=str(tmp_path))).stdout
 
-    assert json.loads(run(json.dumps(event("Bash", {"command": "sleep 30"}, MOVED)))) == EXPECTED
+    moved = json.dumps(event("Bash", {"command": "sleep 30"}, MOVED))
+    assert json.loads(run(moved)) == EXPECTED  # no counters: the message alone
     assert run(json.dumps(event("Bash", {"command": "true"}, FINISHED))) == ""
     assert run("") == ""
+    paths = Paths(tmp_path)
+    paths.log.parent.mkdir(parents=True)
+    paths.log.write_text("# Defects log\n")
+    init(paths, 15, 8, "a tally")
+    context = json.loads(run(moved))["hookSpecificOutput"]["additionalContext"]
+    assert context == f"{hook.MESSAGE} {instruction(current(paths))}"  # the question carries its answer

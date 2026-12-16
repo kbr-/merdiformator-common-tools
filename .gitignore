@@ -3,3 +3,6 @@ __pycache__/
 .mypy_cache/
 .pytest_cache/
 .hypothesis/
+data/.lock
+data/.*.tmp*
+docs/.defects.md.*

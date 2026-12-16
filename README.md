@@ -27,8 +27,26 @@ Tools shared by all projects.
     "timeout": 10 } ] } ] }
   ```
 
+- `hooks/defects_guard.py`: a `PreToolUse` and `PostToolUse` hook. A tool call that would change the
+  defects log or its counters around `merdiformator-defects` (Write or Edit on them, a Bash command
+  that names them other than to read them) is denied with "SPIERDALAJ. Jesteś upośledzony? Kolejny
+  defekt BTW.", recorded as a defect through the CLI, and sent to the CLI; after every tool, the
+  log, the ledger and the counters must agree, or the agent is told to restore them from git.
+- `hooks/impairment.py`: a `UserPromptSubmit`, `PostToolUse` and `Stop` hook. When "Jesteś
+  upośledzony?" reaches the agent (from the user, during a turn or not, or from any hook; typos,
+  case and Polish marks aside), the agent is told the rework model's figure on the counters
+  (criterion rounds 2, prior Gamma(0.5, 0.001)) and to answer "Mam X% pewności, że jestem
+  upośledzony."
+
 ## Programs
 
+- `uv run --project ~/dev/merdiformator-common-tools merdiformator-defects COMMAND`: the only way to
+  change the global defects log (`docs/defects.md`) and the counters of the rework model
+  (`data/counters.json`, `data/deliveries.log`). `add --repo REPO [--reasoning] [--fixed NOTE]
+  TEXT` records a defect (breaks + 1), `fix ID NOTE` moves an open one under Fixed, `deliver TEXT`
+  counts work handed over as done (deliveries + 1), `stats` and `answer` run the model on the
+  counters, `check` says whether the log, the ledger and the counters agree. Every change runs under
+  a lock, writes each file atomically and commits exactly these files.
 - `uv run defect-posterior --deliveries N --breaks K [--prior NAME=SHAPE,RATE ...] [--level L]
   [--rounds R] [--tail-rounds M]`:
   a model of the rework loop. The agent delivers but breaks things on the way; each break costs a
