@@ -16,9 +16,10 @@ Tools shared by all projects.
     "timeout": 10 } ] } ] }
   ```
 
-- `hooks/background_work.py`: a Claude Code `Stop` hook. While a background task of the session
-  still runs, it blocks the stop once, with a reminder to do the parallel work now; a stop right
-  after that goes through. `~/.claude/settings.json` runs it from this checkout:
+- `hooks/background_work.py`: a Claude Code `Stop` hook. While a task of the session is still in
+  flight in the background (a command, a Monitor, an agent; in an ordinary or a daemon session), it
+  blocks the stop once, with a reminder to do the parallel work now; a stop right after that goes
+  through. How each kind is seen is in the module's docstring. `~/.claude/settings.json` runs it from this checkout:
 
   ```json
   "hooks": { "Stop": [ { "hooks": [ { "type": "command",

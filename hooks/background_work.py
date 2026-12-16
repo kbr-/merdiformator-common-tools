@@ -1,6 +1,6 @@
 """Stop hook: while a background task of this session is still in flight, keep working.
 
-A task in flight is seen two ways, either one enough:
+A task in flight is seen three ways, any one enough:
 
 - Claude Code's own state of a session run by its daemon (``claude attach``, ``--bg``):
   ``~/.claude/jobs/<first 8 characters of the session id>/state.json`` counts every task in flight,
@@ -10,6 +10,15 @@ A task in flight is seen two ways, either one enough:
   shell among the descendants of the Claude Code process running the hook, other than the hook's own
   ancestors, is a tool of this session still running: at a stop no foreground tool is left, so it
   is a background one. Where it writes its output does not matter.
+- A background agent: it runs inside the Claude Code process, with no process of its own, so it is
+  seen from its files. Each agent of the session has ``subagents/agent-<id>.meta.json`` beside the
+  session's transcript, with ``requestShape`` ``background`` for one run in the background, and
+  ``"finished": true`` once it has ended its work (dropped when it is resumed). Such an agent, not
+  finished, made since the Claude Code process started (an older one died with an older process) is in
+  flight unless an end of it is written down at or after its own last message: the
+  ``<task-notification>`` of task ``<id>`` with a ``<status>``, or ``Successfully stopped task: <id>``
+  from TaskStop, in the session's transcript or in the transcript of the agent that started it. An
+  agent resumed after an end (SendMessage) writes messages after that end, so it counts again.
 
 The stop is blocked once with the rule from AGENTS.md; a stop that comes after that block
 (``stop_hook_active``) goes through, so a session with nothing left to do in parallel is not held
@@ -23,6 +32,7 @@ from collections.abc import Iterable
 import json
 import os
 from pathlib import Path
+import re
 import sys
 
 MESSAGE = ("Zgodnie z zasadami z agents.md, jesli masz rownolegle prace do wykonania, wykonujesz ja w tym "
@@ -47,14 +57,80 @@ def tasks_in_flight(session: str, state: object) -> bool:
     return isinstance(tasks, int) and tasks > 0
 
 
-def decision(hook_input: dict[str, object], job_state: object, shells: Iterable[Shell]) -> dict[str, str] | None:
-    """The hook's answer: a block with MESSAGE, or None to let the stop through."""
+def candidate_agents(subagents: Path, since: float | None) -> list[str]:
+    """Ids of the background agents in ``subagents`` made (or resumed: the file is written again) at
+    or after ``since`` (any, if None) and not marked ``finished``.
+
+    Claude Code sets ``"finished": true`` when an agent ends its work and drops it when the agent is
+    resumed; an agent stopped by TaskStop is not marked, its end is in the transcripts (``ends``)."""
+    found = []
+    for meta in subagents.glob("agent-*.meta.json"):
+        try:
+            made = meta.stat().st_mtime
+            fields = json.loads(meta.read_text())
+        except (OSError, ValueError):
+            continue
+        if not isinstance(fields, dict) or fields.get("finished") is True:
+            continue
+        if fields.get("requestShape") == "background" and (since is None or made >= since):
+            found.append(meta.name[len("agent-"):-len(".meta.json")])
+    return found
+
+
+def ends(agent: str, transcript: Iterable[bytes]) -> Iterable[str]:
+    """Times of the records of ``transcript`` (its lines) that write down an end of task ``agent``."""
+    task = re.escape(agent.encode())
+    marker = re.compile(rb"<task-id>" + task + rb"</task-id>(?:(?!</task-notification>).){0,4000}?<status>"
+                        rb"|Successfully stopped task: " + task + rb"\b", re.S)
+    needle = agent.encode()
+    for line in transcript:
+        if needle in line and marker.search(line):
+            when = timestamp(line)
+            if when is not None:
+                yield when
+
+
+def timestamp(line: bytes) -> str | None:
+    try:
+        record = json.loads(line)
+    except ValueError:
+        return None
+    when = record.get("timestamp") if isinstance(record, dict) else None
+    return when if isinstance(when, str) else None
+
+
+def last_turn(agent_transcript: Iterable[bytes]) -> str:
+    """Time of the agent's last message (``user`` or ``assistant`` record), "" if none."""
+    last = ""
+    for line in agent_transcript:
+        if b'"type":"user"' in line or b'"type":"assistant"' in line:
+            try:
+                record = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(record, dict) and record.get("type") in ("user", "assistant"):
+                when = record.get("timestamp")
+                last = max(last, when) if isinstance(when, str) else last
+    return last
+
+
+def in_flight(last: str, end_times: Iterable[str]) -> bool:
+    """An agent is in flight unless an end of it is written down at or after its last message:
+    an agent resumed after an end (SendMessage) writes messages after it, and counts again."""
+    return not any(end >= last for end in end_times)
+
+
+def decision(hook_input: dict[str, object], job_state: object, shells: Iterable[Shell],
+             agents: bool = False) -> dict[str, str] | None:
+    """The hook's answer: a block with MESSAGE, or None to let the stop through.
+
+    ``agents`` says whether a background agent of the session is in flight."""
     if hook_input.get("stop_hook_active") is True:
         return None
     session = hook_input.get("session_id")
     if not isinstance(session, str):
         return None
-    if not tasks_in_flight(session, job_state) and not any_tool_shell(session, shells):
+    if not agents and not tasks_in_flight(session, job_state) and not any_tool_shell(session, shells):
         return None
     return {"decision": "block", "reason": MESSAGE}
 
@@ -120,6 +196,38 @@ def descendants(root: int) -> Iterable[int]:
             queue.extend(found)
 
 
+def started(pid: int) -> float | None:
+    """When process ``pid`` started, in seconds since the epoch."""
+    try:
+        ticks = int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[19])
+        boot = next(int(line.split()[1]) for line in Path("/proc/stat").read_text().splitlines()
+                    if line.startswith("btime "))
+    except (OSError, IndexError, ValueError, StopIteration):
+        return None
+    return boot + ticks / os.sysconf("SC_CLK_TCK")
+
+
+def lines(path: Path) -> list[bytes]:
+    try:
+        return path.read_bytes().splitlines()
+    except OSError:
+        return []
+
+
+def background_agents(transcript_path: str) -> bool:
+    """Whether a background agent of the session with this transcript is in flight."""
+    transcript = Path(transcript_path)
+    subagents = transcript.with_suffix("") / "subagents"
+    claude = claude_ancestor(os.getpid())
+    candidates = candidate_agents(subagents, started(claude) if claude is not None else None)
+    if not candidates:
+        return False
+    # An agent's end is written into the transcript of whoever started it: the session or an agent.
+    records = [line for path in [transcript, *subagents.glob("agent-*.jsonl")] for line in lines(path)]
+    return any(in_flight(last_turn(lines(subagents / f"agent-{agent}.jsonl")), ends(agent, records))
+               for agent in candidates)
+
+
 def tool_shells() -> Iterable[Shell]:
     """The descendants of the Claude Code process running the hook, but the hook's own ancestors."""
     me = os.getpid()
@@ -135,7 +243,9 @@ def main() -> None:
     hook_input = hook_input if isinstance(hook_input, dict) else {}
     session = hook_input.get("session_id")
     state = job_state(session) if isinstance(session, str) and session else None
-    answer = decision(hook_input, state, tool_shells())
+    transcript = hook_input.get("transcript_path")
+    agents = isinstance(transcript, str) and bool(transcript) and background_agents(transcript)
+    answer = decision(hook_input, state, tool_shells(), agents)
     if answer is not None:
         print(json.dumps(answer))
 

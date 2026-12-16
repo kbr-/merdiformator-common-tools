@@ -114,3 +114,94 @@ def test_run_as_claude_code_runs_it_reads_the_job_state(tmp_path: Path) -> None:
     assert run(dict(stop, stop_hook_active=True)) == ""
     (jobs / "state.json").write_text(json.dumps(state(session, 0, [])))
     assert run(stop) == ""
+
+
+AGENT = "acdb38258c34edbfd"
+
+
+def notification(agent: str, when: str, status: bool = True) -> bytes:
+    """A record as Claude Code 2.1.349 wrote one: a task's end (with a status) or a Monitor event."""
+    content = (f"<task-notification>\n<task-id>{agent}</task-id>\n<tool-use-id>toolu_01</tool-use-id>\n"
+               + ("<status>completed</status>\n<summary>Agent finished</summary>\n" if status
+                  else "<summary>Monitor event: x</summary>\n<event>tick</event>\n")
+               + "</task-notification>")
+    return json.dumps({"type": "queue-operation", "operation": "enqueue", "timestamp": when,
+                       "content": content}, separators=(",", ":")).encode()
+
+
+def message(kind: str, when: str) -> bytes:
+    return json.dumps({"type": kind, "timestamp": when, "message": {"role": kind, "content": "x"}},
+                      separators=(",", ":")).encode()
+
+
+@given(st.lists(st.sampled_from(["10", "20", "30", "40"]), max_size=3), st.sampled_from(["", "15", "25", "45"]))
+def test_an_agent_is_in_flight_unless_it_ended_after_its_last_message(end_times: list[str], last: str) -> None:
+    assert hook.in_flight(last, end_times) == all(end < last for end in end_times)
+
+
+def test_ends_are_its_own_status_notifications_and_task_stops() -> None:
+    records = [notification(AGENT, "T1"), notification(AGENT, "T2", status=False),
+               notification("other0000000000000", "T3"),
+               json.dumps({"type": "user", "timestamp": "T4",
+                           "content": f"Successfully stopped task: {AGENT} (sleep)"}).encode(),
+               json.dumps({"type": "user", "timestamp": "T5",
+                           "content": f"Successfully stopped task: {AGENT}x"}).encode(),
+               notification(AGENT, "T6").replace(b'"timestamp":"T6",', b""), b"not json " + AGENT.encode()]
+    assert list(hook.ends(AGENT, records)) == ["T1", "T4"]
+
+
+def test_last_turn_is_the_last_user_or_assistant_record() -> None:
+    records = [message("assistant", "2026-01-01T00:00:01Z"), message("user", "2026-01-01T00:00:03Z"),
+               json.dumps({"type": "api-request", "timestamp": "2026-01-01T00:00:09Z"}).encode()]
+    assert hook.last_turn(records) == "2026-01-01T00:00:03Z"
+    assert hook.last_turn([]) == ""
+
+
+def agent_files(subagents: Path, agent: str, shape: str, finished: bool = False) -> None:
+    subagents.mkdir(parents=True, exist_ok=True)
+    meta: dict[str, object] = {"agentType": "general-purpose", "requestShape": shape}
+    if finished:
+        meta["finished"] = True
+    (subagents / f"agent-{agent}.meta.json").write_text(json.dumps(meta))
+    (subagents / f"agent-{agent}.jsonl").write_bytes(message("assistant", "2026-01-01T00:00:05Z") + b"\n")
+
+
+def test_candidates_are_background_agents_of_this_process(tmp_path: Path) -> None:
+    agent_files(tmp_path, AGENT, "background")
+    agent_files(tmp_path, "fore0000000000000", "foreground")
+    made = (tmp_path / f"agent-{AGENT}.meta.json").stat().st_mtime
+    assert hook.candidate_agents(tmp_path, None) == [AGENT]
+    assert hook.candidate_agents(tmp_path, made) == [AGENT]
+    assert hook.candidate_agents(tmp_path, made + 1) == []
+    assert hook.candidate_agents(tmp_path / "missing", None) == []
+    agent_files(tmp_path, AGENT, "background", finished=True)  # ended its work
+    assert hook.candidate_agents(tmp_path, None) == []
+    agent_files(tmp_path, AGENT, "background")  # resumed: Claude Code drops the mark
+    assert hook.candidate_agents(tmp_path, None) == [AGENT]
+
+
+def test_run_as_claude_code_runs_it_sees_a_background_agent(tmp_path: Path) -> None:
+    session = "6c7bb9d5-ed64-41e1-b15e-0b7ca7b9989e"
+    transcript = tmp_path / f"{session}.jsonl"
+    subagents = tmp_path / session / "subagents"
+    agent_files(subagents, AGENT, "background")
+    agent = subagents / f"agent-{AGENT}.jsonl"
+    stop = {"session_id": session, "stop_hook_active": False, "transcript_path": str(transcript)}
+
+    def run() -> str:
+        return subprocess.run(["python3", "-I", str(HOOK)], input=json.dumps(stop), capture_output=True,
+                              text=True, check=True, env=dict(os.environ, HOME=str(tmp_path))).stdout
+
+    transcript.write_bytes(message("user", "2026-01-01T00:00:01Z") + b"\n")
+    assert json.loads(run()) == BLOCK  # running: no end written down
+    transcript.write_bytes(transcript.read_bytes() + notification(AGENT, "2026-01-01T00:00:06Z") + b"\n")
+    assert run() == ""  # ended after its last message
+    agent.write_bytes(agent.read_bytes() + message("user", "2026-01-01T00:00:09Z") + b"\n")
+    assert json.loads(run()) == BLOCK  # resumed after that end
+    (subagents / "agent-parent00000000000.jsonl").write_bytes(notification(AGENT, "2026-01-01T00:00:10Z"))
+    assert run() == ""  # ended again, written down by the agent that started it
+    (subagents / "agent-parent00000000000.jsonl").unlink()
+    assert json.loads(run()) == BLOCK
+    agent_files(subagents, AGENT, "background", finished=True)
+    agent.write_bytes(agent.read_bytes() + message("user", "2026-01-01T00:00:09Z") + b"\n")
+    assert run() == ""  # marked finished by Claude Code, with no end in any transcript
