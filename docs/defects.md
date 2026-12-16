@@ -691,3 +691,8 @@ What went right, kept to be done again.
   blocked flag, kept apart from the told flag, with its own branch and test) only to let a stop
   without the answer through after one block.
   Fixed: the block tracking removed in 4b99aeb
+
+- [D-0060] merdiformator-common-tools; reasoning; open: 🏆 Golden trophy, awarded by the user, no
+  doubt about it (Tony Hawk's Pro Skater scale): a limit nobody ordered (D-0056), code nobody
+  ordered to carry it out (D-0059), then a question to the user whether to keep it (D-0057), all on
+  an order that said only: tell me how sure you are that you are impaired.
