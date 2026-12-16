@@ -1506,3 +1506,5 @@ What went right, kept to be done again.
 - [F-0038] fixes D-0170: it waits for the record itself, 61c5b42
 
 - [F-0039] fixes D-0192: only what is appended is read while waiting, a890731
+
+- [F-0040] fixes D-0182: a variable that holds the program counts, 7b37f4d
