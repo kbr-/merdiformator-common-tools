@@ -1601,3 +1601,10 @@ What went right, kept to be done again.
   of the user, for this: "The chance that the model itself is worthless is far greater than that of
   seven meteorites. After all, I wrote it." q is the doubt left inside the model; the doubt about
   the model is in none of its digits.
+
+- [D-0211] merdiformator-common-tools; reasoning; open: Told the user that the chance of the model
+  being worthless is far greater than that of seven meteorites, as a fact, with no estimate, no
+  space of models, no prior and no count of past errors behind it: a claim without a check, about
+  the trust in claims, and D-0210 gave it a cup. It is true all the same, which is not the same as
+  known: the model counts every entry of the log as a break, and the cups are entries. Check: before
+  a probability is compared with another, both have a number and its source.
