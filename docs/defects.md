@@ -849,3 +849,5 @@ What went right, kept to be done again.
   normalize
 
 - [F-0022] fixes D-0076: the chain now runs on pytest's exit code, never on grep of its output
+
+- [F-0023] fixes D-0081: the hook test reads the context from the parsed output
