@@ -581,3 +581,7 @@ What went right, kept to be done again.
   recorded it as D-0040: it cuts a command at every | even inside quotes, so an alternation in a
   quoted regex (D-0023|D-0031) became pieces whose first word was taken for a program. The cutting
   ignores shell quoting. The entry stays (append-only); this one says it was a false positive.
+
+- [D-0043] merdiformator-common-tools; reasoning; fixed: Tried to change the defects log or its
+  counters around merdiformator-defects: Bash: d = Path("docs/defects.md")
+  Fixed: denied by the defects guard hook before it ran
