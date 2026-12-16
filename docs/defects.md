@@ -1164,3 +1164,10 @@ What went right, kept to be done again.
   matting model while LaMa ran, against the rule of one stage of models at a time. Check: in a stage
   with two models, the first is freed before the second loads.
   Fixed: the mattes are all made first and their model freed, then LaMa is loaded
+
+- [D-0136] faceswap-tooling; reasoning; open: Work in progress not saved: at 22:42 on 2026-12-16 the
+  checkout on work-laptop held 18 changed or new files, about 640 lines in new files alone, and the
+  last commit was from 20:58:15; no branch, no stash. A mistaken checkout or a lost disk would take
+  an evening of work. The session put every commit off until the final picture was judged. Check:
+  work in progress is kept in git as it goes, on a branch or a ref of its own when it is not ready
+  for main.
