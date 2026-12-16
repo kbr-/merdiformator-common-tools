@@ -1433,3 +1433,7 @@ What went right, kept to be done again.
 - [D-0186] merdiformator-common-tools; result; open: The tests of the repaired checker did not cover
   an earlier call that has only its call-started record: a version that took it for a call of the
   same message, and so refused a true declaration, passed them.
+
+- [D-0187] merdiformator-common-tools; result; open: The tests of the repaired checker did not
+  cover, at the stop, an earlier call with only its call-started record standing before one of the
+  same message: a version that stopped looking there passed them.
