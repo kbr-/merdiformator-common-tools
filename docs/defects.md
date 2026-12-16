@@ -810,3 +810,7 @@ What went right, kept to be done again.
 - [D-0080] merdiformator-common-tools; reasoning; open: Left 12 commits of the defects CLI unpushed,
   against the standing order to push every commit in this repository at once: the order was written
   into AGENTS.md and the global instructions, then not followed for the CLI's own commits.
+
+- [D-0081] merdiformator-common-tools; result; open: A hook test looked for the multi-line answer in
+  json.dumps of the hook's output, where its new lines are written as \n, so it could not be found;
+  a test that could only fail once the answer had more than one line.
