@@ -960,3 +960,10 @@ What went right, kept to be done again.
   mask, and swap_runs ended the run at its last masked frame, so the stage never reached them; the
   review looked at frames up to 305. Check: the first and last frames of every shot beside the
   source.
+
+- [D-0101] faceswap-tooling; reasoning; open: A cause written down unchecked: D-0098 blames the
+  missing chin cut for the teal shirt seen from behind. Wan made the collar black; the lightness
+  correction added after it scaled LAB L and kept the colour, which oversaturates what it darkens
+  (teal collar, orange neck, pink and yellow objects on the shelf). The frames before the
+  correction, already looked at, show the black collar. Check: a colour defect is traced through the
+  stages, first stage that shows it, before a cause is named.
