@@ -341,6 +341,10 @@ others at every review.
 
 ### Fixed
 
+- [D-0017] defect-posterior tests demanded exact float results: the beta symmetry at x below the
+  float spacing near 1, and the same posterior from sums of floats in another order.
+  Fixed: assume 1 - (1 - x) == x; compare with isclose
+
 - [D-0016] Streaming transcript tests expected an empty record from an empty line, and fed
   idle_since_block records oldest first after it was made to take them newest first.
   Fixed: both readers skip empty lines; the idle test reverses its records
