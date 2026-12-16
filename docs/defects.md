@@ -762,3 +762,8 @@ What went right, kept to be done again.
   onto the composed frames, not the source (faceswap-tooling 0353a16); checked on the 18:20 build at
   full size, frame 16 beside the source and the composed frame: no hair beside the neck, the
   collar's shadow as in the source
+
+- [D-0071] merdiformator-common-tools; result; open: The fix of the fix rounded a third time: the
+  subtraction ran in a context wide enough, but normalize() was called after leaving it, in the
+  default 28 digits, and the answer said "Mam 100% pewności" again. Replaced by the user's format, 1
+  − q with q written out, which needs no subtraction.
