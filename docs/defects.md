@@ -560,3 +560,5 @@ What went right, kept to be done again.
 
 - [F-0001] fixes D-0033: every CLI write appends, checked by a prefix test in the code; fix appends
   an entry of its own
+
+- [F-0002] fixes D-0034: same change: fix no longer rewrites entries
