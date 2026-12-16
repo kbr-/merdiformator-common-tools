@@ -23,3 +23,4 @@
 2026-12-16T23:12:41+0100	The defects log and its counters are read-only, and the guard no longer guesses from the text of a command
 2026-12-16T23:23:46+0100	merdiformator-idle finds its own call at once, and reads only what is appended while it waits
 2026-12-16T23:24:42+0100	The certificate sees defects logged through a shell variable
+2026-12-16T23:36:28+0100	The impairment hook passes over a quoted question
