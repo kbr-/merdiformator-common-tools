@@ -1356,3 +1356,8 @@ What went right, kept to be done again.
   second for its own call to reach the transcript, a number taken from nowhere and never measured;
   in the first measurement the record came after 3.1 s. The same kind of error as the 5 minutes of
   D-0130. Check: a program waits for an event, or for a time that was measured and says where.
+
+- [D-0171] merdiformator-common-tools; reasoning; open: Measured when a call reaches the transcript
+  with a grep that matched any kind of record, so "found at once" said nothing about the record the
+  checker looks for, and the measurement had to be made again. Check: a measurement looks for
+  exactly what the program under question looks for.
