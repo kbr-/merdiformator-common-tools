@@ -59,6 +59,14 @@ Tools shared by all projects.
   task costs R+ rounds on average, t = 1 - 1/R), endless (the loop does not close, t = 1) and
   long-tail M (the median task takes more than M rounds; rounds per task are Borel(r)).
 
+## Documents
+
+- `docs/guarantees.md`: what can be guaranteed about an agent's future behaviour: the session as a
+  Kripke structure whose agent steps are samples of a language model in a changing context, the
+  promise "every defect will be logged" as G (D → F L), why it has no proof, and what code
+  outside the model does prove (the guard, the integrity check, the counters' invariant).
+- `docs/defects.md`: the global defects log, changed only through `merdiformator-defects`.
+
 ## Checks
 
 `uv run mypy` and `uv run pytest` pass before every commit.
