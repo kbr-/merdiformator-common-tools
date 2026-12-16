@@ -270,6 +270,10 @@ others at every review.
 - [D-0031] A typo written into the log: the fix note of D-0030 says "c-ommit" for "commit". It
   stays: the log is append-only.
 
+- [D-0032] Proposed an amend command to correct an entry of the defects log, which is append-only: a
+  graveyard of the agent's errors, never corrected, only added to. Check: a mistake in the log is
+  logged as a new entry, never fixed in place.
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
