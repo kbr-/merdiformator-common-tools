@@ -616,3 +616,10 @@ What went right, kept to be done again.
 - [D-0049] webm-avif-tooling; reasoning; open: Stopped with parallel work left again (2026-12-16):
   the README the user asked about, already logged as left undone in D-0045, was still not written
   while the guard's tests ran.
+
+- [D-0050] merdiformator-common-tools; result; open: The defects guard judges a heredoc's body line
+  by line as commands, but in the shell a heredoc's body is the command's input: code for an
+  interpreter (python3 - <<PY), plain data for cat > file. So writing a README that names the log
+  through cat > README.md <<EOF is denied, which is what pushed the agent to the evasion of D-0048.
+  Check: a heredoc's body is judged as code only for an interpreter, and as data written where the
+  command writes otherwise.
