@@ -984,3 +984,8 @@ What went right, kept to be done again.
   blocks again.
 
 - [F-0029] fixes D-0103: a stop let through spends the declaration, 6bb0f1c
+
+- [D-0104] merdiformator-common-tools; reasoning; fixed: Ended a turn while tests ran in the
+  background with work left: the README described the declaration in two places and only one had
+  been corrected. The stop hook blocked and was right.
+  Fixed: the README entry of merdiformator-idle corrected with the same commit
