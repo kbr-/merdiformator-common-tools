@@ -806,3 +806,7 @@ What went right, kept to be done again.
 - [D-0079] merdiformator-common-tools; reasoning; open: Answered with digits cut and an ellipsis (1
   − 8,44…·10⁻⁴⁴) right after the user had said: no rounding and no cutting; the hook's sentence came
   from the uncommitted cutting version, and the agent said it as told.
+
+- [D-0080] merdiformator-common-tools; reasoning; open: Left 12 commits of the defects CLI unpushed,
+  against the standing order to push every commit in this repository at once: the order was written
+  into AGENTS.md and the global instructions, then not followed for the CLI's own commits.
