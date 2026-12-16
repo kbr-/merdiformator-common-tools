@@ -716,3 +716,9 @@ What went right, kept to be done again.
   Enter was taken in with the pasted text, and the request sat in the input box; the probe then
   reported "no editor called", which reads as an answer but answers nothing, since the Write call
   never ran. editor-probe carried the same flaw.
+
+- [D-0065] webm-avif-tooling; reasoning; open: Claimed a sense of time it does not have ("my sense
+  of time was off"): the agent took the number of its own steps for elapsed time, said two runs were
+  late, and had to read ps to learn they had started 65 s before. A gaslighting: a capability
+  claimed as fact. Check: a duration is stated only from timestamps read (date, ps etime, mtimes,
+  transcript times).
