@@ -722,3 +722,5 @@ What went right, kept to be done again.
   late, and had to read ps to learn they had started 65 s before. A gaslighting: a capability
   claimed as fact. Check: a duration is stated only from timestamps read (date, ps etime, mtimes,
   transcript times).
+
+- [F-0010] fixes D-0061: the probe is the editor-probe command, typed and tested
