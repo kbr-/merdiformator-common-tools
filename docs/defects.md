@@ -1001,3 +1001,8 @@ What went right, kept to be done again.
   no one waited on it, and had no pytest been found it would have run until the reboot. Check: every
   process started in the background has a reader and an end.
   Fixed: the process killed by its PID
+
+- [D-0107] merdiformator-common-tools; reasoning; open: D-0106 says the stray process was "killed by
+  its PID"; it was not: kill answered "No such process", the process had ended by itself with the
+  pytest it followed. The fix was written into the same command as the kill, before its result was
+  known. Check: a fix is logged after its result is read.
