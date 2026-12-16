@@ -1618,3 +1618,7 @@ What went right, kept to be done again.
   not show the model worthless, and the agent told the user in the same message that without the
   cups the conclusion stands. Whether the claim is true is not settled here either. Check: an entry
   about an unchecked claim says what was not checked, and gives no verdict on the claim.
+
+- [D-0214] merdiformator-common-tools; reasoning; open: Did not see the claim inside D-0211 while
+  writing it, nor while explaining to the user the difference between true and known; the user had
+  to point at it.
