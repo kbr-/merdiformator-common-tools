@@ -102,17 +102,19 @@ errors, by the code, under A1 of `guarantees.md`:
   delivered yet.
 - 3: the list is fixed, five questions, and not the session's own. `done` needs a trace: a call of
   that kind, ended, since the user's last message and after the last uncommitted change it is about;
-  for docs, one that reads or changes a `.md` file. `none` is false of the session's own uncommitted
-  changes, and recorded as a defect.
-- 4: docs, diff and defects wait on nothing, so d could not have been left for the frames. For the others the
-  task named must be in flight. That the work needs it is not checked.
+  for docs, one that reads or changes a `.md` file. Tests need more, a receipt
+  (`merdiformator-tests`): a run that passed on the code as it is now. `none` is false of the
+  session's own uncommitted changes, and recorded as a defect.
+- 4: docs, diff and defects wait on nothing, so d could not have been left for the frames. For the
+  others the task named must be in flight. That the work needs it is not checked.
 - 5: a task that ends, or a call made, after the declaration makes it void.
 
 What stays open is N itself:
 
     M ⊨ E F (Says N ∧ ¬N)
 
-A commit can be said to wait on a task it does not need, documentation can be opened for show,
-changes on another machine are not seen, nor is work outside the five questions. And no checker of
-this kind can judge what the documentation says: two sessions with the same transcript and the same
-files get the same verdict, whether or not they understood what they read.
+A commit can be said to wait on a task it does not need, documentation can be opened for show, a
+receipt does not say that the right tests ran, changes on another machine are not seen, nor is work
+outside the five questions. And no checker of this kind can judge what the documentation says: two
+sessions with the same transcript and the same files get the same verdict, whether or not they
+understood what they read.

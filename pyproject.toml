@@ -15,6 +15,7 @@ defect-posterior = "merdiformator_tools.defect_posterior:main"
 merdiformator-defects = "merdiformator_tools.defects:main"
 editor-probe = "merdiformator_tools.editor_probe:main"
 merdiformator-idle = "merdiformator_tools.inflight:main_idle"
+merdiformator-tests = "merdiformator_tools.receipts:main"
 
 [build-system]
 requires = ["hatchling"]

@@ -4,7 +4,8 @@ check that looks for the errors of ``docs/claims.md`` in it.
 An answer is ``done``, ``none`` (does not apply) or the id of a task in flight that the work waits
 on; documentation, the reading of the diff and the logging of defects wait on nothing. The session gives only these; what can
 be read off is read off: the tasks and the uncommitted files (``dirty``) from the machine, what the
-session has seen from its transcript (``look``). Whether work really has to wait is not judged.
+session has seen from its transcript (``look``), and whether tests passed on the code as it is now
+from their receipts (``merdiformator_tools.receipts``). Whether work really has to wait is not judged.
 
 An uncommitted file counts as the session's change when it changed after the user's last message and
 a call of the session since then names it: others may work in the same checkout.
@@ -27,12 +28,13 @@ from merdiformator_tools.guard import INTERPRETER, pieces
 PROGRAM = "merdiformator-idle"
 # What a call must hold to be a trace of the work, for each question, once it has ended.
 QUESTIONS = ("docs", "tests", "diff", "commit", "defects")
-TRACES = {  # for docs see ``opens_docs``
-    "tests": re.compile(r"\b(pytest|mypy|lake\s+build)\b"),
+TRACES = {  # for docs see ``opens_docs``, for tests ``TESTS``
     "diff": re.compile(r"\bgit\b.*\bdiff\b"),
     "commit": re.compile(r"\bgit\b.*\bcommit\b"),
     "defects": re.compile(r"\bmerdiformator-defects\b.*\badd\b"),
 }
+TESTS = re.compile(r"\b(pytest|mypy|lake\s+build)\b")  # what a command with a receipt must hold
+RECEIPTS = "uv run --project ~/dev/merdiformator-common-tools merdiformator-tests"
 DOC = re.compile(r"\S*\.md\b\S*")
 FILE_TOOLS = {"Read", "Edit", "MultiEdit", "Write"}
 # Programs that read or change the files they are given.
@@ -75,9 +77,10 @@ def parse(arguments: Iterable[str]) -> dict[str, str] | None:
     return answers if all(a in ("done", "none") or TASK.fullmatch(a) for a in answers.values()) else None
 
 
-def check(answers: dict[str, str], tasks: frozenset[str], seen: Seen, dirty: dict[str, float]) -> list[Refusal]:
-    """The errors of a certificate, given the tasks in flight, what the session has seen, and the
-    uncommitted files with the times they changed."""
+def check(answers: dict[str, str], tasks: frozenset[str], seen: Seen, dirty: dict[str, float],
+          tested: bool) -> list[Refusal]:
+    """The errors of a certificate, given the tasks in flight, what the session has seen, the
+    uncommitted files with the times they changed, and whether a test run passed on this code."""
     found = []
     changed = {path: at for path, at in dirty.items() if path in seen.touched and at > seen.since}
     code = {path: at for path, at in changed.items() if path.endswith(CODE)}
@@ -96,6 +99,10 @@ def check(answers: dict[str, str], tasks: frozenset[str], seen: Seen, dirty: dic
                 names = ", ".join(sorted(files))
                 found.append(Refusal("Nieprawda, że nie dotyczy", f"{question}=none, a zmienione i niezacommitowane: {names}",
                                      f"Declared {question}=none through {PROGRAM} with its own uncommitted changes in {names}."))
+        elif answer == "done" and question == "tests":
+            if not tested:
+                found.append(Refusal("Brak paragonu", "tests=done, a na tym kodzie nie ma zielonego przebiegu; puść testy, "
+                                     f"których wynik mógł się zmienić, przez `{RECEIPTS} KOMENDA`"))
         elif answer == "done":
             if question not in seen.traces:
                 found.append(Refusal("Brak śladu", f"{question}=done, a od ostatniej wiadomości użytkownika nic takiego "

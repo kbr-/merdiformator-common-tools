@@ -68,6 +68,7 @@ vague after: Gamma(155.5, 36.001); mean r 4.32, 95% [3.67, 5.02]; work per task 
 - `merdiformator-idle docs=… tests=… diff=… commit=… defects=…`: the one way out of the stop hook's
   loop: `done`, `none` or the task it waits on, five times, checked; a declaration, appended and
   kept, that there is nothing to do while exactly the tasks now in flight run. Good for one stop.
+- `merdiformator-tests COMMAND...`: runs the tests and keeps the receipt. No receipt, no `tests=done`.
 - `editor-probe`: whether a tool call opens an editor, asked of a Claude Code session in a detached
   tmux, every editor a stub. Nobody at the screen.
 - `defect-posterior`: the model. Gamma-Poisson on breaks per delivery; work per task 1/(1 - r);

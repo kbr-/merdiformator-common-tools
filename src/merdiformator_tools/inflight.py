@@ -38,6 +38,7 @@ from typing import NoReturn
 
 from merdiformator_tools.certificate import QUESTIONS, WAITS, Refusal, Seen, check, dirty, look, parse
 from merdiformator_tools.defects import Inconsistent, add, default_paths
+from merdiformator_tools.receipts import STATE, passed
 from merdiformator_tools.transcript import backwards
 
 MESSAGE = ("Zgodnie z zasadami z agents.md, jesli masz rownolegle prace do wykonania, wykonujesz ja w tym "
@@ -263,9 +264,6 @@ def tool_shells() -> Iterable[Shell]:
     return shells_of(pid for pid in descendants(claude) if pid not in mine)
 
 
-STATE = Path(os.environ.get("MERDIFORMATOR_STATE") or Path.home() / ".local" / "state" / "merdiformator")
-
-
 def tasks_in_flight(session: str, transcript: str | None) -> frozenset[str]:
     """Every task of ``session`` in flight, by its id."""
     tasks = daemon_tasks(session, job_state(session)) | tool_shell_tasks(session, tool_shells())
@@ -388,7 +386,7 @@ def main_idle() -> None:
     seen = seen_by(transcript, answers.values(), uncommitted)
     if seen is None:
         sys.exit("merdiformator-idle: this call is not in the session's transcript")
-    refusals = check(answers, tasks, seen, uncommitted)
+    refusals = check(answers, tasks, seen, uncommitted, passed(Path.cwd()))
     if refusals:
         refuse(refusals, tasks)
     declare(session, Declaration(tasks, seen.call), answers)

@@ -64,13 +64,13 @@ def idle(answers: dict[str, str]) -> str:
 
 
 def errors(records: list[bytes], answers: dict[str, str], tasks: set[str],
-           files: dict[str, float] | None = None) -> list[Refusal]:
+           files: dict[str, float] | None = None, tested: bool = True) -> list[Refusal]:
     """The errors found when record number ``i`` came ``i`` seconds after the epoch."""
     timed = [json.dumps({**json.loads(record), "timestamp": datetime.fromtimestamp(i, timezone.utc).isoformat()}).encode()
              for i, record in enumerate(records)]
     seen = look(reversed(timed), answers.values(), files or {})
     assert seen is not None
-    return check(answers, frozenset(tasks), seen, files or {})
+    return check(answers, frozenset(tasks), seen, files or {}, tested)
 
 
 def names(refusals: list[Refusal]) -> set[str]:
@@ -102,9 +102,11 @@ steps = st.lists(st.one_of(
     st.tuples(st.just("read"), st.booleans())), max_size=14)
 
 
-@given(steps, st.fixed_dictionaries({q: st.sampled_from(["done", "none", "shell:1", "shell:2"]) for q in QUESTIONS}))
-def test_each_error_is_found_exactly_when_it_is_there(drawn: list[tuple[str, object]], answers: dict[str, str]) -> None:
-    """Over any turn: ``done`` needs its work since the user's last message and after the last change
+@given(steps, st.fixed_dictionaries({q: st.sampled_from(["done", "none", "shell:1", "shell:2"]) for q in QUESTIONS}),
+       st.booleans())
+def test_each_error_is_found_exactly_when_it_is_there(drawn: list[tuple[str, object]], answers: dict[str, str],
+                                                      tested: bool) -> None:
+    """Over any turn: tests are ``done`` by a receipt alone; another ``done`` needs its work since the user's last message and after the last change
     it is about; ``none`` is false of the session's own changes since then; tests and the commit may
     wait on a task in flight, the rest on nothing; every ended task must have been delivered."""
     records, done, pending = [human(), call("c", "ls"), result("c")], dict[str, int](), list[str]()
@@ -135,6 +137,8 @@ def test_each_error_is_found_exactly_when_it_is_there(drawn: list[tuple[str, obj
     for q, a in answers.items():
         if a == "none" and about[q]:
             expected.add(("Nieprawda, że nie dotyczy", q))
+        elif a == "done" and q == "tests":
+            expected |= set() if tested else {("Brak paragonu", q)}
         elif a == "done" and q not in done:
             expected.add(("Brak śladu", q))
         elif a == "done" and any(at > done[q] for at in about[q]):
@@ -143,7 +147,7 @@ def test_each_error_is_found_exactly_when_it_is_there(drawn: list[tuple[str, obj
             expected.add(("Na to się nie czeka", q))
         elif a == "shell:2":
             expected.add(("Zadanie nie trwa", q))
-    found = errors(records, answers, {"shell:1"}, files)
+    found = errors(records, answers, {"shell:1"}, files, tested)
     assert "Odczyt i claim naraz" not in names(found)
     assert ("Nieprzeczytany koniec zadania" in names(found)) == bool(pending)
     assert {(x.name, x.todo.split("=")[0]) for x in found if x.name != "Nieprzeczytany koniec zadania"} == expected
@@ -170,7 +174,7 @@ def test_every_change_counts_for_the_diff_and_the_last_one_for_a_trace() -> None
     tested = dict(NONE, tests="done", diff="done")
     again = [*edited, call("c3", "sed -i s/b/c/ a.py"), result("c3"), call("own", idle(tested))]
     stale = [r.todo.split("=")[0] for r in errors(again, tested, {"shell:1"}, {"notes.txt": 1.5, "a.py": 5.5}) if r.name == "Ślad sprzed zmiany"]
-    assert stale == ["tests", "diff"]
+    assert stale == ["diff"]
 
 
 def test_the_trace_that_ended_last_counts_whichever_began_first() -> None:
@@ -263,11 +267,6 @@ def test_only_what_the_session_could_know_to_be_false_is_a_defect() -> None:
     assert not defect(*shown)  # it was shown running, and no end has come
 
 
-def test_building_lean_proofs_is_a_test() -> None:
-    answers = dict(NONE, tests="done")
-    assert errors([human(), call("c", "cd math && lake build Mathx"), result("c"), call("own", idle(answers))], answers, {"shell:1"}) == []
-
-
 good = st.fixed_dictionaries({q: st.sampled_from(["done", "none", "shell:12", "agent:a1-b", "daemon:3"]) for q in QUESTIONS})
 
 
@@ -292,9 +291,9 @@ def up_to(records: list[bytes], first: int) -> Iterator[bytes]:
 
 def test_reads_no_further_back_than_it_needs() -> None:
     old = [human("stare"), call("o1", "git diff"), result("o1"), call("o2", "ls"), result("o2")]
-    turn = [human("nowe"), call("n1", "uv run pytest"), result("n1"), call("own", idle(NONE)), result("own")]
+    turn = [human("nowe"), call("n1", "git diff"), result("n1"), call("own", idle(NONE)), result("own")]
     seen = look(up_to([*old, *turn[:-1]], first=3), [])  # the last step before the user's message
-    assert seen is not None and set(seen.traces) == {"tests"}
+    assert seen is not None and set(seen.traces) == {"diff"}
     assert not overtaken(up_to([*old, *turn], first=len(old) + 3), "own")
     assert overtaken(up_to([*old, *turn, call("n2", "ls"), result("n2")], first=len(old) + 5), "own")
     assert overtaken(up_to([*old, *turn, ended("b1")], first=len(old) + 5), "own")
@@ -363,3 +362,7 @@ def test_declared_through_the_program_and_let_through_by_the_hook(tmp_path: Path
     records += [call("c7", "sed -i s/1/2/ work.py"), result("c7")]
     hidden = run("c8", *certificate, "commit=none").stderr
     assert hidden.count("SPIERDALAJ. Nieprawda, że nie dotyczy") == 4 and "work.py" in tools.log.read_text()
+    untested = [f"{q}={'done' if q == 'tests' else 'none'}" for q in QUESTIONS]
+    assert "SPIERDALAJ. Brak paragonu" in run("c9", *untested).stderr
+    subprocess.run([str(ROOT / ".venv" / "bin" / "merdiformator-tests"), "true", "pytest"], env=env, cwd=checkout, check=True)
+    assert "Brak paragonu" not in run("c10", *untested).stderr

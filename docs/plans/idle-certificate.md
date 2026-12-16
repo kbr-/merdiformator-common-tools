@@ -13,7 +13,7 @@ Stan: zbudowane (`merdiformator_tools.certificate`). Podstawa: D-0102 i `docs/cl
 1. **Zadania w locie** ustala sam i wypisuje z komendą obok id. Morda nic o nich nie twierdzi.
 2. **Osobne wywołanie:** w poleceniu jest tylko `merdiformator-idle`, a obok nie leci żadne inne wywołanie.
 3. **Wszystko przeczytane:** żadne zakończone zadanie nie czeka z nieprzeczytanym powiadomieniem.
-4. **`done`** wymaga śladu w wywołaniach od ostatniej wiadomości użytkownika, późniejszego niż ostatnia niezacommitowana zmiana, której dotyczy: `pytest`/`mypy`/`lake build`, `git diff`, plik `.md` czytany albo zmieniany (sama wzmianka nie wystarcza), `git commit`, `merdiformator-defects add`. Wywołanie, które jeszcze działa w tle, śladem nie jest.
+4. **`done`** wymaga śladu w wywołaniach od ostatniej wiadomości użytkownika, późniejszego niż ostatnia niezacommitowana zmiana, której dotyczy: `git diff`, plik `.md` czytany albo zmieniany (sama wzmianka nie wystarcza), `git commit`, `merdiformator-defects add`. Wywołanie, które jeszcze działa w tle, śladem nie jest. Dla `tests` ślad nie wystarcza, potrzebny jest paragon z `merdiformator-tests`: komenda (`pytest`/`mypy`/`lake build`), hash kodu taki jak teraz i kod wyjścia 0. Puszcza się tylko testy, których wynik mógł się zmienić; czy wybrano właściwe, checker nie ocenia.
 5. **Id zadania** musi być na liście trwających.
 6. **`none`** jest obalone, jeśli git pokazuje niezacommitowane zmiany tej sesji: pliki zmienione po ostatniej wiadomości użytkownika i wymienione w jej wywołaniach. Dla `docs` i `tests` liczy się kod (`.py`, `.lean`).
 7. **Rewizja:** stop hook unieważnia deklarację, jeśli po niej skończyło się zadanie albo poszło inne wywołanie. Dalej jedna deklaracja to jeden stop.
