@@ -1022,3 +1022,10 @@ What went right, kept to be done again.
   the ear ring was visible in the 21:31 build and missed in its review. Its frames 250, 290 and 310
   show no ring; the ring is in the later Wan run only (generated/000290.png). The review missed
   nothing there. Check: a claim about an earlier build is made from its frames, opened first.
+
+- [D-0111] merdiformator-common-tools; reasoning; open: Wrote in D-0102, and told the user twice,
+  that the commit of the backs.png sheet did not have to wait for the frames, as a fact and without
+  reading the code or the state of the checkout. The record does not settle it: the sheet sat in a
+  tree of uncommitted changes that belong together in part. The proof that work was open is another
+  piece, the documentation, found only when the model asked for a witness. Check: a defect charged
+  to another session names a witness from its record, not an inference.
