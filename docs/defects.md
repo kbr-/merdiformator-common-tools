@@ -1535,3 +1535,5 @@ What went right, kept to be done again.
 - [F-0049] fixes D-0198: the case added, a890731
 
 - [F-0050] fixes D-0199: the sentence corrected, 7d9f471
+
+- [F-0051] fixes D-0158: the case added, the broken version then caught, 7c1024b
