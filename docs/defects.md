@@ -673,3 +673,7 @@ What went right, kept to be done again.
   order was that the agent tells the user how sure it is that it is impaired, with no limit; the
   impairment hook's stop check blocked once per question and then let a stop without the answer
   through.
+
+- [D-0057] merdiformator-common-tools; reasoning; open: Asked the user how many times the stop check
+  should block (once, 3 times, no limit), though the order had settled it: the agent says it, full
+  stop. A question about something the order already decides hedges the order.
