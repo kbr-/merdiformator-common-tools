@@ -282,6 +282,11 @@ others at every review.
   existing entries, for a log meant to be a graveyard of errors that only grows: a mutating
   operation nobody asked for, made at design time.
 
+- [D-0035] Tried to change the defects log or its counters around merdiformator-defects: Bash: s =
+  s.replace('''The global defects log (``docs/defects.md``) and the counters''', '''The global
+  defects log (``docs/defects.md``) is append-only, a graveyard of errors never corrected:
+  Fixed: denied by the defects guard hook before it ran
+
 ## Head swap (webm-avif-tooling, faceswap-tooling)
 
 ### Open
