@@ -1341,3 +1341,7 @@ What went right, kept to be done again.
   transcript before a hook runs, and without the hook it does so later. Supersedes the guess in
   D-0160. Check: after a change to global settings, the programs that depend on them are tried once
   in a live session.
+
+- [D-0168] merdiformator-common-tools; reasoning; open: Took Bash out of the calls of the guard in
+  the global settings as a tidying nobody had ordered, and told the user of it only after it was
+  done and published.
