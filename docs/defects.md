@@ -748,3 +748,8 @@ What went right, kept to be done again.
   background and the wait did nothing.
 
 - [F-0013] fixes D-0066: CLAUDE.md removed in 491b974; AGENTS.md loads by default
+
+- [D-0069] merdiformator-common-tools; reasoning; open: Rounded the answer nobody asked to round:
+  "Mam X% pewności" gives X to one decimal (100,0% from 99.995% up) and the hook's instruction gives
+  P to three (1.000), so 1 - 2e-36 and 99.996% read the same; the user asked how sure the agent is,
+  not for a rounded figure.
