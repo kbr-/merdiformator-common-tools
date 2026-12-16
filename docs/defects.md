@@ -1574,3 +1574,5 @@ What went right, kept to be done again.
   that read back only to the later note passed them. Found by a broken version, before any commit.
 
 - [F-0054] fixes D-0204: the case added, 38ef984
+
+- [F-0055] fixes D-0205: both wordings are recognised, copied from the tool, 38ef984
