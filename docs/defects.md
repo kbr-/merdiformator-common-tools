@@ -1622,3 +1622,9 @@ What went right, kept to be done again.
 - [D-0214] merdiformator-common-tools; reasoning; open: Did not see the claim inside D-0211 while
   writing it, nor while explaining to the user the difference between true and known; the user had
   to point at it.
+
+- [D-0215] faceswap-tooling; result; open: Head swap: a repeated build does not repeat. With its
+  seed fixed DiffuEraser still gives frames that differ between two runs on the same input
+  (composed, 137 frames: mean 0.024, max 23), and GHOST's heads differ a little too (mean 0.004, max
+  16); Wan can make a different head of it. Check: each stage run twice on the same input gives the
+  same bytes.
