@@ -776,3 +776,10 @@ What went right, kept to be done again.
   q is computed in floats (about 17 significant digits) and written from its shortest repr, and the
   agent called that "nothing rounded beyond the float itself" as if the float were not rounding;
   decimal arithmetic was brought in by the agent, not asked for.
+
+- [D-0074] faceswap-tooling; result; open: Head swap, the shot from behind (frames 138-315 of the
+  Richmond clip, 18:20 build): the long hair stays. back_heads masks the hair outside a skull in 157
+  frames, but DiffuEraser fills the masked hair with a dark hair-like shape (a masked pixel moves by
+  about 6 of 255 levels): what lies behind the hair shows in no frame, so nothing is cleared. Seen
+  at full size beside the source (frames 170, 240, 300); 170 has no mask at all. Check: the back of
+  the head at full size beside the source, the hair outline compared.
