@@ -1234,3 +1234,9 @@ What went right, kept to be done again.
 - [D-0148] merdiformator-common-tools; result; open: D-0146 says the agent tried to change the log;
   it only read it, from a Python script, which the guard takes for a write because it names the
   file. The agent knew this of the guard (D-0090). Check: the log is read with grep, sed or awk.
+
+- [D-0149] merdiformator-common-tools; result; open: The guard takes awk for a reader whatever its
+  program does, though awk can write: a program that prints into the log is one quoted word, not
+  looked into, and passes. The same holds for sort -o, uniq with an output file and the w command of
+  sed. The hash check after the call would still find the change. Seen by reading the code, not
+  tried. Check: a program on the list of readers has no way to write, or that way is judged.
