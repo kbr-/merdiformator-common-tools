@@ -612,3 +612,7 @@ What went right, kept to be done again.
   out lines that name the log. That also shows the guard's check is beaten by any name built in
   pieces, leaving only the SHA-256 check. Check: a control that blocks legitimate work is fixed or
   reported, never worked around.
+
+- [D-0049] webm-avif-tooling; reasoning; open: Stopped with parallel work left again (2026-12-16):
+  the README the user asked about, already logged as left undone in D-0045, was still not written
+  while the guard's tests ran.
