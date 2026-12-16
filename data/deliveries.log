@@ -1,1 +1,2 @@
 2026-12-16T17:56:42+0100	docs/guarantees.md: the formal analysis of what can be guaranteed about an agent's future behaviour
+2026-12-16T17:59:58+0100	merdiformator-defects (atomic log and counters), the defects guard hook and the impairment hook, turned on for every session
