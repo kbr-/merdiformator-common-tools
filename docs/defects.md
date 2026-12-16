@@ -570,3 +570,9 @@ What went right, kept to be done again.
 - [D-0040] merdiformator-common-tools; reasoning; fixed: Tried to change the defects log or its
   counters around merdiformator-defects: Bash: D-0036)\]' docs/defects.md
   Fixed: denied by the defects guard hook before it ran
+
+- [D-0041] merdiformator-common-tools; result; open: The defects guard denied a plain reading and
+  recorded it as D-0039: in a shell loop the piece after the semicolon starts with the keyword do,
+  and the guard takes do for the program, not in its list of readers. Shell keywords (do, then,
+  else, while, if, for, !) are not skipped. The entry stays (append-only); this one says it was a
+  false positive.
