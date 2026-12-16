@@ -847,3 +847,5 @@ What went right, kept to be done again.
 - [F-0021] fixes D-0077: 428f3cd: the answer is the definitions, n, x and q, and q's digits, cut not
   rounded, from mpmath at two working precisions; no per cent, no float digits, no P operator, no
   normalize
+
+- [F-0022] fixes D-0076: the chain now runs on pytest's exit code, never on grep of its output
