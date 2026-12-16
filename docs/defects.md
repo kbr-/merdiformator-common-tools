@@ -1046,3 +1046,8 @@ What went right, kept to be done again.
   mutant, so the measurement had to be repeated. Check: mutants are run in a copy of the repository,
   never where the hooks run from.
   Fixed: interrupted, the files restored, the mutants run again in a copy of the repository
+
+- [D-0115] merdiformator-common-tools; reasoning; open: Declared commit=done and defects=done
+  through merdiformator-idle while the one command doing both was still running in the background: a
+  false claim, made within minutes of writing the checker against such claims. The right answer was
+  the id of that task. Check: done is said of work whose result has been read.
