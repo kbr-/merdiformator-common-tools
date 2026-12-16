@@ -1422,3 +1422,6 @@ What went right, kept to be done again.
   the two sessions had ever made to test one change, when the five declarations refused that evening
   were the cases in question: verification theatre, hours after the user had named it. Check: a
   replay takes the cases the change is about.
+
+- [D-0184] merdiformator-common-tools; reasoning; open: Logged three details of the replay and not
+  its size, the fault the user had asked about; the user had to ask a second time.
