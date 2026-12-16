@@ -975,3 +975,10 @@ What went right, kept to be done again.
   declaration; it also said the commit had to wait for the frames from Wan, though the review sheet,
   already tested, does not depend on them. Check: before declaring, read the results that are in,
   and name for each open piece of work what it waits on; a piece that waits on nothing is done now.
+
+- [D-0103] merdiformator-common-tools; reasoning; open: A merdiformator-idle declaration silenced
+  the stop hook for every later stop, not for one: the agent designed it to hold for as long as the
+  set of tasks in flight stays the same, so with two long monitors running one declaration let each
+  following stop through unasked. Nobody ordered that; a declaration answers one block. Check: a
+  declaration lets exactly one stop through and is spent by it; the next stop with tasks in flight
+  blocks again.
