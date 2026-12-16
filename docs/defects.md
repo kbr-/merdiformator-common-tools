@@ -349,6 +349,11 @@ others at every review.
 
 ### Fixed
 
+- [D-0022] levenshtein returned the full distance, above limit + 1, when the row minimum stayed
+  within the limit until the last row, against its own contract; a property test found it in 5 of 6
+  runs.
+  Fixed: min(row[-1], limit + 1); the property test passes three runs in a row
+
 - [D-0021] A test helper took dict[str, object], so mypy refused the dicts the tests passed it (dict
   is invariant).
   Fixed: Mapping[str, object]
