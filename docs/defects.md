@@ -1282,3 +1282,7 @@ What went right, kept to be done again.
 - [D-0158] merdiformator-common-tools; result; open: The tests of the read-only files did not cover
   init: a version that left the files open until the first entry passed them. Found by a broken
   version of the code, before the commit.
+
+- [D-0159] merdiformator-common-tools; reasoning; open: Ran merdiformator-defects answer again and
+  again to compute the sentence the hook had already put, computed, into the context. Check: what a
+  hook has delivered is used, not computed once more.
