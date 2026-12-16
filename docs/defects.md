@@ -1425,3 +1425,7 @@ What went right, kept to be done again.
 
 - [D-0184] merdiformator-common-tools; reasoning; open: Logged three details of the replay and not
   its size, the fault the user had asked about; the user had to ask a second time.
+
+- [D-0185] merdiformator-common-tools; result; open: The tests of the repaired checker did not cover
+  an end of a task read before the declaration: a version of the stop check that took it for news
+  after it passed them, and would have blocked a true declaration.
