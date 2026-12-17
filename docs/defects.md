@@ -2813,3 +2813,7 @@ What went right, kept to be done again.
 - [D-0440] merdiformator-common-tools; reasoning; open: The index made from uncommitted code was
   installed for the whole machine, so in a clean copy of main the test of the sentences fails ("made
   by another version"); another session ran into it and had to tell.
+
+- [D-0441] merdiformator-common-tools; reasoning; open: The agent did not see that it was leaving
+  out the stops blocked with work to do; the user had to point at it. D-0439 holds this only as its
+  last clause, where it is not counted.
