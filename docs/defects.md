@@ -2458,3 +2458,5 @@ What went right, kept to be done again.
   its generated blocks; so the pushed README spoke of an index the pushed code did not make yet.
 
 - [F-0079] fixes D-0321: In 2270296, by docs/question.md as built, with its tests.
+
+- [F-0080] fixes D-0326: In 2270296, by docs/question.md as built, with its tests.
