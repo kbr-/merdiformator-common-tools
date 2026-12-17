@@ -2866,3 +2866,8 @@ What went right, kept to be done again.
 - [D-0453] merdiformator-common-tools; result; open: Needless code in question.py: the endings were
   sorted by length, though only one of them can leave a light word that the sentence could mean; no
   order changes the result.
+
+- [D-0454] merdiformator-common-tools; result; open: A wrong expectation in test_ending: "byś" was
+  to do the same as "by", while by docs/question.md it is a word the dictionary does not know; and
+  the run that was to commit the change was started before the result of the previous one, which
+  showed it, had been read.
