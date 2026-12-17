@@ -3303,3 +3303,7 @@ What went right, kept to be done again.
   floats, again as exact fractions, as the default of defect-posterior, in the words of the
   instruction of the hook, and in a docstring. Nothing held them together, so a change of one would
   have left the answer, the report and the explanation each with its own prior.
+
+- [D-0538] merdiformator-common-tools; result; open: The same failure as D-0477: the new tests of
+  the prior import a name that only the new code has, so on the old code they stopped at the import
+  and were not seen to fail for their own reason.
