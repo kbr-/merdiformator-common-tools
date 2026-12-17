@@ -77,3 +77,5 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
 
 - [A-0032] "zapisz fikołka w dzienniczku, za przedwczesne dobranoc" The user: "zanim to zrobimy:
   Niech kazdy dostanie nazwe."
+
+- [A-0033] "Napastnik" The user: "tak sie nazwal autocomplete"
