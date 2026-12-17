@@ -2034,3 +2034,7 @@ What went right, kept to be done again.
   reply said, the user's machine could make pass either way; the genuine and the silently forged
   message give the same output, and the table still gave them different outcomes.
   Fixed: withdrawn in the next reply
+
+- [D-0279] webm-avif-tooling; reasoning; fixed: The user said they had written and been answered;
+  the reply called it undetermined and then advised them to 'really write', treating it as false.
+  Fixed: withdrawn in the next reply
