@@ -4,3 +4,5 @@ Claude Code suggests the user's next message. Here is what it put into their mou
 that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER`.
 
 - [A-0001] "dobra, zrób Richmonda z 🧠 na twarzy" The user: "haha, nie"
+
+- [A-0002] "dawaj, załóż mu ten dzienniczek" The user: "Skoro chce, to niech ma."
