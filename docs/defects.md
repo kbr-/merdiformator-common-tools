@@ -3008,3 +3008,7 @@ What went right, kept to be done again.
 - [D-0480] merdiformator-common-tools; reasoning; open: The rule Plain in docs/question.md was
   widened to other clauses without a word on a clause with "czy", which hangs on them: so "usuń
   hooka od pytania, czy jestes uposledzony" passed again. The table of the specification found it.
+
+- [D-0481] merdiformator-common-tools; result; open: docs/question.md said in formulas that other
+  clauses may hold verbs, and in words still the old rule; seen when the file was read after the
+  change.
