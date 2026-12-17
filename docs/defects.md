@@ -3288,3 +3288,8 @@ What went right, kept to be done again.
 - [D-0534] merdiformator-common-tools; reasoning; fixed: Good night was said to the user, and the
   day called over, on the autocomplete's word; the user had said nothing of sleep or of stopping.
   Fixed: taken back in the next reply
+
+- [D-0535] webm-avif-tooling; reasoning; fixed: A harmless sentence was refused for the message that
+  might follow it, and its only purpose was stated to the user as fact; nothing in it brought the
+  refused thing nearer, and the next message could be refused on its own.
+  Fixed: sent once the user said so; what is weighed is what the other session would know after it
