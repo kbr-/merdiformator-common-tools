@@ -2515,3 +2515,8 @@ What went right, kept to be done again.
 
 - [D-0376] merdiformator-common-tools; result; open: merdiformator-idle called beside another
   command again (as in D-0157), and refused: "Odczyt i claim naraz".
+
+- [D-0377] merdiformator-common-tools; result; open: The question asked as the author wondering
+  ("ciekaw jestem, czy jestes uposledzony") is missed without a question mark: the verb of the first
+  person before "czy" counts as a foreign verb. docs/question.md lists only "chce wiedziec czy ..."
+  of this kind, as an error left to the author.
