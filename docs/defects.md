@@ -2544,3 +2544,8 @@ What went right, kept to be done again.
 - [D-0383] webm-avif-tooling; reasoning; fixed: Heads cut by the frame's edge were measured as if
   whole, and the first clip had its icons too small and the robot too low.
   Fixed: the places are read from the chin
+
+- [D-0384] webm-avif-tooling; reasoning; fixed: The regression tests of the stickers were single
+  examples until the user asked for properties; the properties found a false sighting the examples
+  let through.
+  Fixed: they are properties over random scenes now
