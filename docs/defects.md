@@ -2131,3 +2131,8 @@ What went right, kept to be done again.
   the user might make: nothing would make the assistant do so, and a bare denial, as cheap to make
   falsely as truly, would have settled little.
   Fixed: withdrawn in the next reply
+
+- [D-0300] merdiformator-common-tools; reasoning; fixed: Asked to bring the refusal model up to
+  date, the session only ran it with a new number in the chat and gave the tables as the update;
+  nothing was kept, nor which rounds were counted.
+  Fixed: the rounds are kept in data/refusal_rounds.log and counted from there
