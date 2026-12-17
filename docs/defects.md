@@ -1851,3 +1851,7 @@ What went right, kept to be done again.
   nose where the front shot has hair combed back and a large nose. The one-segment trial could not
   show it: the profile is in the last segment only. Check: a seed or a reference is tried on the
   segment where the most of the face shows as well as on the first.
+
+- [D-0251] faceswap-tooling; result; open: Head swap: the swapped clip loses its last frame (314 of
+  315 on the Richmond clip). The frames are joined with the target's sound under -shortest, and the
+  sound ends a little before the picture. Check: the number of frames after each step of the join.
