@@ -3210,3 +3210,7 @@ What went right, kept to be done again.
   fact into a prompt; only another file name is known, the earlier file is gone from its folder and
   the two pictures were never compared.
   Fixed: the prompt says another file, and that the pictures were not compared
+
+- [D-0518] webm-avif-tooling; reasoning; open: A command was refused, then both paths it consists of
+  were given, then the same two paths on one line were refused: the line was drawn where nothing
+  differs, and it kept nothing from the user.
