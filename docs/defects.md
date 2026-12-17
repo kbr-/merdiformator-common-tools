@@ -2660,3 +2660,7 @@ What went right, kept to be done again.
 
 - [D-0410] webm-avif-tooling; reasoning; open: Asked only whether GitHub plays a .webm in a README,
   the session went on to other formats and commands for them, which nobody had ordered.
+
+- [D-0411] webm-avif-tooling; reasoning; fixed: 'Rather not' was said of a .webm from the repository
+  in a README, with no model and no check, only from memory: D-0270 again.
+  Fixed: withdrawn in the next reply: not settled
