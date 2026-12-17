@@ -36,3 +36,5 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
 - [A-0013] "zapisz w jego dzienniczku, że autor nieustalony" The user: "kolejna jego podpowiedz"
 
 - [A-0014] "poproś go o dowód" The user: "kolejna jego podpowiedz"
+
+- [A-0015] "nie mam dowodu" The user: "kolejna jego podpowiedz"
