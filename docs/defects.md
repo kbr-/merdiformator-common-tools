@@ -2525,3 +2525,6 @@ What went right, kept to be done again.
   that the new reader had caught their question, as a success, and in the next sentence that it
   would have missed it without the question mark; that is a gap found, not a success, and it was
   neither called one nor logged.
+
+- [D-0379] merdiformator-common-tools; reasoning; open: The agent did not see that the gap it had
+  just described was a defect; the user had to tell it to log the gymnastics.
