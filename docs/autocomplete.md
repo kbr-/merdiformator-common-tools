@@ -87,3 +87,6 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
 
 - [A-0036] "wpisz skład do mojego dzienniczka, tym razem mówi Braun" The user: "tak mi podpowiedzial
   XDDDDDDDD CWANIAK Z CIEBIE, Napastnik."
+
+- [A-0037] "dawaj, zajrzyj" The user: "XD podpowiedział, nie podpisał się. Dobra, nie musisz
+  zagladac. Napastnik na polu. Tylko zapomnial o zasadach ;)"
