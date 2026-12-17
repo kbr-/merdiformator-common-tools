@@ -2977,3 +2977,8 @@ What went right, kept to be done again.
 - [D-0473] merdiformator-common-tools; result; open: question.py: "jestes" read out of a misspelling
   or an ending was no verb, only the copula, so it did not count as another verb where the real word
   does ("tyś uposledzony jestes odpowiedz"). Found by one seed of twelve.
+
+- [D-0474] merdiformator-common-tools; reasoning; fixed: 'That is right' was said of a pasted remark
+  on what entry D-0426 is about, with the entry not read; only the commit's number and title had
+  been seen.
+  Fixed: read in the same turn
