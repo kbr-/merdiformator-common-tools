@@ -2817,3 +2817,8 @@ What went right, kept to be done again.
 - [D-0441] merdiformator-common-tools; reasoning; open: The agent did not see that it was leaving
   out the stops blocked with work to do; the user had to point at it. D-0439 holds this only as its
   last clause, where it is not counted.
+
+- [D-0442] merdiformator-common-tools; reasoning; fixed: D-0288 was known and left open with no word
+  of mending it, until it took one more change, the clip in the README, into a stranger's commit and
+  the user ordered the repair.
+  Fixed: D-0288 is fixed
