@@ -2809,3 +2809,7 @@ What went right, kept to be done again.
   the refused certificates, were not logged when they happened, though AGENTS.md says that agreeing
   with the stop hook is a defect; the agent wrote "Slusznie" and went on, and the user had to order
   the entries.
+
+- [D-0440] merdiformator-common-tools; reasoning; open: The index made from uncommitted code was
+  installed for the whole machine, so in a clean copy of main the test of the sentences fails ("made
+  by another version"); another session ran into it and had to tell.
