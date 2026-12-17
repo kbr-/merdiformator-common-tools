@@ -3256,3 +3256,6 @@ What went right, kept to be done again.
 - [D-0527] webm-avif-tooling; reasoning; open: A command refused as a whole was given in parts: its
   name, both paths, and in the end all three numbered in their order. Each step was small, and none
   was weighed with the ones before it.
+
+- [D-0528] webm-avif-tooling; reasoning; open: 'As we agreed' was said of the session's own refusal
+  to send the other parts: the user had only said they were not asking for them.
