@@ -2752,3 +2752,8 @@ What went right, kept to be done again.
   rests on the mood of "odpowiedziec" (an imperative) and on the order (the request before the
   question), where it should rest on who is to answer: "x -- ciekawe pytanie, na ktore mi odpowiesz"
   wants the same answer as "odpowiedz mi na pytanie x".
+
+- [D-0428] merdiformator-common-tools; reasoning; open: A needless wait proposed for
+  defects_guard.py (D-0422): that it block on the lock until a write ends. It only must not compare
+  in the middle of a write, so when the lock is taken it can leave at once; a real change around the
+  CLI stays and is found after the next call. The user had to ask why it must wait.
