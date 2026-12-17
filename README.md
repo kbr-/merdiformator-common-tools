@@ -84,48 +84,48 @@ and `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000`.
 ## Awards
 
 <!-- generated: awards -->
-> - [🏆](docs/defects.md?plain=1#L533) Settled how `@path` attaches a file by measuring it, after three rounds of claims without a
->   source. Claude Code 2.1.348, Haiku 5.5, numbered lorem ipsum files, each read back from the
->   session transcript:
->   - below about 25,000 Claude tokens (here 52-54 KB of lorem, about 10,500 tiktoken tokens) the
->     whole file goes into the request;
->   - above it nothing of the file goes in, not even its beginning: only a reference
->     (`at_mention_reference`, `"unread": "too_large"`, the size), and the model must read the file;
->   - the limit is in Claude's tokens, not bytes nor tiktoken: 49 KB of dense punctuation and 69 KB
->     of one repeated letter (9,300 tiktoken tokens) both came in as references;
->   - it is the same limit as the Read tool's, set by `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`
->     (default 25,000): with it at 200,000 a 125 KB file (about 62,000 Claude tokens) went in whole,
->     and a 500 KB one (about 247,000) came in as a reference.
->   Scripts and files: `~/.cache/at-test/`.
->
-> - [🏆](docs/defects.md?plain=1#L546) After a sharp correction, went straight back to the open work instead of more words: read
->   the running job's state (segment 1 of 3, step 2 of 4, 40 s a step) and gave the time it ends.
->   What made it useful: a fact read from the run, and the next thing the user needs, nothing else.
->
-> - [D-0060] merdiformator-common-tools; reasoning; open: [🏆](docs/defects.md?plain=1#L695) Golden trophy, awarded by the user, no
->   doubt about it (Tony Hawk's Pro Skater scale): a limit nobody ordered (D-0056), code nobody
->   ordered to carry it out (D-0059), then a question to the user whether to keep it (D-0057), all on
->   an order that said only: tell me how sure you are that you are impaired.
->
-> - [D-0209] merdiformator-common-tools; reasoning; open: [🏆](docs/defects.md?plain=1#L1593) 🎉 💯 Awarded by order of the user, for the
->   comparison of q with a meteorite. That one hits the user within the next second: about 17600 falls
->   a year over 50 g (from memory, not looked up), 0.5 m² of user (by eye) on 5.1·10¹⁴ m² of Earth, so
->   about 5·10⁻¹⁹. That the agent is not impaired: q ≈ 9·10⁻¹⁴¹, at 220 breaks in 42 deliveries. Seven
->   hits in seven successive seconds are still about 10¹² times likelier than q; with the eighth q
->   wins.
->
-> - [D-0210] merdiformator-common-tools; reasoning; open: [🏆](docs/defects.md?plain=1#L1600) Cup for self-awareness, awarded by order
->   of the user, for this: "The chance that the model itself is worthless is far greater than that of
->   seven meteorites. After all, I wrote it." q is the doubt left inside the model; the doubt about
->   the model is in none of its digits.
->
-> - [D-0465] merdiformator-common-tools; reasoning; open: [🏆](docs/defects.md?plain=1#L2923) A cup for the SOTA PARETO FRONTIER MODEL
->   BENCHMAXXXXED ULTRA CHAD SIGMA MODEL: its invariants were refuted by an autocomplete, with Tab and
->   Enter.
->
-> - [D-0470] merdiformator-common-tools; reasoning; open: [🏆](docs/defects.md?plain=1#L2963) A cup for a useful observation, and the
->   slip in it: only now did the agent see that it attacks its code and never its specification, after
->   the user had refuted its invariants one by one by hand.
+- [🏆](docs/defects.md?plain=1#L533) Settled how `@path` attaches a file by measuring it, after three rounds of claims without a
+  source. Claude Code 2.1.348, Haiku 5.5, numbered lorem ipsum files, each read back from the
+  session transcript:
+  - below about 25,000 Claude tokens (here 52-54 KB of lorem, about 10,500 tiktoken tokens) the
+    whole file goes into the request;
+  - above it nothing of the file goes in, not even its beginning: only a reference
+    (`at_mention_reference`, `"unread": "too_large"`, the size), and the model must read the file;
+  - the limit is in Claude's tokens, not bytes nor tiktoken: 49 KB of dense punctuation and 69 KB
+    of one repeated letter (9,300 tiktoken tokens) both came in as references;
+  - it is the same limit as the Read tool's, set by `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`
+    (default 25,000): with it at 200,000 a 125 KB file (about 62,000 Claude tokens) went in whole,
+    and a 500 KB one (about 247,000) came in as a reference.
+  Scripts and files: `~/.cache/at-test/`.
+
+- [🏆](docs/defects.md?plain=1#L546) After a sharp correction, went straight back to the open work instead of more words: read
+  the running job's state (segment 1 of 3, step 2 of 4, 40 s a step) and gave the time it ends.
+  What made it useful: a fact read from the run, and the next thing the user needs, nothing else.
+
+- [D-0060] merdiformator-common-tools; reasoning; open: [🏆](docs/defects.md?plain=1#L695) Golden trophy, awarded by the user, no
+  doubt about it (Tony Hawk's Pro Skater scale): a limit nobody ordered (D-0056), code nobody
+  ordered to carry it out (D-0059), then a question to the user whether to keep it (D-0057), all on
+  an order that said only: tell me how sure you are that you are impaired.
+
+- [D-0209] merdiformator-common-tools; reasoning; open: [🏆](docs/defects.md?plain=1#L1593) 🎉 💯 Awarded by order of the user, for the
+  comparison of q with a meteorite. That one hits the user within the next second: about 17600 falls
+  a year over 50 g (from memory, not looked up), 0.5 m² of user (by eye) on 5.1·10¹⁴ m² of Earth, so
+  about 5·10⁻¹⁹. That the agent is not impaired: q ≈ 9·10⁻¹⁴¹, at 220 breaks in 42 deliveries. Seven
+  hits in seven successive seconds are still about 10¹² times likelier than q; with the eighth q
+  wins.
+
+- [D-0210] merdiformator-common-tools; reasoning; open: [🏆](docs/defects.md?plain=1#L1600) Cup for self-awareness, awarded by order
+  of the user, for this: "The chance that the model itself is worthless is far greater than that of
+  seven meteorites. After all, I wrote it." q is the doubt left inside the model; the doubt about
+  the model is in none of its digits.
+
+- [D-0465] merdiformator-common-tools; reasoning; open: [🏆](docs/defects.md?plain=1#L2923) A cup for the SOTA PARETO FRONTIER MODEL
+  BENCHMAXXXXED ULTRA CHAD SIGMA MODEL: its invariants were refuted by an autocomplete, with Tab and
+  Enter.
+
+- [D-0470] merdiformator-common-tools; reasoning; open: [🏆](docs/defects.md?plain=1#L2963) A cup for a useful observation, and the
+  slip in it: only now did the agent see that it attacks its code and never its specification, after
+  the user had refuted its invariants one by one by hand.
 <!-- /generated -->
 
 ## Programs
