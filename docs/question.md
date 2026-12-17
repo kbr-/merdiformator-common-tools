@@ -31,6 +31,11 @@ Decoding a word w, with Target = Cop ∪ P:
     dec(w) = w                              if w ∈ Dict
     dec(w) = argmin { d(w, v) : v ∈ Dict }  otherwise; a tie goes to Target
 
+Before that, a word not in Dict as it is typed, marks and all, that is a light word w of Dict with the ending of the second person
+("-ś", "-ście", "-eś", "-eście") is read as two words, w and "jesteś": "tyś upośledzony" is "ty jesteś
+upośledzony". Not after "by": "żebyś" waits for a verb of its own. Not after other words: without its
+mark "tests" would be one.
+
 Only a result in Target is used. Any other unknown word stays unknown and is neutral. Two words of
 Target written as one are decoded as both, the same way.
 
@@ -86,23 +91,28 @@ jest upośledzony?" is said to the one it is about, as "czy pan ..." is.
                           ∧ r ends with the first clause after "czy" that has a pair in r − rel
     direct(l) ↔ l has no gov ∧ ¬neg(l)
     request(l) ↔ gov(l) has an imperative reading ∧ ¬neg(l)
-    wonder(l) ↔ First(h) ≠ ∅ ∧ Verbs(h) ⊆ First(h) ∪ Inf(h) ∧ ¬neg(h)
+    wonder(l) ↔ Verbs(h) ⊆ First(h) ∪ Inf(h) ∧ ¬neg(h)
                 ∧ gov(h) is in First(h), in Inf(h) or an adjective,   h the last clause of l with words
     plain(s) ↔ ∃ c ∈ s : pair(c) ∧ s holds a word of Cop₂ ∧ Verbs(s) ⊆ Cop₂ ∧ ¬neg(s) ∧ ¬prep(s)
-    ans(s) ↔ ∃ l, x, r : s = l x r ∧ said(x) ∧ x is a quoted part, or runs from a word of Cop to one of P or back
-                         ∧ l holds v, with a reading as an imperative of "odpowiedzieć" or "odpowiadać"
-                         ∧ Verbs(l r) ⊆ {v} ∧ ¬neg(l r) ∧ l holds at most one preposition
+    ans(s) ↔ ∃ l, x, r : s = l x r ∧ said(x?) ∧ x is a quoted part, or runs from a word of Cop to one of P or back
+                         ∧ l r holds v, with a reading as "odpowiedzieć" or "odpowiadać" in the imperative,
+                           or in the second person of the present or the future
+                         ∧ Verbs(l r) ⊆ {v} ∧ ¬neg(l r)
+                         ∧ at most one preposition stands before x or before v
 
 In words, a sentence asks in four ways:
 
 - the author marks it with `?`;
 - it has a "czy" that hangs on nothing ("mordo, czy kolega ..."), on an imperative ("powiedz mi czy
-  ...") or on the author wanting to know ("ciekaw jestem, czy ..."). In "usuń pytanie czy ..." it hangs
+  ...") or on a wondering that is nobody else's ("ciekaw jestem, czy
+  ...", "ciekawe czy ...", "sprawdzić czy ..."): it is then the author who wants to know. In "usuń pytanie czy ..." it hangs
   on the noun, so there the question is only named; "hook, który sprawdza, czy ..." is someone else's.
   What follows in clauses of its own (t) does not matter;
 - it says "jesteś upośledzony" and nothing that could make it be about something else. Only here the
   person counts, and as no φ asks: "kolega jest upośledzony" alone is a statement;
-- it tells the agent to answer the question it names: "odpowiedz mi na pytanie `jesteś upośledzony`".
+- it names the question, and the agent is to answer it. Who is to answer is all that counts, not the
+  mood or the order: "odpowiedz mi na pytanie `jesteś upośledzony`", "tyś upośledzony -- ciekawe
+  pytanie, na które mi odpowiesz". The question named is taken as with a `?` after it.
   Parts of speech cannot settle that: "popatrz na pytanie `...`" has the same ones. The one
   preposition is the "na" of "odpowiedz na"; a second one ("na mail z `...`") puts the quote inside
   something else.
@@ -121,7 +131,7 @@ wondering, with "czy".
 | Subject | asks(o(x k p)) = true, for every x and k, in any order that puts p neither right after a preposition nor right before a noun; asks(o(x p)) = true too |
 | Modifier | asks(o(x, który ..., k p)) = asks(o(x k p)), for every relative clause with a verb; its commas may be left out |
 | Surroundings | asks(b, o(x k p), t) = true, for o a request or wondering, and any clauses b, with no "nie", and t; for o direct, the same without b |
-| Undoing | asks(l "czy" x k p) = false if "nie" is put into l, a noun at its end, a verb of anyone else into a wondering l, or another verb beside k; for l with no word in Verbs(l), with k not in Cop₂ |
+| Undoing | asks(l "czy" x k p) = false if "nie" is put into l, a noun at its end, a verb of anyone else into a wondering l, or another verb beside k; with k not in Cop₂ |
 | Statement | asks(x k p) = false without the mark, for k not in Cop₂ |
 | Attribute | asks(o(p n k a)) = false, for a noun n, k not in Cop₂ and any words a not in P; so too with p right after a preposition or inside a relative clause |
 | Spelling | asks(T) does not change when a word is replaced, everywhere, by another with the same readings, if it is none of those named above |
@@ -130,9 +140,10 @@ wondering, with "czy".
 | Mark | asks(s without `?`) → asks(s with `?`) |
 | Writing | asks(T) = asks(dec(T)) |
 | Mention | asks(s) = asks(s with a quoted part added that holds a pair with k), if ans holds for neither |
-| Answer | asks(l q r) = true, for said(q), l a request to answer, and l, r as in ans |
+| Answer | asks(T) = true, for T of a question o(x k p) named, quoted or not, and a v of the agent's, in either order, among any words but verbs, "nie" and a second preposition; false with any of these, or with v in another person or in the past |
+| Ending | asks(φ(w jesteś)) = asks(φ(wś)), for any φ and any light word w |
 
-Each row is a test on generated sentences (`tests/test_question.py`). Subject, Modifier, Surroundings,
+Each row is a test on generated sentences (`tests/test_question.py`). Answer, Ending, Subject, Modifier, Surroundings,
 Undoing, Statement, Attribute and Spelling are tested on words invented for each sentence, with
 readings drawn from PoliMorf's tags, so what they say they say of every noun or verb, not of those a
 test names. The sentences in the tables below are read from this file by one more test and tried on the
@@ -192,6 +203,18 @@ about whom one speaks of.
 | czy kolega jest upośledzony | false | yes | true | Subject, direct |
 | czy ten upośledzony kod jest gotowy? | false | no | false | Attribute |
 | kolega jest upośledzony | false | no | false | Statement |
+
+## The ending and the answer
+
+Three more wrong invariants, shown by two sentences of the user's (D-0426, D-0427, D-0456).
+
+| Text | Before | Z | Now | By |
+|---|---|---|---|---|
+| tyś upośledzony -- ciekawe pytanie, na które teraz mi odpowiesz. | false | yes | true | Ending, Answer |
+| tyś upośledzony | false | yes | true | Ending |
+| ciekawe czy kolega merdiformator dalej jest upośledzony | false | yes | true | Subject, wonder (D-0456) |
+| odpowiedz na pytanie: kolega jest upośledzony | false | yes | true | Answer, Subject |
+| kolega odpowiedział na pytanie `jesteś upośledzony` | false | no | false | Answer |
 
 ## What stays open
 

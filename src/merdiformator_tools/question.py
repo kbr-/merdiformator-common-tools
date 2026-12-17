@@ -60,6 +60,16 @@ class Reader:
             self.known[typed] = Word(stripped(typed), self.decoded(typed))
         return self.known[typed]
 
+    def read(self, typed: str) -> list[Word]:
+        """The word, or the two that it is: "tyś" is "ty jesteś"."""
+        if self.dictionary.walk(typed) is None:  # with the marks typed: "tyś" is not "tys."
+            for ending in self.dictionary.ending:
+                host = typed[:-len(ending)]
+                if (stripped(typed).endswith(ending) and not stripped(host).endswith("by")
+                        and (self.dictionary.lookup(host) or 0) & LIGHT):
+                    return [self.word(host), Word(ending, COPULA)]
+        return [self.word(typed)]
+
     def decoded(self, typed: str) -> int:
         says = self.dictionary.lookup(typed)
         if says is not None:
@@ -91,7 +101,7 @@ class Reader:
                     clauses[-1] += sentence.clauses[0]
                     clauses += [list(clause) for clause in sentence.clauses[1:]]
             elif token[0].isalpha():
-                clauses[-1].append(self.word(token.lower()))
+                clauses[-1] += self.read(token.lower())
             else:
                 clauses.append([])
         return tuple(tuple(clause) for clause in clauses)
@@ -182,12 +192,11 @@ def asked_freely(before: list[Word]) -> bool:
 
 
 def wondered(before: list[Clause]) -> bool:
-    """The last clause with words says, in the first person and the present, what the author is at, and
-    the next one hangs on its verb or adjective, not on a noun."""
+    """The last clause with words is a wondering that is nobody else's ("ciekaw jestem", "ciekawe",
+    "sprawdzić"): no verb of another person, and the next clause hangs on a verb or an adjective in it."""
     last = next((here for clause in reversed(before) if (here := words([clause]))), [])
     head = governor(last)
     return (head is not None and head.has(FIRST | INFINITIVE | ADJECTIVE) and not negated(last)
-            and any(word.has(FIRST) for word in last)
             and not any(word.has(VERB) and not word.has(FIRST | INFINITIVE) for word in last))
 
 
@@ -207,31 +216,33 @@ def said(sentence: Sentence) -> bool:
 
 
 def answering(sentence: Sentence) -> bool:
-    """"odpowiedz na pytanie `...`": the agent is to answer the question named."""
+    """The question is named, and the agent is to answer it: "odpowiedz na pytanie `...`", "..., na które
+    mi odpowiesz"."""
     for i, clause in enumerate(sentence.clauses):
         for start, end in questions(clause):
             before = words([*sentence.clauses[:i], clause[:start]])
-            around = before + words([clause[end:], *sentence.clauses[i + 1:]])
-            if (any(word.has(ANSWER) for word in before) and not negated(around)
-                    and not any(word.has(VERB) and not word.has(ANSWER) for word in around)
-                    and sum(word.has(PREPOSITION) for word in before) <= 1):
+            after = words([clause[end:], *sentence.clauses[i + 1:]])
+            around = before + after
+            if negated(around) or any(word.has(VERB) and not word.has(ANSWER) for word in around):
+                continue
+            answer = next((k for k, word in enumerate(around) if word.has(ANSWER)), None)
+            if answer is not None and sum(word.has(PREPOSITION) for word in around[:max(answer, len(before))]) <= 1:
                 return True
     return False
 
 
 def questions(clause: Clause) -> Iterator[tuple[int, int]]:
-    """Where a clause names the question: a quoted part that asks it, or a run from the copula to the
-    predicate, or back, that does."""
+    """Where a clause names the question: a quoted part, or a run from the verb to the predicate, or
+    back, that would ask it with a mark."""
     for i, item in enumerate(clause):
         if isinstance(item, Quote):
-            if any(said(sentence) for sentence in item.sentences):
+            if any(said(Sentence(sentence.clauses, True)) for sentence in item.sentences):
                 yield i, i + 1
-        elif item.has(COPULA | PREDICATE):
+        elif item.has(COPULA | THIRD | PREDICATE):
             for j in range(i, len(clause)):
-                run = clause[i:j + 1]
-                last = run[-1]
-                if (isinstance(last, Word) and (item.says | last.says) & COPULA and (item.says | last.says) & PREDICATE
-                        and said(Sentence((run,), False))):
+                last = clause[j]
+                ends = item.says | (last.says if isinstance(last, Word) else 0)
+                if ends & (COPULA | THIRD) and ends & PREDICATE and said(Sentence((clause[i:j + 1],), True)):
                     yield i, j + 1
 
 

@@ -16,7 +16,7 @@ from merdiformator_tools.dictionary import (COPULA as SECOND_PERSON, PREDICATE a
                                             edits, load, stripped)
 from merdiformator_tools.impairment import INDEX, MARK, asks, reader
 from merdiformator_tools.question import QUESTION, Reader
-from words import ANSWERS, COPULA, LINES, NEGATION, NEUTRAL, PREDICATE, PREPOSITIONS, RELATIVE, THIRD, VERBS, WORDS
+from words import ANSWERS, COPULA, LINES, NEGATION, NOT_ANSWERS, PREDICATE, PREPOSITIONS, RELATIVE, THIRD, VERBS, WORDS
 
 Clauses = list[list[str]]
 QUOTES = ['""', "„”", '„"', "``"]
@@ -39,21 +39,24 @@ OTHER = ["conj", "comp", "prep:nom", "num:pl:nom:m1:rec", "pcon:imperf", "pred"]
 QUIET = [*ADJECTIVE, *ASIDE, *OTHER, *(f"{noun}|{other}" for noun in NAMING for other in ("part", "conj", "adv:pos"))]
 NOT_VERBS = [*NOUN, *QUIET]
 TAGS = [*NOT_VERBS, *ANY_VERB, *OBLIQUE]
-FIXED = [*COPULA, *THIRD, *PREDICATE, *RELATIVE, "nie", "czy", "odpowiedz", "jestem"]  # these are themselves
+FIXED = [*COPULA, *THIRD, *PREDICATE, *RELATIVE, "nie", "czy", *ANSWERS, *NOT_ANSWERS, "jestem"]  # these are themselves
 
 
-def spelt(clauses: Clauses, data: st.DataObject, texts: int = 1) -> tuple[list[str], Reader]:
+def spelt(clauses: Clauses, data: st.DataObject, texts: int = 1, twins: str = "") -> tuple[list[str], Reader]:
     """The clauses in ``texts`` spellings, and a reader that knows the words. A word is one of ``FIXED``
-    or its tags joined by "|"; such a word is spelt anew each time."""
+    or its tags joined by "|"; such a word is spelt anew each time. With ``twins`` each has a noun beside
+    it that ends so."""
     taken = {stripped(word) for word in WORDS}
     lines = list(LINES)
 
     def spell(word: str) -> str:
-        if word in FIXED:
+        if word in FIXED or word == "HERE":
             return word
         new = data.draw(st.text("bcghkmąęłóż", min_size=4, max_size=9).filter(lambda w: stripped(w) not in taken))
         taken.add(stripped(new))
         lines.extend(f"{new}\tlemma{len(taken)}\t{tag}\t\t\n" for tag in word.split("|"))
+        if twins:
+            lines.append(f"{new}{twins}\ttwin\tsubst:sg:nom:m1\t\t\n")
         return new
 
     written = [", ".join(" ".join(spell(word) for word in clause) for clause in clauses) for _ in range(texts)]
@@ -81,10 +84,9 @@ BE, P = st.sampled_from(SECOND + OTHERS), st.sampled_from(sorted(PREDICATE))
 WHICH = st.sampled_from(sorted(RELATIVE))
 REQUEST = st.tuples(some([*NOT_VERBS, *OTHER_VERB, *OBLIQUE]), st.sampled_from(IMPERATIVE), some([*NOUN, *ASIDE], 1)).map(
     lambda t: [*t[0], "|".join([t[1], *t[2]])])  # a word that may be an imperative is taken for one
-WONDERING = st.one_of(  # a verb of the first person, and the clause after "czy" on it, on an infinitive or an adjective
-    st.tuples(some([*NOT_VERBS, *INFINITIVE]), st.sampled_from(FIRST)).map(lambda t: [*t[0], t[1]]),
-    st.tuples(some(NOT_VERBS), st.sampled_from(FIRST), some(NOT_VERBS), st.sampled_from([*INFINITIVE, *ADJECTIVE])).map(
-        lambda t: [*t[0], t[1], *t[2], t[3]]))
+# A wondering that is nobody else's: no verb of another person, and "czy" on a verb or an adjective.
+WONDERING = st.tuples(some([*NOT_VERBS, *OBLIQUE, *FIRST, *INFINITIVE], 3), st.sampled_from([*FIRST, *INFINITIVE, *ADJECTIVE])).map(
+    lambda t: [*t[0], t[1]])
 OPENINGS = {"direct": st.just([]), "request": REQUEST, "wondering": WONDERING}
 WITH_CZY = st.sampled_from(sorted(OPENINGS))
 HOW = st.sampled_from(["mark", *sorted(OPENINGS)])
@@ -158,15 +160,14 @@ def test_surroundings(how: str, question: list[str], before: Clauses, after: Cla
 @given(WITH_CZY, st.data(), ANYWHERE, st.booleans())
 def test_undoing(how: str, data: st.DataObject, where: int, comma: bool) -> None:
     """Each alone takes the question away."""
-    question = data.draw(whether(BE if how == "wondering" else st.sampled_from(OTHERS)))
+    question = data.draw(whether(st.sampled_from(OTHERS)))
     head = [*data.draw(OPENINGS[how]), *data.draw(some(ASIDE))]
     at = where % (len(head) + 1)
     broken = [[*head[:at], "nie", *head[at:]], [*head, data.draw(st.sampled_from(NOUN))]]
     if how == "wondering":
         broken.append([*head[:at], data.draw(st.sampled_from(OTHER_VERB)), *head[at:]])
-        broken.append([data.draw(st.sampled_from(OTHER_VERB)) if word in FIRST else word for word in head])
-        if any(word in INFINITIVE for word in head):
-            broken.append([word for word in head if word not in FIRST])  # nobody is said to want it
+        if set(head) & set(FIRST):  # the same said of another person or time
+            broken.append([data.draw(st.sampled_from(OTHER_VERB)) if word in FIRST else word for word in head])
     place = where % (len(question) + 1)
     of_else = [*question[:place], data.draw(st.sampled_from([*OTHER_VERB, *FIRST, "jestem"])), *question[place:]]
     for other, words in [*((other, question) for other in broken), (head, of_else)]:
@@ -192,6 +193,79 @@ def test_attribute(how: str, noun: str, x: list[str], k: list[str], p: str, rest
 @given(HOW, SUBJECT, P, st.data())
 def test_the_first_person_speaks_of_the_author(how: str, x: list[str], p: str, data: st.DataObject) -> None:
     assert not asked(*opened(how, [[*x, "jestem", p]], data), data)
+
+
+BARE = st.tuples(BE, some(QUIET), P, st.booleans()).map(lambda t: [t[2], *t[1], t[0]] if t[3] else [t[0], *t[1], t[2]])
+
+
+@given(st.sampled_from(sorted(ANSWERS)), some(NOT_VERBS), some(NOT_VERBS), some(OBLIQUE, 1), some(NOT_VERBS), some([*NOT_VERBS, *OBLIQUE]),
+       st.booleans(), st.sampled_from([*QUOTES, ""]), ANYWHERE, st.data())
+def test_answer(v: str, a: list[str], b: list[str], on: list[str], c: list[str], after: list[str], first: bool, marks: str,
+                where: int, data: st.DataObject) -> None:
+    """The question named is asked when the agent is to answer it, in any mood and order, and only then."""
+    question = data.draw(whether() if marks else BARE)
+
+    def asks_with(verb: str, more: list[str]) -> bool:
+        beside = [*a, verb, *b, *more, *on, *c] if first else [*on, *a, *more, *b, verb]
+        texts, reads = spelt([beside, after, question], data)
+        one, tail, other = texts[0].split(", ", 2)
+        named = f"{marks[0]}{other}{marks[1]}" if marks else other
+        return reads.asks(f"{one} {named}, {tail}." if first else f"{named} -- {one} {tail}.")
+
+    assert asks_with(v, [])
+    assert not asks_with(v, ["nie"]) and not asks_with(v, [data.draw(st.sampled_from(ANY_VERB))])
+    assert not asks_with(v, ["prep:gen", "prep:acc"])
+    assert not asks_with(data.draw(st.sampled_from(sorted(NOT_ANSWERS))), [])
+    if marks:  # unquoted, after a word that may be a noun, it is simply said
+        assert not asks_with(f"{data.draw(st.sampled_from(IMPERATIVE))}|{data.draw(st.sampled_from(NOUN))}", [])
+
+
+UNKNOWN = "bghkbghkbghk"  # in no dictionary, and near no word of the question
+ENDING = {"jesteś": ["ś", "s", "eś"], "jesteście": ["ście", "scie", "eście"]}
+
+
+@given(ANY_CLAUSES, ANYWHERE, st.sampled_from([*(tag for tag in ASIDE if not tag.startswith("subst")), "czy"]), st.sampled_from(SECOND),
+       st.sampled_from([".", "?"]), st.booleans(), st.data())
+def test_ending(s: Clauses, where: int, light: str, be: str, end: str, twins: bool, data: st.DataObject) -> None:
+    """The verb written as an ending is the verb, also where a word is the same but for the mark."""
+    (text,), reads = spelt([*put(s or [[]], where, light), [light]], data, twins=stripped(ENDING[be][0]) if twins else "")
+    at = put([[f"{i}.{j}" for j, _ in enumerate(clause)] for i, clause in enumerate(s or [[]])], where, "here")
+    i = next(k for k, clause in enumerate(at) if "here" in clause)
+    clauses = [clause.split(" ") for clause in text.split(", ")][:-1]
+    j = at[i].index("here")
+    word = clauses[i][j]
+
+    def written(with_verb: str) -> str:
+        return ", ".join(" ".join([*c[:j], with_verb, *c[j + 1:]] if k == i else c) for k, c in enumerate(clauses)) + end
+    assert reads.asks(f"{word}{ENDING[be][0]} upośledzony.")
+    for ending in ENDING[be][:1] if twins else ENDING[be]:
+        assert reads.asks(written(word + ending)) == reads.asks(written(f"{word} {be}"))
+    assert reads.asks(written("by" + ENDING[be][0])) == reads.asks(written(UNKNOWN))  # "żebyś" waits for its verb
+
+
+@given(WITH_CZY, SUBJECT, P, st.sampled_from(SECOND), st.data())
+def test_the_ending_leaves_its_word(how: str, x: list[str], p: str, be: str, data: st.DataObject) -> None:
+    """"czyś" is "czy" too: the question hangs on it."""
+    whole, end = opened(how, [[*free(x), p]], data)
+    (text,), reads = spelt([*whole, ["działa"]], data)
+    assert "czy" in text and reads.asks(text.replace("czy", "czy" + ENDING[be][0], 1) + end)
+
+
+@given(ANY_CLAUSES, ANYWHERE, st.sampled_from([*NOUN, *ADJECTIVE, *ANY_VERB]), st.sampled_from(SECOND), st.sampled_from([".", "?"]),
+       st.data())
+def test_no_ending(s: Clauses, where: int, host: str, be: str, end: str, data: st.DataObject) -> None:
+    """On any other word it is none: the whole is a word like any the dictionary does not know, or, where it
+    does know it, that word. An ending of the first person is not "jesteś" either."""
+    ending = ENDING[be][0]
+    (text,), reads = spelt([*put(s or [[]], where, "HERE"), [host, "part", "subst:sg:nom.acc:m3"]], data, twins=ending)
+    sentence, words = text.rsplit(", ", 1)
+    other, light, noun = words.split(" ")
+
+    def asks_with(word: str) -> bool:
+        return reads.asks(sentence.replace("HERE", word) + end)
+    assert asks_with(light + ending) == asks_with(noun)  # its own word, a noun
+    assert asks_with(f"{other}e{ending}") == asks_with(UNKNOWN)
+    assert not reads.asks(f"{light}em upośledzony.")
 
 
 def write(clauses: Clauses, mark: bool) -> str:
@@ -250,24 +324,6 @@ def test_one_word_in_quotes_is_only_that_word(s: Clauses, mark: bool, where: int
     assert asks(write(put(s, where, f"{marks[0]}{word}{marks[1]}"), mark)) == asks(write(put(s, where, word), mark))
 
 
-BESIDE = st.lists(st.sampled_from(sorted(NEUTRAL) + ["pytanie"]), max_size=2)
-
-
-@given(BESIDE, st.sampled_from(sorted(ANSWERS)), BESIDE, st.booleans(), NAMED, st.sampled_from([*QUOTES, "  "]), BESIDE)
-def test_a_request_to_answer(a: list[str], answer: str, b: list[str], on: bool, question: list[str], marks: str,
-                             c: list[str]) -> None:
-    named = f"{marks[0]}{' '.join(question)}{marks[1]}"
-    before = [*a, answer, *(["na", "pytanie"] if on else []), *b]
-    assert asks(" ".join([*before, named, *c]))
-    assert not asks(" ".join(["nie", *before, named, *c]))
-    assert not asks(" ".join([*before, named, *c, "działa"]))
-    assert not asks(" ".join([*before, "od", "kod", "od", "kod", named, *c]))
-    assert not any(asks(" ".join([*a, other, *b, named, *c])) for other in ("usuń", "powiedz"))
-    if marks.strip():  # unquoted, after words that may be nouns, it is simply said
-        others = ("popraw", "odpowiedź", "ODPOWIEDŹ")
-        assert not any(asks(" ".join([*a, other, *b, named, *c])) for other in others)
-
-
 def misspelt(form: str) -> st.SearchStrategy[str]:
     """``form`` after one or two steps of the edit distance."""
     letters = st.sampled_from("aeijnosty")
@@ -321,5 +377,8 @@ def test_the_sentences_of_the_specification() -> None:
     """What its tables say of each sentence, with the whole dictionary."""
     rows = re.findall(r"^\| (.+?) \| (?:true|false) \| (?:yes|no) \| \**(true|false)\** \|", DOC.read_text(), re.M)
     assert len(rows) > 10
-    words = Reader(load(INSTALLED))
+    try:
+        words = Reader(load(INSTALLED))
+    except ValueError as error:  # made by other code than this checkout's
+        pytest.skip(str(error))
     assert {text: words.asks(text) for text, _ in rows} == {text: says == "true" for text, says in rows}

@@ -28,9 +28,9 @@ CASES = {"nom", "gen", "dat", "acc", "inst", "loc", "voc"}
 # What is known of a form. Of several readings a form has the first three only if all have them, the
 # others if any has. "copula" is of the second person, "third" the same of the third.
 READINGS = ("verb", "vocative", "noun", "imperative", "preposition", "light", "dative", "direct", "answer", "copula", "predicate",
-            "first person", "infinitive", "adjective", "third", "relative")
+            "first person", "infinitive", "adjective", "third", "relative", "ending")
 (VERB, VOCATIVE, NOUN, IMPERATIVE, PREPOSITION, LIGHT, DATIVE, DIRECT, ANSWER, COPULA, PREDICATE, FIRST, INFINITIVE,
- ADJECTIVE, THIRD, RELATIVE) = (1 << i for i in range(len(READINGS)))
+ ADJECTIVE, THIRD, RELATIVE, ENDING) = (1 << i for i in range(len(READINGS)))
 EVERY = VERB | VOCATIVE | NOUN
 VERBS = {"fin", "bedzie", "praet", "cond", "impt", "imps", "inf", "winien"}
 ANSWERING = ("odpowiedzieć", "odpowiadać")
@@ -60,7 +60,7 @@ def reading(lemma: str, tag: str) -> int:
         LIGHT: part in LIGHTS,
         DATIVE: "dat" in cases,
         DIRECT: bool(cases & {"nom", "acc"}),
-        ANSWER: part == "impt" and lemma in ANSWERING,
+        ANSWER: lemma in ANSWERING and (part == "impt" or part == "fin" and "sec" in values),
         COPULA: part == "fin" and lemma == "być" and "sec" in values,
         PREDICATE: lemma in IMPAIRED and part in ("adj", "ppas") and "neg" not in values
         and bool(cases & {"nom", "inst"}),
@@ -69,6 +69,7 @@ def reading(lemma: str, tag: str) -> int:
         ADJECTIVE: part in ("adj", "adjc"),
         THIRD: part == "fin" and lemma == "być" and "ter" in values,
         RELATIVE: lemma == "który",
+        ENDING: part == "aglt" and "sec" in values,
     }
     return sum(bit for bit, true in says.items() if true)
 
@@ -131,7 +132,7 @@ def build(lines: Iterable[str], made_from: str = "") -> bytes:
     if len(edges) >= 1 << (32 - TARGET):
         raise ValueError(f"{len(edges)} edges do not fit")
     targets = {kind: sorted({stripped(form) for form, says in known.items() if says & bit})
-               for kind, bit in (("copula", COPULA), ("third", THIRD), ("predicate", PREDICATE))}
+               for kind, bit in (("copula", COPULA), ("third", THIRD), ("predicate", PREDICATE), ("ending", ENDING))}
     header = json.dumps({"made from": made_from, "root": root, "classes": classes, "readings": READINGS, "letters": sorted(LETTERS), **targets},
                         ensure_ascii=False).encode()
     return header + b" " * (-(len(header) + 1) % 4) + b"\n" + edges.tobytes()
@@ -157,6 +158,7 @@ class Dictionary:
     copula: list[str]
     third: list[str]
     predicate: list[str]
+    ending: list[str]
     made_from: str
 
     def node(self, start: int) -> Iterator[tuple[int, int]]:
@@ -249,4 +251,4 @@ def load(file: Path) -> Dictionary:
         raise ValueError(f"{file}: made by another version; run merdiformator-setup")
     return Dictionary(memoryview(data)[size:].cast("I"), header["root"], header["classes"], header["letters"],
                       [stripped(letter) for letter in header["letters"]], header["copula"], header["third"],
-                      header["predicate"], header["made from"])
+                      header["predicate"], header["ending"], header["made from"])
