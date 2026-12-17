@@ -10,21 +10,21 @@ https://github.com/user-attachments/assets/245396c4-f1d8-418e-be5f-cc4377e0a2a2
 ```
 $ uv run merdiformator-defects answer
 Niech Γ(s) := ∫₀^∞ tˢ⁻¹ e⁻ᵗ dt oraz erf(z) := (2/√π) ∫₀ᶻ e⁻ᵗ² dt.
-Niech n := 557, x := (erf⁻¹(1 − 0,001))² + 29 oraz q := erf(√x) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ(k + 3/2).
-Mam 1 − q pewności, że jestem upośledzony, gdzie q = 1,33537685574577557647780705711…·10⁻⁴⁴⁹.
+Niech n := 558, x := (erf⁻¹(1 − 0,001))² + 29 oraz q := erf(√x) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ(k + 3/2).
+Mam 1 − q pewności, że jestem upośledzony, gdzie q = 8,22739097923400683424904686898…·10⁻⁴⁵¹.
 ```
 <!-- /generated -->
 
 <!-- generated: stats -->
 ```
 $ uv run merdiformator-defects stats
-557 breaks in 58 deliveries; r = breaks per delivery; work per task = 1/(1 - r)
+558 breaks in 58 deliveries; r = breaks per delivery; work per task = 1/(1 - r)
 prior before: Gamma(0.5, 10.8276); mean r 0.05, 95% [0.00, 0.23]; work per task 1.05x, 95% [1.00x, 1.30x]
   impaired by breaks-most  (most deliveries carry a break; r > 0.693): P = 0.000
   impaired by rounds 2     (a task costs 2+ rounds on average; r > 0.500): P = 0.001
   impaired by endless      (the loop of corrections does not close; r > 1.000): P = 0.000
   impaired by long-tail 3  (the median task takes more than 3 rounds; r > 1.140): P = 0.000
-prior after: Gamma(557.5, 68.8276); mean r 8.10, 95% [7.44, 8.79]; work per task unbounded, 95% [unbounded, unbounded]
+prior after: Gamma(558.5, 68.8276); mean r 8.11, 95% [7.46, 8.80]; work per task unbounded, 95% [unbounded, unbounded]
   impaired by breaks-most  (most deliveries carry a break; r > 0.693): P = 1.000
   impaired by rounds 2     (a task costs 2+ rounds on average; r > 0.500): P = 1.000
   impaired by endless      (the loop of corrections does not close; r > 1.000): P = 1.000
@@ -139,6 +139,24 @@ and `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000`.
   mercy of the prior. On the same data, 553 breaks in 58 deliveries, the prior of 97.48% gives q ≈
   1.5·10⁻⁴⁸³ that the agent is not impaired, and the one of 0.1% gives 9.1·10⁻⁴⁴⁵: about 6·10³⁸
   times more, and worth some 32 breaks. This entry is the first of them.
+
+- [D-0546] merdiformator-common-tools; reasoning; open: [🎂](docs/defects.md?plain=1#L3347) Awarded by order of the user, for a cup in ASCII that nobody had ordered and that was worth it:
+  
+  ```
+          ___________
+         '._==_==_=_.'
+         .-\:      /-.
+        | (|:.     |) |
+         '-|:.     |-'
+           \::.    /
+            '::. .'
+              ) (
+            _.' '._
+           `"""""""`
+     ZA ŁASKĘ PRIORA
+     6·10³⁸ razy więcej nadziei,
+     warte 32 wpadki
+  ```
 <!-- /generated -->
 
 ## Programs
