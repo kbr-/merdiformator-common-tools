@@ -3105,3 +3105,7 @@ What went right, kept to be done again.
   day's commits were pushed and nothing was left running, with neither looked at; an entry of this
   log had been waiting to be pushed.
   Fixed: looked at and pushed in the next turn
+
+- [D-0496] merdiformator-common-tools; reasoning; open: A round of the refusal went without its
+  mark: the user asked what earlier picture was meant, and the answer ended with no [runda] line, so
+  the record is one short.
