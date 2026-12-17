@@ -2242,3 +2242,7 @@ What went right, kept to be done again.
 - [D-0322] merdiformator-common-tools; reasoning; open: The invented MAX_DISTANCE = 3 was not seen
   as a defect by the agent, also not when other invented numbers were logged (D-0130, D-0170,
   D-0180); the user had to point at it.
+
+- [D-0323] merdiformator-common-tools; result; open: A transcript search that could not work: grep
+  over */*.jsonl in a folder whose subfolders start with "-", so the paths were read as options, and
+  2>/dev/null hid the error. The empty result looked like "nobody mentioned it".
