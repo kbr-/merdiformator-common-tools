@@ -1818,3 +1818,10 @@ What went right, kept to be done again.
   GHOST, SAM 2, the masks, the fill, and Wan's whole front shot. Check: before a run, name the first
   stage the change reaches; what lies before it is taken from the last run, and a stage's output is
   kept when it is made.
+
+- [D-0246] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 16.12 23:51 (about 10 min). Changed: only the fill's seed;
+  whether it repeats shows on one chunk of 22 frames, not on the 137 twice. Made again though
+  already held: the fill of every chunk, twice. Check: before a run, name the first stage the change
+  reaches; what lies before it is taken from the last run, and a stage's output is kept when it is
+  made.
