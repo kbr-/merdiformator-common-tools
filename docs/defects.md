@@ -2696,3 +2696,8 @@ What went right, kept to be done again.
 - [D-0419] merdiformator-common-tools; reasoning; open: The time of the user was wasted: they waited
   through three sequential runs of broken versions, and the agent reported each as "running in the
   background" without seeing that the waiting was of its own making; they had to ask.
+
+- [D-0420] merdiformator-common-tools; result; open: The properties on invented words are narrower
+  than they say: the request and the words after the predicate are drawn with one reading only, so
+  versions pass that judge a word with several ("imperative or particle", "noun or particle")
+  wrongly.
