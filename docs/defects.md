@@ -2973,3 +2973,7 @@ What went right, kept to be done again.
 - [D-0472] merdiformator-common-tools; reasoning; open: A wrong invariant in docs/question.md, found
   by attacking it: "jest" of "to jest ciekawe czy ..." is taken for a verb of a third party, though
   it has none: with an adjective "czy" hangs on, it says only that the question is interesting.
+
+- [D-0473] merdiformator-common-tools; result; open: question.py: "jestes" read out of a misspelling
+  or an ending was no verb, only the copula, so it did not count as another verb where the real word
+  does ("tyś uposledzony jestes odpowiedz"). Found by one seed of twelve.
