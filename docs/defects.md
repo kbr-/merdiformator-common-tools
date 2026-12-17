@@ -1936,3 +1936,6 @@ What went right, kept to be done again.
 
 - [F-0072] fixes D-0250: the reference is a half-turned frame; seen gone in the 02:28 build, every
   fourth head of the shot looked at
+
+- [F-0073] fixes D-0257: the reference is a composed frame, from before Wan; seen gone in the 02:28
+  build, every fourth head of the shot looked at
