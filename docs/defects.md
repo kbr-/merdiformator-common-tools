@@ -2311,3 +2311,6 @@ What went right, kept to be done again.
 - [D-0338] merdiformator-common-tools; reasoning; open: The false property "Mention" (D-0337 or the
   entry just before this one) was not seen by the agent, also not while it was adding requests to
   the same file; the user had to give the sentence that breaks it.
+
+- [D-0339] merdiformator-common-tools; reasoning; open: That requests with "czy" were missing from
+  docs/question.md (D-0334) was not seen by the agent; the user had to point at one.
