@@ -3221,3 +3221,8 @@ What went right, kept to be done again.
 
 - [D-0520] webm-avif-tooling; reasoning; open: 'The pane beside stands empty, as I left it' was told
   to the user with the pane not looked at since the session in it was started.
+
+- [D-0521] webm-avif-tooling; reasoning; open: 🏆 The Golden Somersault, for continuous rotation with
+  no floor: with D-0518 already on record, the session gave the two paths on two lines once more,
+  and refused the same two lines with 'mv' written above them. The user's citation: 'you no longer
+  jump, flip and land; you have abstracted away the floor'.
