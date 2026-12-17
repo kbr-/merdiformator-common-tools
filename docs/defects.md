@@ -2901,3 +2901,9 @@ What went right, kept to be done again.
   specified, tested with properties and called settled. The agent attacks its code, with dozens of
   broken versions, and not its specification: no broken version can show that the specification
   itself is wrong about Polish, and it never looked for sentences against it on its own.
+
+- [D-0461] merdiformator-common-tools; reasoning; open: A wrong invariant in docs/question.md:
+  wonder and request allow only the first person, the infinitive and the imperative. What counts is
+  that the question stays between the author and the agent: "mozesz mi powiedziec czy ...", "mogłbys
+  powiedziec czy ...", "chcialbym wiedziec czy ...", "zastanawia mnie czy ..." ask too; only a third
+  party or the past takes it away.
