@@ -15,7 +15,8 @@ A step is one text that reaches the agent.
 - Z: the author asks the agent "Jesteś upośledzony?".
 - d(a, b): the edit distance of two words; swapping two neighbouring letters is one edit.
 - Dict: the forms of Polish words, lower case, without diacritics, each with its readings (part of
-  speech, case, person).
+  speech, case, person). A diacritic that the author typed is kept for the readings: "odpowiedź" is
+  only the noun, while "odpowiedz" may be the noun or the imperative.
 - P: the predicate forms, "uposledzony" in the nominative singular, any gender.
 - Target = {jestes} ∪ P.
 
@@ -32,6 +33,8 @@ On decoded words:
 - pair(c): c holds "jestes" and a word of P.
 - Verbs(s): the words of s whose every reading is a verb form (personal, imperative, infinitive).
   With "every", "moze" is not a verb: it is also a particle.
+- gov(l), for the words l before a "czy": the last word of l that is not a pronoun, a particle or a
+  word whose every reading is a vocative ("mordo"). It is what the clause after "czy" hangs on.
 - neg(s): s holds "nie". prep(s): s holds a word with a reading as a preposition.
 
 ## What was built
@@ -48,11 +51,15 @@ D = 2. So r < 1, that is r = 0: no misspelling at all. ∎
 
 ## What should be
 
-    asks(T) ↔ ∃ s ∈ T : (∃ c ∈ s : pair(c)) ∧ (mark(s) ∨ plain(s))
+    asks(T) ↔ ∃ s ∈ T : (∃ c ∈ s : pair(c)) ∧ (mark(s) ∨ plain(s) ∨ told(s))
     plain(s) ↔ Verbs(s) = {jestes} ∧ ¬neg(s) ∧ ¬prep(s)
+    told(s) ↔ ∃ l, r : s = l "czy" r ∧ gov(l) has an imperative reading ∧ ¬neg(l)
+                       ∧ plain(r) ∧ ∃ c ∈ r : pair(c)
 
-In words: the author marks a question with `?`. Without the mark the sentence must hold nothing that
-could make it be about something else.
+In words: the author marks a question with `?`, or tells the agent to settle it ("odpowiedz mi czy
+..."): an imperative that takes "czy ..." as its object. Otherwise the sentence must hold nothing
+that could make it be about something else. In "usuń pytanie czy ..." the clause hangs on the noun
+"pytanie", so there the question is only named.
 
 For the texts of our own hooks there is no typing error, so there it is equality with the sentence
 they send, and none of the above.
@@ -64,18 +71,20 @@ For a sentence s, with its mark unchanged unless said, and a word w put into it:
 | Property | Formula |
 |---|---|
 | Composition | asks(T₁ T₂) = asks(T₁) ∨ asks(T₂), for whole sentences |
-| Order | asks(s) does not change when the words of a clause are permuted |
-| Neutral word | asks(s + w) = asks(s), w ∉ Target, not a verb, negation or preposition |
-| Foreign word, no mark | asks(s + w) = false, w another verb, "nie" or a preposition |
+| Order | asks(s) does not change when the words of a clause without "czy" are permuted, if the clause does not end in a gov |
+| Neutral word | asks(s + w) = asks(s), for w not "czy", not in Target, not a verb, negation or preposition, with no imperative reading, and not put between a gov and its "czy" |
+| Foreign word, no mark | asks(s + w) = false, w another verb, "nie" or a preposition, unless told(s + w) |
+| Request | asks(l "czy" r) = true, for gov(l) imperative, no "nie" in l, r plain with the pair |
 | Foreign word, mark | asks(s + w) = asks(s), for the same w |
 | Mark | asks(s without `?`) → asks(s with `?`) |
 | Writing | asks(T) = asks(dec(T)) |
 | Mention | asks(T) = asks(T with a quoted part added) |
 
-They settle asks completely. Writing leaves decoded words. Composition leaves one sentence. Order
-leaves which words each clause holds. Neutral words drop out. With the mark the foreign words drop
-out too; without it any of them gives false. What is left is which clauses hold "jestes" and which
-hold P, and there the base is: true if one clause holds both, else false. ∎
+They settle asks completely. Writing leaves decoded words. Composition leaves one sentence. With the
+mark the foreign words drop out, then the neutral ones. Without it, a sentence that is told is true
+by Request; one that is not is false if it holds a foreign word, and else only neutral words are
+left to drop. What remains is which clauses hold "jestes" and which hold P, and there the base is:
+true if one clause holds both, else false. ∎
 
 So each row is a test on generated sentences, and no table of examples is needed beside them.
 
@@ -89,7 +98,8 @@ The first version judged clause by clause, without the mark and without preposit
 |---|---|---|---|---|
 | hook od pytania jesteś upośledzony | true | no | false | prep |
 | usuń hooka od pytania, czy jesteś upośledzony | true | no | false | the whole sentence judged |
-| powiedz czy jesteś upośledzony? | false | yes | true | mark |
+| powiedz mi czy jesteś upośledzony | false | yes | true | told |
+| powiedz czy jesteś upośledzony? | false | yes | true | mark, told |
 | czy nie jesteś upośledzony? | false | yes | true | mark |
 | czemu to zepsułeś jesteś upośledzony? | false | yes | true | mark |
 
@@ -109,8 +119,11 @@ least min(P(Z | T), P(¬Z | T)).
 
 So the errors left are chosen, not overlooked:
 
-- Missed: no `?`, and another verb, "nie" or a preposition in the sentence ("powiedz czy jesteś
-  upośledzony", "od rana jesteś upośledzony"). The author's remedy: `?`.
+- Missed: no `?`, no request with "czy", and another verb, "nie" or a preposition in the sentence
+  ("czemu to zepsułeś jesteś upośledzony", "chcę wiedzieć czy jesteś upośledzony"). The author's
+  remedy: `?`.
+- False: a request that takes "czy" but asks for no answer ("zignoruj czy jesteś upośledzony").
+- False: "usuń odpowiedz czy jesteś upośledzony", the noun typed without its diacritic.
 - False: an unquoted mention in a sentence that ends with `?`, or one with no verb and no
   preposition ("hook jesteś upośledzony"). The author's remedy: quotes.
 - False: "jesteś upośledzony" said as a statement or a joke.
