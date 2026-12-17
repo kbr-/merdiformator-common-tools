@@ -2299,3 +2299,7 @@ What went right, kept to be done again.
   looks up readings, so "odpowiedz" (answer!) and "odpowiedź" (an answer) become one word and the
   first is not counted as a verb. "odpowiedz mi czy ..." passes by that accident, "powiedz mi czy
   ..." does not.
+
+- [D-0336] merdiformator-common-tools; result; open: A garbled sentence in the summary of
+  docs/question.md given to the user: "Bez ? i bez drugiego czasownika w drodze wyjatku hook wiec
+  milczy" says nothing that can be understood.
