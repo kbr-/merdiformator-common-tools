@@ -2204,3 +2204,7 @@ What went right, kept to be done again.
 - [D-0315] webm-avif-tooling; result; open: A caption stayed one frame past its shot: caption times
   were taken from the segment's start as written, the picture's from its first frame, up to a frame
   later.
+
+- [D-0316] webm-avif-tooling; reasoning; open: Work went into a caption 13 ms, one frame, too long,
+  which nobody ordered and no eye sees at play speed, while the order was the whole process in one
+  command.
