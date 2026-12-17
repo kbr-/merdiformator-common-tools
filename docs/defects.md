@@ -1867,3 +1867,9 @@ What went right, kept to be done again.
 - [F-0059] fixes D-0252: only *.review/*.png comes back; a test with the work folder beside the
   sheets fails on the old filter; the local copies, about 9 GB, are deleted, their originals being
   on the host
+
+- [D-0253] webm-avif-tooling; result; fixed: A cached swap was named by the whole commit of
+  faceswap-tooling: a change to its documents or tests made the next build run the swap again.
+  Check: what a cache key holds is what the result is made of, and nothing else.
+  Fixed: the name takes src, pyproject.toml and uv.lock only; a test changes each file of a small
+  repository in turn
