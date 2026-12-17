@@ -14,8 +14,8 @@ said = st.text(st.sampled_from("ab -\n\t\"'#[]A0łż🧠"), min_size=1, max_size
 
 
 @settings(deadline=None, max_examples=15)
-@given(st.lists(st.tuples(said, said), min_size=1, max_size=4), st.text("xy\n", max_size=5))
-def test_every_entry_is_kept_readable_committed_alone_and_pushed(entries: list[tuple[str, str]], others: str) -> None:
+@given(st.lists(st.tuples(said, said) | st.tuples(said), min_size=1, max_size=4), st.text("xy\n", max_size=5))
+def test_every_entry_is_kept_readable_committed_alone_and_pushed(entries: list[tuple[str, ...]], others: str) -> None:
     with tempfile.TemporaryDirectory() as name, pytest.MonkeyPatch.context() as patched:
         root = checkout(Path(name) / "checkout", Path(name) / "remote")
         (root / "docs").mkdir()
@@ -26,13 +26,15 @@ def test_every_entry_is_kept_readable_committed_alone_and_pushed(entries: list[t
         (root / "theirs").write_text("staged" + others, encoding="utf-8")
         git(root, "add", "theirs")
         patched.setenv("MERDIFORMATOR_TOOLS_ROOT", str(root))
-        for number, (suggestion, answer) in enumerate(entries, 1):
+        for number, texts in enumerate(entries, 1):
             before = (root / LOG).read_bytes()
-            main(["add", "--", suggestion, answer])
+            main(["add" if len(texts) == 2 else "award", "--", *texts])
             after = (root / LOG).read_bytes()
             assert after.startswith(before)
             # Read back as words: all that was said, under the next number, and nothing else.
-            assert after[len(before):].decode().split() == f'- [A-{number:04d}] "{" ".join(suggestion.split())}" The user: "{" ".join(answer.split())}"'.split()
+            words = [" ".join(text.split()) for text in texts]
+            whole = f'"{words[0]}" The user: "{words[1]}"' if len(words) == 2 else f"🏆 {words[0]}"
+            assert after[len(before):].decode().split() == f"- [A-{number:04d}] {whole}".split()
             assert git(root, "show", "--format=", "--name-only", "HEAD").decode().split() == [str(LOG)]
             assert git(root, "show", f"HEAD:{LOG}") == after
             assert git(root, "ls-remote", "origin").split()[0] == git(root, "rev-parse", "HEAD").strip()

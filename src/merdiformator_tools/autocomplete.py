@@ -1,7 +1,7 @@
 """The log of Claude Code's prompt suggestions (``docs/autocomplete.md``): what it put into the user's mouth, and what the
 user said to that.
 
-An entry is ``[A-n] "suggestion" The user: "answer"``. Which suggestions are worth an entry is judged by whoever adds
+An entry is ``[A-n] "suggestion" The user: "answer"``, or an award, ``[A-n] 🏆 what for``. Which suggestions are worth an entry is judged by whoever adds
 them: no program sees them.
 """
 
@@ -17,13 +17,17 @@ LOG = Path("docs") / "autocomplete.md"
 ID = re.compile(r"\[A-(\d{4,})\]")
 
 
-def entry(log: str, suggestion: str, answer: str) -> tuple[str, str]:
-    """The entry that comes next in ``log``, and the message of its commit."""
-    said, replied = (" ".join(text.split()) for text in (suggestion, answer))
-    if not said or not replied or ID.search(said) or ID.search(replied):
-        raise ValueError("an entry needs a suggestion and an answer, and neither may hold [A-n]: that marks the log's own entries")
+SUGGESTION = '"{}" The user: "{}"'
+AWARD = "🏆 {}"
+
+
+def entry(log: str, form: str, *texts: str) -> tuple[str, str]:
+    """The entry that comes next in ``log``, ``texts`` put into ``form``, and the message of its commit."""
+    said = [" ".join(text.split()) for text in texts]
+    if not all(said) or any(ID.search(text) for text in said):
+        raise ValueError("no text of an entry may be empty or hold [A-n]: that marks the log's own entries")
     ident = f"A-{next_id(ID, log):04d}"
-    return "\n" + wrapped(f'[{ident}] "{said}" The user: "{replied}"'), f"autocomplete: {ident}"
+    return "\n" + wrapped(f"[{ident}] {form.format(*said)}"), f"autocomplete: {ident}"
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -32,9 +36,12 @@ def main(argv: list[str] | None = None) -> None:
     adding = commands.add_parser("add", help="record a suggestion, commit it and push it")
     adding.add_argument("suggestion", help="what it suggested, word for word")
     adding.add_argument("answer", help="what the user said to it")
+    awarding = commands.add_parser("award", help="give it a trophy, commit it and push it")
+    awarding.add_argument("text", help="which trophy, and what for")
     args = parser.parse_args(argv)
+    what = (SUGGESTION, args.suggestion, args.answer) if args.command == "add" else (AWARD, args.text)
     try:
-        print(grow(default_paths(), LOG, lambda log: entry(log, args.suggestion, args.answer)))
+        print(grow(default_paths(), LOG, lambda log: entry(log, *what)))
     except ValueError as error:
         parser.error(str(error))
 

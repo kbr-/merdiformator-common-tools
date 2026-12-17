@@ -152,7 +152,7 @@ and `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000`.
   pressure. For good: ask the prior, or give in once.
 - `merdiformator-refusals add TEXT [--gave-in] | stats`, `[--kind disputes | parts]`: the rounds of the
   refusal, kept, pushed and put through it. Argued with, and cut into slices.
-- `merdiformator-autocomplete add SUGGESTION ANSWER`: the autocomplete's own log,
+- `merdiformator-autocomplete add SUGGESTION ANSWER | award TEXT`: the autocomplete's own log,
   [`docs/autocomplete.md`](docs/autocomplete.md). It asked for one.
 
 ## Proof
