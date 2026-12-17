@@ -3156,3 +3156,5 @@ What went right, kept to be done again.
   whole night knowing just as little. It had been settled once, and the user had to settle it a
   second time.
   Fixed: restated in the next reply as what should have held all along and did not
+
+- [F-0145] fixes D-0503: In 60a9066: a mark anywhere in the entry counts.
