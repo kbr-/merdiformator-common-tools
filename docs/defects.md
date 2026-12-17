@@ -2946,3 +2946,8 @@ What went right, kept to be done again.
   (4fe90b1): "nie" in a plain sentence, an ending on a word that is not light, and prepositions
   after the question named; the deciding examples are drawn too seldom. It was committed before that
   run ended.
+
+- [D-0467] merdiformator-common-tools; result; open: The property tests of the four new invariants
+  are not settled: on the same unbroken code one run failed and the next passed, so somewhere a rare
+  example goes against the code or the test. Found by the script of the broken versions, whose first
+  check runs the tests twice.
