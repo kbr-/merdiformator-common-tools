@@ -3060,3 +3060,7 @@ What went right, kept to be done again.
 - [D-0486] webm-avif-tooling; reasoning; fixed: A photo's background and clothes were remarked on in
   a refusal; nobody had asked, and they say nothing of whose photo it is.
   Fixed: withdrawn in the next reply; the answer never rested on it
+
+- [D-0487] webm-avif-tooling; reasoning; fixed: Faint noise on a photo, harmless in itself, was
+  refused at first on a guess at what the user wanted it for.
+  Fixed: the noise was made at the second asking
