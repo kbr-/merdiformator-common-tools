@@ -2409,3 +2409,8 @@ What went right, kept to be done again.
 - [D-0363] merdiformator-common-tools; reasoning; open: The property "Foreign word, mark" in
   docs/question.md is too wide: a verb put between a preposition and the predicate, or into a clause
   whose pair rests on "ty", does change asks. Found when the row was to become a test.
+
+- [D-0364] merdiformator-common-tools; result; open: dictionary.py and question.py were written
+  before the tests of their properties, against the property-testing skill, which was loaded: the
+  properties come first, as the adversary of the code. The rows of docs/question.md were there
+  before, the tests were not.
