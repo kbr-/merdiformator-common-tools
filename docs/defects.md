@@ -1905,3 +1905,6 @@ What went right, kept to be done again.
 
 - [F-0062] fixes D-0098: only the new person is put in, at one exposure in linear light, down to the
   collar; seen gone in the 02:28 build, every fourth head of the shot looked at
+
+- [F-0063] fixes D-0100: the person from behind is tracked to the shot's last frame; seen gone in
+  the 02:28 build, every fourth head of the shot looked at
