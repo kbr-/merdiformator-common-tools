@@ -2636,3 +2636,8 @@ What went right, kept to be done again.
 
 - [D-0404] merdiformator-common-tools; reasoning; open: The agent did not see that the set of names
   was a case table, and asked the user to fill it in; the user had to point at it.
+
+- [D-0405] merdiformator-common-tools; reasoning; open: A conclusion that does not follow: from
+  "grammar cannot tell whom a subject denotes" the agent drew "so the agent must know its names".
+  What follows is only that a rule on grammar cannot depend on it; a rule that does not ask for the
+  subject at all was left out.
