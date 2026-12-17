@@ -21,7 +21,7 @@ Commands (``uv run --project ~/dev/merdiformator-common-tools merdiformator-defe
 - ``deliver TEXT``: a piece of work handed over as done, deliveries + 1;
 - ``stats``: the rework model on the counters; ``answer``: its one-line answer;
 - ``check``: the log, the ledger, the counters and the README's generated blocks agree (exit 1 if not);
-- ``render``: rewrite the README's generated blocks (``<!-- generated: answer|stats -->`` ...
+- ``render``: rewrite the README's generated blocks (``<!-- generated: answer|stats|awards -->`` ...
   ``<!-- /generated -->``) from the counters, and commit them; every change rewrites them too, in
   the same commit, so the README never disagrees with the counters;
 - ``init --deliveries N --breaks K --note NOTE``: start the counters from an earlier tally, once.
@@ -36,6 +36,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 import fcntl
 import hashlib
+import itertools
 import json
 import os
 from pathlib import Path
@@ -158,19 +159,36 @@ def read_text(path: Path) -> str:
         return ""
 
 
-GENERATED = re.compile(r"(<!-- generated: (answer|stats) -->\n)(.*?)(<!-- /generated -->)", re.S)
+AWARD = re.compile(r"- (\[D-\d{4,}\] [^;]*; [^;]*; [^:]*: )?🏆")
+GENERATED = re.compile(r"(<!-- generated: (answer|stats|awards) -->\n)(.*?)(<!-- /generated -->)", re.S)
 
 
-def block(name: str, counters: Counters) -> str:
-    """The text a generated README block holds: the command and its output on ``counters``."""
+def awards(log: str) -> str:
+    """The log's entries marked with a cup, the first thing they say: each as it stands there, its cup a link to its
+    line. The log is append-only, so the lines stay."""
+    lines = log.split("\n")
+    found = []
+    for number, line in enumerate(lines, 1):
+        if not AWARD.match(line):
+            continue
+        more = itertools.takewhile(lambda other: other.startswith("  "), lines[number:])
+        text = "\n".join([line, *more]).replace("🏆", f"[🏆](docs/defects.md?plain=1#L{number})", 1)
+        found.append("\n".join(f"> {part}" for part in text.replace("<!--", "&lt;!--").split("\n")))
+    return "\n>\n".join(found) + "\n" if found else ""
+
+
+def block(name: str, counters: Counters, log: str) -> str:
+    """The text a generated README block holds: the log's awards, or a command and its output on ``counters``."""
+    if name == "awards":
+        return awards(log)
     output = answer_line(counters) if name == "answer" else report([("vague", PRIOR)], counters.deliveries,
                                                                      counters.breaks)
     return f"```\n$ uv run merdiformator-defects {name}\n{output}\n```\n"
 
 
-def rendered(readme: str, counters: Counters) -> str:
-    """``readme`` with each generated block rewritten from ``counters``; the rest as it is."""
-    return GENERATED.sub(lambda m: m.group(1) + block(m.group(2), counters) + m.group(4), readme)
+def rendered(readme: str, counters: Counters, log: str) -> str:
+    """``readme`` with each generated block rewritten from ``counters`` and ``log``; the rest as it is."""
+    return GENERATED.sub(lambda m: m.group(1) + block(m.group(2), counters, log) + m.group(4), readme)
 
 
 README_LAGS = "the README's generated blocks disagree with the counters (rewrite them: merdiformator-defects render)"
@@ -192,7 +210,7 @@ def problems(paths: Paths, readme: bool = True) -> list[str]:
         found.append(f"the log's ids {sorted(ids)} are not 1..{counters.next_id - 1}, each once")
     if counters.breaks - counters.seed_breaks != counters.next_id - 1:
         found.append(f"breaks {counters.breaks} - seed {counters.seed_breaks} != ids {counters.next_id - 1}")
-    if readme and GENERATED.search(text := read_text(paths.readme)) and rendered(text, counters) != text:
+    if readme and GENERATED.search(text := read_text(paths.readme)) and rendered(text, counters, log) != text:
         found.append(README_LAGS)
     entries = [line for line in read_text(paths.ledger).splitlines() if line.strip()]
     if counters.deliveries - counters.seed_deliveries != len(entries):
@@ -263,7 +281,7 @@ def put_in(paths: Paths, counters: Counters, index: Path | None) -> None:
     for entry in git(paths, "ls-files", "-s", "-z", "--", name, index=index).split("\0")[:-1]:
         mode, held, stage = entry.split("\t")[0].split(" ")
         old = git(paths, "cat-file", "blob", held)
-        new = rendered(old, counters)
+        new = rendered(old, counters, read_text(paths.log))
         if stage == "0" and new != old:  # other stages: a merge of it is being settled
             blob = git(paths, "hash-object", "-w", "--stdin", given=new).strip()
             git(paths, "update-index", "--cacheinfo", f"{mode},{blob},{name}", index=index)
@@ -320,7 +338,7 @@ def change(paths: Paths, edit: Callable[[str, Counters], tuple[str, Counters, st
         write_atomically(paths.counters, new_counters.to_json())
         readme = read_text(paths.readme)
         if GENERATED.search(readme):
-            write_atomically(paths.readme, rendered(readme, new_counters))
+            write_atomically(paths.readme, rendered(readme, new_counters, new_log))
         close(paths)
         commit(paths, message(result))
         return result
@@ -404,7 +422,7 @@ def render(paths: Paths) -> bool:
     with locked(paths):
         readme = read_text(paths.readme)
         counters = Counters.from_json(paths.counters.read_text())
-        new = rendered(readme, counters)
+        new = rendered(readme, counters, read_text(paths.log))
         if new != readme:
             write_atomically(paths.readme, new)
         committed = commit(paths, "README: generated blocks from the counters")

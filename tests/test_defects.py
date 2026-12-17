@@ -9,6 +9,7 @@ from merdiformator_tools.defect_posterior import regularized_gamma
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -273,14 +274,55 @@ old stats
 
 def test_generated_blocks_are_rewritten_and_nothing_else() -> None:
     c = Counters(28, 102, 1, 28, 102, "t", "")
-    once = rendered(README, c)
+    once = rendered(README, c, "")
     assert "old answer" not in once and "old stats" not in once
     assert "Some prose that stays." in once and once.startswith("# repo\n")
     assert f"$ uv run merdiformator-defects answer\n{answer_line(c)}\n" in once
     assert "102 breaks in 28 deliveries" in once
     assert once.count("<!-- generated: ") == 2 and once.count("<!-- /generated -->") == 2  # markers kept
-    assert rendered(once, c) == once  # idempotent
-    assert rendered("# no markers\n", c) == "# no markers\n"
+    assert rendered(once, c, "") == once  # idempotent
+    assert rendered("# no markers\n", c, "") == "# no markers\n"
+
+
+WORDS = st.lists(st.sampled_from(["🏆", "cup", "<!-- /generated -->", "<!-- generated: awards -->", "[x](y)", "-", ">", "żółw"]), max_size=5).map(" ".join)
+HEADS = st.sampled_from(["", "[D-0007] some-repo; reasoning; open: ", "[D-0012] r; result; fixed: "])
+
+
+@st.composite
+def entries(draw: st.DrawFn) -> tuple[bool, str]:
+    """An entry of the log, and whether it is an award: marked with a cup as the first thing it says."""
+    award = draw(st.booleans())
+    first = ("🏆 " if award else "no ") + draw(WORDS)
+    more = draw(st.lists(st.tuples(st.sampled_from(["  ", "  - "]), WORDS).map(lambda line: f"{line[0]}x {line[1]}"), max_size=3))
+    return award, "\n".join([f"- {draw(HEADS)}{first}", *more])
+
+
+@given(st.lists(entries(), max_size=6), st.lists(entries(), max_size=3), st.sampled_from(["", "# Defects log\n\n## Worked\n\n"]))
+def test_every_cup_is_awarded_once(old: list[tuple[bool, str]], new: list[tuple[bool, str]], head: str) -> None:
+    """The section holds each marked entry as it stands in the log, once, in its order, with a link to its line, and
+    nothing else; and as the log only grows, what it holds never changes."""
+    c = Counters(0, 0, 1, 0, 0, "t", "")
+    section = "# repo\n\n## Awards\n\n<!-- generated: awards -->\n<!-- /generated -->\n\nafter\n"
+
+    def shown(all_entries: list[tuple[bool, str]]) -> tuple[list[str], str]:
+        log = head + "\n\n".join(text for _, text in all_entries) + "\n"
+        once = rendered(section, c, log)
+        assert rendered(once, c, log) == once and once.endswith("<!-- /generated -->\n\nafter\n")
+        held = once.split("<!-- generated: awards -->\n")[1].removesuffix("<!-- /generated -->\n\nafter\n")
+        found = []
+        for quoted in held.split("\n>\n") if held else []:
+            assert all(line.startswith("> ") for line in quoted.rstrip("\n").split("\n"))
+            text = "\n".join(line[2:] for line in quoted.rstrip("\n").split("\n"))
+            link = re.search(r"\[🏆\]\(docs/defects\.md\?plain=1#L(\d+)\)", text)
+            assert link is not None
+            text = text.replace(link[0], "🏆", 1).replace("&lt;!--", "<!--")
+            assert "\n".join(log.split("\n")[int(link[1]) - 1:]).startswith(text)  # the link is to the entry itself
+            found.append(text)
+        return found, held
+    before, held = shown(old)
+    after, grown = shown(old + new)
+    assert before == [text for award, text in old if award]
+    assert after == [text for award, text in old + new if award] and grown.startswith(held.rstrip("\n"))
 
 
 def test_every_change_rewrites_the_readme_in_the_same_commit(tmp_path: Path) -> None:
@@ -324,7 +366,7 @@ def test_a_lagging_readme_does_not_block_a_change_and_is_cured_by_it(tmp_path: P
 # them, with anything inside.
 own = st.text(st.sampled_from("ab ż#\n\r\t`<!->"), max_size=12)
 held = st.sampled_from(["", "old\n", "```\nby hand\n```\n"])
-blocks = st.builds(lambda name, inside: f"<!-- generated: {name} -->\n{inside}<!-- /generated -->", st.sampled_from(["answer", "stats"]), held)
+blocks = st.builds(lambda name, inside: f"<!-- generated: {name} -->\n{inside}<!-- /generated -->", st.sampled_from(["answer", "stats", "awards"]), held)
 contents = st.none() | st.lists(own | blocks, max_size=5).map(lambda parts: "\n".join(parts).encode())
 FILES = ("README.md", "notes.txt", "docs/a b.md")
 Files = dict[str, bytes | None]
@@ -412,7 +454,7 @@ def test_the_cli_changes_nothing_of_anyone_elses_anywhere(committed: Files, stag
             if file == "README.md":
                 text = (git(root, "show", "HEAD:README.md") if where == "commit" else git(root, "show", ":README.md")
                         if where == "index" else paths.readme.read_bytes()).decode()
-                assert rendered(text, counters) == text
+                assert rendered(text, counters, paths.log.read_text()) == text
 
 
 @settings(deadline=None, max_examples=12)
