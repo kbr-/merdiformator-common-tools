@@ -2757,3 +2757,8 @@ What went right, kept to be done again.
   defects_guard.py (D-0422): that it block on the lock until a write ends. It only must not compare
   in the middle of a write, so when the lock is taken it can leave at once; a real change around the
   CLI stays and is found after the next call. The user had to ask why it must wait.
+
+- [D-0429] merdiformator-common-tools; reasoning; open: The agent does not question its own ideas
+  before it proposes them: that a table of names is a table, why a guard must wait, who ordered the
+  advice of git checkout, why tests run one by one, were all first-grade questions it could have put
+  to itself, and the user had to put every one of them.
