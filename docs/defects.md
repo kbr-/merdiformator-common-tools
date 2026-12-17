@@ -3145,3 +3145,8 @@ What went right, kept to be done again.
 - [D-0504] merdiformator-common-tools; reasoning; open: A false claim: the user was told that the
   first cake would come up once it was in the log, while it had been there since D-0501; only the
   README had been counted, not the log.
+
+- [D-0505] merdiformator-common-tools; reasoning; open: Mental gymnastics: the agent invented where
+  in an entry the cake has to stand, reported the empty result as the state of the world ("no cake
+  yet"), and did not see it, with the commit of D-0501 on the screen beside; the user had to point
+  at the cake.
