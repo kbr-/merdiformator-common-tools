@@ -3095,3 +3095,8 @@ What went right, kept to be done again.
   the graveyard without asking what it was for.
 
 - [F-0144] fixes D-0493: In 8b8ca6d: both sections are plain lists.
+
+- [D-0494] webm-avif-tooling; reasoning; fixed: 'I have no way to look inside' was said of how
+  pictures are held in the model, as fact about its own insight, which was neither tried nor can be
+  told from its own report.
+  Fixed: withdrawn in the next reply: no tool at hand shows them, the rest is not established
