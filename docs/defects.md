@@ -3078,3 +3078,8 @@ What went right, kept to be done again.
   user of a photo, without comparing: the file's bytes are different, though the picture in it is
   the same.
   Fixed: measured: another file, the same picture saved again
+
+- [D-0491] webm-avif-tooling; reasoning; fixed: To take one photo off its background the session
+  sent it to another machine's GPU for a neural cut-out, which did not even run there, before trying
+  a magic wand: D-0362 again.
+  Fixed: the background is filled from the edges with ImageMagick
