@@ -2080,3 +2080,7 @@ What went right, kept to be done again.
 - [D-0288] merdiformator-common-tools; result; open: The README's line about refusal-posterior went
   out in the commit of D-0287: add commits the whole README, not only its generated blocks, and it
   was run over an uncommitted change there.
+
+- [D-0289] merdiformator-common-tools; reasoning; fixed: The user was told this repository is
+  private; it is public, and nobody had asked GitHub: the word was taken from an instruction file.
+  Fixed: corrected in the next reply
