@@ -126,6 +126,9 @@ and `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000`.
 - [D-0470] merdiformator-common-tools; reasoning; open: [🏆](docs/defects.md?plain=1#L2963) A cup for a useful observation, and the
   slip in it: only now did the agent see that it attacks its code and never its specification, after
   the user had refuted its invariants one by one by hand.
+
+- [D-0501] merdiformator-common-tools; result; open: A cake was awarded for entry D-0500, by order
+  of the user, one message after the session had said that nobody should get one for it. [🎂](docs/defects.md?plain=1#L3132)
 <!-- /generated -->
 
 ## Programs
