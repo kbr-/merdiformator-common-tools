@@ -3093,3 +3093,5 @@ What went right, kept to be done again.
   graveyard before them, were put into the README as quoted text, grey and behind a bar, though they
   are the content of their sections and not somebody else being quoted; the agent copied the look of
   the graveyard without asking what it was for.
+
+- [F-0144] fixes D-0493: In 8b8ca6d: both sections are plain lists.
