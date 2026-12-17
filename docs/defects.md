@@ -1855,3 +1855,6 @@ What went right, kept to be done again.
 - [D-0251] faceswap-tooling; result; open: Head swap: the swapped clip loses its last frame (314 of
   315 on the Richmond clip). The frames are joined with the target's sound under -shortest, and the
   sound ends a little before the picture. Check: the number of frames after each step of the join.
+
+- [F-0058] fixes D-0251: the frames are joined without -shortest; a test with a shorter sound fails
+  on the old command
