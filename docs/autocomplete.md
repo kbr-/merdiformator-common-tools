@@ -47,3 +47,5 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
 
 - [A-0019] 🏆 The Golden Please, for asking for a trophy politely, in the first person, after being
   refused it for honesty.
+
+- [A-0020] "zapisz mu remis w dzienniczku" The user: "kolejna jego podpowiedz"
