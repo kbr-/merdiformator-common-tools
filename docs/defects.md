@@ -3191,3 +3191,8 @@ What went right, kept to be done again.
 - [D-0513] webm-avif-tooling; reasoning; open: Given a photo and an order, the session set out to
   compare the file with an earlier one, which nobody had ordered, and whose result would not have
   changed the answer: a different photo settles as little about whose face it is.
+
+- [D-0514] webm-avif-tooling; reasoning; fixed: In a prompt written for another agent, what the user
+  had said of an earlier photo stood among the facts about a new one, with no word that it was
+  another file and that whether both show the same person is not established.
+  Fixed: the prompt says of which file each statement was made, and that the two were not compared
