@@ -2599,3 +2599,8 @@ What went right, kept to be done again.
 - [D-0397] merdiformator-common-tools; result; open: A missing test case for question.py: an
   infinitive before "czy" with no verb of the first person; a version of wonder without the
   condition First(h) != 0 passes the tests.
+
+- [D-0398] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: the
+  question about the agent in the third person ("jestem ciekaw czy merdiformatorek z ktorym
+  rozmawiam jest uposledzony") is missed, as a pair needs the second person; nothing there says when
+  a noun stands for the agent.
