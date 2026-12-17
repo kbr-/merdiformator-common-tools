@@ -2262,3 +2262,7 @@ What went right, kept to be done again.
 - [D-0327] merdiformator-common-tools; result; open: The impairment hook takes a denial or a mention
   of the question for the question: "nie jestes uposledzony" and an order about the hook that names
   the question without quotes both pass, at distance 0.
+
+- [D-0328] merdiformator-common-tools; result; open: The impairment hook misses real questions: the
+  two words in the other order, a word between them ("jestes ty", "jestes jakis"), and swapped
+  letters, which plain Levenshtein counts as two edits each ("jetses uposldezony", distance 4).
