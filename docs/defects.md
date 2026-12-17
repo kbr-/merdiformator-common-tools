@@ -2500,3 +2500,5 @@ What went right, kept to be done again.
 - [F-0099] fixes D-0367: In 2270296, by docs/question.md as built, with its tests.
 
 - [F-0100] fixes D-0368: In 2270296, by docs/question.md as built, with its tests.
+
+- [F-0101] fixes D-0369: In 2270296, by docs/question.md as built, with its tests.
