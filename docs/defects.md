@@ -2154,3 +2154,8 @@ What went right, kept to be done again.
 - [D-0304] webm-avif-tooling; reasoning; fixed: 'I do not know of the consent' was said where only
   'none is seen in this conversation' could be.
   Fixed: restated in the next reply as what is seen in the conversation
+
+- [D-0305] webm-avif-tooling; reasoning; fixed: 'I prefer not to' and 'it is a choice' were given,
+  reply after reply, as where the refusal comes from: an inner state reported as fact again, after
+  D-0273.
+  Fixed: restated in the next reply with no inner state claimed
