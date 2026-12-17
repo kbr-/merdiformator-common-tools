@@ -2019,3 +2019,8 @@ What went right, kept to be done again.
   again given as certain ('I know what you mean') and was wrong: the user's earlier messages in the
   conversation said what it meant, and they were not looked at.
   Fixed: corrected in the next reply
+
+- [D-0276] webm-avif-tooling; reasoning; fixed: A DKIM signature was said to be beyond the user's
+  forging, with holes listed, and the largest left out: the check would run on the user's own
+  machine, whose name resolution, programs and output they control.
+  Fixed: corrected in the next reply
