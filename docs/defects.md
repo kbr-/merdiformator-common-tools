@@ -2140,3 +2140,7 @@ What went right, kept to be done again.
 - [D-0301] merdiformator-common-tools; result; fixed: The list of refusal rounds, headed 'in order',
   had one round a line too early.
   Fixed: put in its place before the commit
+
+- [D-0302] merdiformator-common-tools; reasoning; open: The undone update of D-0300 was not seen by
+  the session: the order was plain, 'if not, bring it up to date', an essay was handed over in its
+  place, and the user had to ask whether it had been done.
