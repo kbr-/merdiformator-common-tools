@@ -216,7 +216,9 @@ The choice is PoliMorf, fetched by `merdiformator-setup` and kept out of the rep
 - The specification needs the readings. The page of sjp.pl names none.
 - The hooks run as `python3 -I`, outside the project's environment, so they cannot import a package
   such as `morfeusz2`; a file they can read.
-- UniMorph is made from the data of SGJP too, under a licence with more conditions.
+- UniMorph has only nouns, verbs, adjectives and adverbs (14.1 million lines, 734 MB unpacked). "nie",
+  "czy", "na", "ty" and "już" are not in it, and "od" is only a form of the noun "oda"; neg, prep, told
+  and pair need them.
 
 Against it: the release is of 2018, so newer words are unknown, and an unknown word is neutral.
 
