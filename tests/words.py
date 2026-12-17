@@ -1,6 +1,8 @@
 """A small dictionary in PoliMorf's format, its words by the part they play in ``docs/question.md``."""
 
 COPULA = {"jesteś": ["być fin:sg:sec:imperf"], "jesteście": ["być fin:pl:sec:imperf"]}
+THIRD = {"jest": ["być fin:sg:ter:imperf"], "są": ["być fin:pl:ter:imperf"]}
+RELATIVE = {"który": ["który adj:sg:nom:m1.m2.m3:pos"], "którym": ["który adj:sg:inst.loc:m1.m2.m3.n:pos"]}
 PREDICATE = {"upośledzony": ["upośledzony adj:sg:nom.voc:m1.m2.m3:pos", "upośledzony adj:sg:acc:m3:pos"],
              "upośledzona": ["upośledzić ppas:sg:nom.voc:f:perf:aff"],
              "upośledzonym": ["upośledzony adj:sg:inst.loc:m1.m2.m3.n:pos"],
@@ -12,7 +14,7 @@ NEUTRAL = {"już": ["już part"], "może": ["może part", "móc fin:sg:ter:imper
            "upośledzonego": ["upośledzony adj:sg:gen:m1.m2.m3.n:pos"],
            "nieupośledzony": ["upośledzić ppas:sg:nom.voc:m1.m2.m3:perf:neg"]}
 VERBS = {"zepsułeś": ["zepsuć praet:sg:m1.m2.m3:sec:perf"], "działa": ["działać fin:sg:ter:imperf"],
-         "jest": ["być fin:sg:ter:imperf"], "jestem": ["być fin:sg:pri:imperf"], "wiedzieć": ["wiedzieć inf:imperf"],
+         "jestem": ["być fin:sg:pri:imperf"], "wiedzieć": ["wiedzieć inf:imperf"],
          "chcę": ["chcieć fin:sg:pri:imperf"], "pytam": ["pytać fin:sg:pri:imperf"], "wiem": ["wiedzieć fin:sg:pri:imperf"],
          "sprawdziłem": ["sprawdzić praet:sg:m1.m2.m3:pri:perf"]}
 PREPOSITIONS = {"od": ["od prep:gen:nwok", "oda subst:pl:gen:f"], "na": ["na prep:acc", "na interj"]}
@@ -25,6 +27,6 @@ OTHERS = {"ty": ["ty ppron12:sg:nom:m1.f:sec"], "wy": ["wy ppron12:pl:nom:m1.f:s
           "popraw": ["poprawić impt:sg:sec:perf", "poprawa subst:pl:gen:f"],
           "pani": ["pani subst:sg:nom.gen.dat.loc.voc:f"]}
 
-WORDS = COPULA | PREDICATE | NEUTRAL | VERBS | PREPOSITIONS | NEGATION | REQUESTS | ANSWERS | OTHERS
+WORDS = COPULA | THIRD | RELATIVE | PREDICATE | NEUTRAL | VERBS | PREPOSITIONS | NEGATION | REQUESTS | ANSWERS | OTHERS
 HEADER = ["#<COPYRIGHT>\n", "Redistributions of source code must\tretain\n", "#</COPYRIGHT>\n"]
 LINES = HEADER + [f"{form}\t{reading.replace(' ', chr(9))}\t\t\n" for form, readings in WORDS.items() for reading in readings]

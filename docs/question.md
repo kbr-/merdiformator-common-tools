@@ -3,7 +3,7 @@
 Written after the user asked who chose `MAX_DISTANCE = 3` in `impairment.py` (2026-12-17, D-0321).
 Nobody had ordered it. This is the specification of what replaced it: no radius, no list of allowed
 words. The code is `question.py` (the sentence) and `dictionary.py` (the words); the hooks use it
-through `impairment.py`. The invariant (D-0400) is not built yet.
+through `impairment.py`.
 
 ## The model
 
@@ -46,8 +46,8 @@ On decoded words:
   neither a light word, nor one whose every reading is a vocative ("mordo"), nor one with a dative
   reading and no nominative or accusative one ("użytkownikowi": the one who is to be told). It is what
   the clause after "czy" hangs on.
-- s − rel: s without its relative clauses. One goes from a form of "który", with the preposition
-  before it, over its verb, to the end of that clause or to the next word of Cop, whichever is first.
+- s − rel: s without its relative clauses. One goes from a form of "który" over its verb, to
+  the end of that clause or to the next word of Cop, whichever is first.
 - predicated(c): c holds a word of P that does not stand right after a preposition, nor, unless c holds
   a word of Cop₂, right before a noun in the nominative or the accusative: in "upośledzony kod" it
   belongs to the noun and is not said of it.
@@ -120,10 +120,10 @@ wondering, with "czy".
 |---|---|
 | Subject | asks(o(x k p)) = true, for every x and k, in any order that puts p neither right after a preposition nor right before a noun; asks(o(x p)) = true too |
 | Modifier | asks(o(x, który ..., k p)) = asks(o(x k p)), for every relative clause with a verb; its commas may be left out |
-| Surroundings | asks(b, o(x k p), t) = true, for any clauses b and t, if "czy" is in o and b holds no "nie" |
-| Undoing | asks(l "czy" x k p) = false if "nie" is put into l, a noun at its end, a verb of anyone else into a wondering l, or another verb beside k |
+| Surroundings | asks(b, o(x k p), t) = true, for o a request or wondering, and any clauses b, with no "nie", and t; for o direct, the same without b |
+| Undoing | asks(l "czy" x k p) = false if "nie" is put into l, a noun at its end, a verb of anyone else into a wondering l, or another verb beside k; for l with no word in Verbs(l), with k not in Cop₂ |
 | Statement | asks(x k p) = false without the mark, for k not in Cop₂ |
-| Attribute | asks(o(p n k a)) = false, for a noun n, k not in Cop₂ and any words a not in P; so too with p inside a relative clause |
+| Attribute | asks(o(p n k a)) = false, for a noun n, k not in Cop₂ and any words a not in P; so too with p right after a preposition or inside a relative clause |
 | Spelling | asks(T) does not change when a word is replaced, everywhere, by another with the same readings, if it is none of those named above |
 | Composition | asks(T₁ T₂) = asks(T₁) ∨ asks(T₂), for whole sentences |
 | Foreign word | asks(s) = false, for s without mark, "czy" or ans, that holds a verb not in Cop₂, "nie" or a preposition |

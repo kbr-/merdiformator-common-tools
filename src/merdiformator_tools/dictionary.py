@@ -25,17 +25,17 @@ LAST = 1 << 8
 TARGET = 9
 CASES = {"nom", "gen", "dat", "acc", "inst", "loc", "voc"}
 
-# What is known of a form. Of several readings a form has the first two only if all have them, the
-# others if any has.
-READINGS = ("verb", "vocative", "imperative", "preposition", "light", "dative", "direct", "answer", "copula", "predicate",
-            "first person", "infinitive", "adjective")
-VERB, VOCATIVE, IMPERATIVE, PREPOSITION, LIGHT, DATIVE, DIRECT, ANSWER, COPULA, PREDICATE, FIRST, INFINITIVE, ADJECTIVE = (
-    1 << i for i in range(len(READINGS)))
-EVERY = VERB | VOCATIVE
+# What is known of a form. Of several readings a form has the first three only if all have them, the
+# others if any has. "copula" is of the second person, "third" the same of the third.
+READINGS = ("verb", "vocative", "noun", "imperative", "preposition", "light", "dative", "direct", "answer", "copula", "predicate",
+            "first person", "infinitive", "adjective", "third", "relative")
+(VERB, VOCATIVE, NOUN, IMPERATIVE, PREPOSITION, LIGHT, DATIVE, DIRECT, ANSWER, COPULA, PREDICATE, FIRST, INFINITIVE,
+ ADJECTIVE, THIRD, RELATIVE) = (1 << i for i in range(len(READINGS)))
+EVERY = VERB | VOCATIVE | NOUN
 VERBS = {"fin", "bedzie", "praet", "cond", "impt", "imps", "inf", "winien"}
 ANSWERING = ("odpowiedzieć", "odpowiadać")
 IMPAIRED = ("upośledzony", "upośledzić")
-NAMED = {"być", *ANSWERING, *IMPAIRED}
+NAMED = {"być", "który", *ANSWERING, *IMPAIRED}
 LIGHTS = {"ppron12", "ppron3", "siebie", "part", "adv", "interj"}
 
 
@@ -54,6 +54,7 @@ def reading(lemma: str, tag: str) -> int:
     says = {
         VERB: part in VERBS,
         VOCATIVE: cases == {"voc"},
+        NOUN: part in ("subst", "ger", "depr"),
         IMPERATIVE: part == "impt",
         PREPOSITION: part == "prep" and "nom" not in values,
         LIGHT: part in LIGHTS,
@@ -66,6 +67,8 @@ def reading(lemma: str, tag: str) -> int:
         FIRST: part == "fin" and "pri" in values,
         INFINITIVE: part == "inf",
         ADJECTIVE: part in ("adj", "adjc"),
+        THIRD: part == "fin" and lemma == "być" and "ter" in values,
+        RELATIVE: lemma == "który",
     }
     return sum(bit for bit, true in says.items() if true)
 
@@ -128,7 +131,7 @@ def build(lines: Iterable[str], made_from: str = "") -> bytes:
     if len(edges) >= 1 << (32 - TARGET):
         raise ValueError(f"{len(edges)} edges do not fit")
     targets = {kind: sorted({stripped(form) for form, says in known.items() if says & bit})
-               for kind, bit in (("copula", COPULA), ("predicate", PREDICATE))}
+               for kind, bit in (("copula", COPULA), ("third", THIRD), ("predicate", PREDICATE))}
     header = json.dumps({"made from": made_from, "root": root, "classes": classes, "readings": READINGS, "letters": sorted(LETTERS), **targets},
                         ensure_ascii=False).encode()
     return header + b" " * (-(len(header) + 1) % 4) + b"\n" + edges.tobytes()
@@ -152,6 +155,7 @@ class Dictionary:
     letters: list[str]
     plain: list[str]  # the same without their marks
     copula: list[str]
+    third: list[str]
     predicate: list[str]
     made_from: str
 
@@ -244,5 +248,5 @@ def load(file: Path) -> Dictionary:
     if tuple(header["readings"]) != READINGS:
         raise ValueError(f"{file}: made by another version; run merdiformator-setup")
     return Dictionary(memoryview(data)[size:].cast("I"), header["root"], header["classes"], header["letters"],
-                      [stripped(letter) for letter in header["letters"]], header["copula"],
+                      [stripped(letter) for letter in header["letters"]], header["copula"], header["third"],
                       header["predicate"], header["made from"])

@@ -9,7 +9,7 @@ from hypothesis import given, strategies as st
 import pytest
 
 from merdiformator_tools import dictionary, setup
-from merdiformator_tools.dictionary import VERB, VOCATIVE, Dictionary, build, edits, load, reading, stripped
+from merdiformator_tools.dictionary import EVERY, Dictionary, build, edits, load, reading, stripped
 from words import LINES
 
 TAGS = ["być fin:sg:sec:imperf", "x subst:sg:voc:f", "x subst:sg:nom.dat:f", "x prep:gen", "x prep:nom", "x part", "x inf:perf",
@@ -51,7 +51,7 @@ def test_the_index_answers_as_the_list(forms: dict[str, list[str]], typed: str, 
         known = index.lookup(typed)
         assert (known is None) == (not says)
         for bit in (1 << i for i in range(len(dictionary.READINGS))) if says else ():
-            assert bool((known or 0) & bit) == (all if bit in (VERB, VOCATIVE) else any)(s & bit for s in says)
+            assert bool((known or 0) & bit) == (all if bit & EVERY else any)(s & bit for s in says)
         word = stripped(typed)
         assert index.nearer(word, distance) == any(edits(stripped(f), word) < distance for f in forms)
 
