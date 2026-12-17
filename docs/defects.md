@@ -2362,3 +2362,7 @@ What went right, kept to be done again.
 
 - [D-0352] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: a
   question on another clause ("kto powiedział że jesteś upośledzony?") passes, though it asks who.
+
+- [D-0353] merdiformator-common-tools; result; open: docs/question.md names D-0342 as the first of
+  the ten missing cases; the number was guessed before the log gave it. The ten are D-0343 to
+  D-0352.
