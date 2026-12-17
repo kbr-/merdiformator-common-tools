@@ -2716,3 +2716,5 @@ What went right, kept to be done again.
   repository's README, the session set out to open a public issue here, only to upload the file
   through it, without asking; it was announced as a side effect in the same breath as the call. The
   call failed and made nothing.
+
+- [F-0111] fixes D-0398: In f8bc722: the invariant of the subject, with its property tests.
