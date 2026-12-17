@@ -1920,3 +1920,6 @@ What went right, kept to be done again.
 
 - [F-0067] fixes D-0128: the reference is framed close and half turned, and taken before Wan; seen
   gone in the 02:28 build, every fourth head of the shot looked at
+
+- [F-0068] fixes D-0178: SAM 2 follows the new person through Wan's frames, and the matte keeps only
+  them; seen gone in the 02:28 build, every fourth head of the shot looked at
