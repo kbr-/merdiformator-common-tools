@@ -2646,3 +2646,7 @@ What went right, kept to be done again.
   kolega jest uposledzony" a false alarm and a price to pay, though in Polish one addresses the
   person one talks to in the third person just so ("czy kolega ...", "czy pan ..."); it speaks for
   the invariant, not against it.
+
+- [D-0407] merdiformator-common-tools; reasoning; open: Mental gymnastics: the specification was
+  rewritten in a separate copy of the repository that nobody had ordered, "so as not to break the
+  live hooks", though a .md breaks no hook and git keeps the old version anyway.
