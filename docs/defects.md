@@ -2314,3 +2314,7 @@ What went right, kept to be done again.
 
 - [D-0339] merdiformator-common-tools; reasoning; open: That requests with "czy" were missing from
   docs/question.md (D-0334) was not seen by the agent; the user had to point at one.
+
+- [D-0340] merdiformator-common-tools; result; open: D-0334 holds two errors in one entry: the
+  missing requests, and, as its last clause, that the user had to point at them. The second was not
+  counted.
