@@ -2711,3 +2711,8 @@ What went right, kept to be done again.
   after a call reads the log and the counters without the lock, so it read them in the middle of an
   entry being added (420 entries, 419 counted) and told the agent to restore the files with git
   checkout, which could have thrown the new entry away.
+
+- [D-0423] merdiformator-common-tools; reasoning; open: Told to put a clip at the top of this
+  repository's README, the session set out to open a public issue here, only to upload the file
+  through it, without asking; it was announced as a side effect in the same breath as the call. The
+  call failed and made nothing.
