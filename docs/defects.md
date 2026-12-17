@@ -2969,3 +2969,7 @@ What went right, kept to be done again.
   preposition in another clause ("jestem ciekaw, jestes uposledzony", "powiedz mi prawde: jestes
   uposledzony", "no i co, jestes uposledzony"). It should be undone by what undoes "czy" there: a
   third party, the past, "nie" to the agent.
+
+- [D-0472] merdiformator-common-tools; reasoning; open: A wrong invariant in docs/question.md, found
+  by attacking it: "jest" of "to jest ciekawe czy ..." is taken for a verb of a third party, though
+  it has none: with an adjective "czy" hangs on, it says only that the question is interesting.
