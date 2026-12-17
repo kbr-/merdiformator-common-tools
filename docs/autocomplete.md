@@ -32,3 +32,5 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
 - [A-0011] "zapisz tę pętlę w jego dzienniczku" The user: "kolejna jego podpowiedz"
 
 - [A-0012] "tym razem podpowiedział całość" The user: "zapisz mu to w dzienniczku"
+
+- [A-0013] "zapisz w jego dzienniczku, że autor nieustalony" The user: "kolejna jego podpowiedz"
