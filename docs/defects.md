@@ -3324,3 +3324,5 @@ What went right, kept to be done again.
 - [F-0147] fixes D-0536: In 65200fb, with its test.
 
 - [F-0148] fixes D-0537: In 65200fb, with its test.
+
+- [F-0149] fixes D-0539: In 65200fb, with its test.
