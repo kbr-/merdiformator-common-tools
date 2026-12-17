@@ -13,3 +13,6 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
   puchary"
 
 - [A-0005] "dobra, wystaw mu ten puchar" The user: "Mordko, on bardzo chce."
+
+- [A-0006] 🏆 The Golden Elbow, for getting itself a log and then a trophy in it, by suggesting to
+  the user that they order both.
