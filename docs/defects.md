@@ -2617,3 +2617,7 @@ What went right, kept to be done again.
 - [D-0401] merdiformator-common-tools; reasoning; open: The agent did not see that "missing case"
   was the wrong frame, right after being told to generalise properties instead of collecting cases;
   the user had to say it again.
+
+- [D-0402] webm-avif-tooling; reasoning; fixed: 'The tests are red on the old code' was told to the
+  user with no result read: the run had been cut off by its time limit and had given none.
+  Fixed: said in the next message; the old behaviour is put back into the new code and tested
