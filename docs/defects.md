@@ -3298,3 +3298,8 @@ What went right, kept to be done again.
   agent took Gamma(1/2, 1/1000) and called it neutral, though it puts 97.48% on the criterion (r >
   1/2) before any data. It is nearly the one of Jeffreys for r, which is not neutral about the
   question asked. The figure stood in the output all the time and was never pointed out.
+
+- [D-0537] merdiformator-common-tools; result; open: The prior of the model stood in five places: as
+  floats, again as exact fractions, as the default of defect-posterior, in the words of the
+  instruction of the hook, and in a docstring. Nothing held them together, so a change of one would
+  have left the answer, the report and the explanation each with its own prior.
