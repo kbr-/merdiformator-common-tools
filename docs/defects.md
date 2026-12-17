@@ -2876,3 +2876,9 @@ What went right, kept to be done again.
   to the user of sound in a README's player, from three forms tried; asked whether that was certain,
   the session said it could not prove it.
   Fixed: withdrawn: three ways were tried and failed, no other is known
+
+- [D-0456] merdiformator-common-tools; reasoning; open: A wrong invariant in docs/question.md:
+  wonder asks for a verb of the first person, so "ciekawe czy kolega merdiformator dalej jest
+  uposledzony" is missed. What matters is that the wondering is not said to be anyone else its own:
+  with no verb at all ("ciekawe czy"), or an infinitive alone ("sprawdzic czy"), it is the author
+  who wants to know.
