@@ -1633,3 +1633,9 @@ What went right, kept to be done again.
   without TF32: in two runs the masks and the tracking are equal to the byte, and 1 of 137 heads (at
   most 2 levels) with the 22 filled frames of its chunk still differ; before, all did. The rest, in
   GHOST's stage, is not found
+
+- [D-0216] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 15.12 21:42 (3 min). Changed: only where the photo's neck is
+  cut. Made again though already held: SAM 2 over the whole clip and the face swap. Check: before a
+  run, name the first stage the change reaches; what lies before it is taken from the last run, and
+  a stage's output is kept when it is made.
