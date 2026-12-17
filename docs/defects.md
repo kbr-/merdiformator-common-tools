@@ -3073,3 +3073,8 @@ What went right, kept to be done again.
   byte for byte; it was written in the same call as the comparison, which failed for want of one of
   the files.
   Fixed: the files were compared after it
+
+- [D-0490] webm-avif-tooling; reasoning; fixed: 'Only the file's name has changed' was told to the
+  user of a photo, without comparing: the file's bytes are different, though the picture in it is
+  the same.
+  Fixed: measured: another file, the same picture saved again
