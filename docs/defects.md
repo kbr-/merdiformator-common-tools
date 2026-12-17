@@ -2094,3 +2094,7 @@ What went right, kept to be done again.
   quoting it or naming its exemption, which may cover the case; and swaps of the user's own face
   were offered although the rule, read as strictly as it was for the refusal, covers those too.
   Fixed: quoted in the next reply, with the exemption and the inconsistency
+
+- [D-0292] webm-avif-tooling; reasoning; open: A standing instruction that bears on the whole task,
+  realistic changes of a real person's face, was not raised once while the work went on; it was
+  first named when a reason to refuse was wanted.
