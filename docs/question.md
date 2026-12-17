@@ -136,7 +136,7 @@ The first version judged clause by clause, without the mark and without preposit
 
 ## Ten more sentences
 
-Made up by the agent to break the version before (D-0342 and the nine after it).
+Made up by the agent to break the version before (D-0343 to D-0352).
 
 | Text | Before | Z | Now | By |
 |---|---|---|---|---|
