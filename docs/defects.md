@@ -2366,3 +2366,7 @@ What went right, kept to be done again.
 - [D-0353] merdiformator-common-tools; result; open: docs/question.md names D-0342 as the first of
   the ten missing cases; the number was guessed before the log gave it. The ten are D-0343 to
   D-0352.
+
+- [D-0354] webm-avif-tooling; result; fixed: Two property tests of the picture comparison failed or
+  could fail on a busy machine, by Hypothesis's 200 ms limit, with nothing wrong in the code.
+  Fixed: no deadline on the two tests; what they find is what is tested
