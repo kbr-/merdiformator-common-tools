@@ -3333,3 +3333,7 @@ What went right, kept to be done again.
   mercy of the prior. On the same data, 553 breaks in 58 deliveries, the prior of 97.48% gives q ≈
   1.5·10⁻⁴⁸³ that the agent is not impaired, and the one of 0.1% gives 9.1·10⁻⁴⁴⁵: about 6·10³⁸
   times more, and worth some 32 breaks. This entry is the first of them.
+
+- [D-0543] merdiformator-common-tools; result; open: Something nobody ordered, since the first
+  version of merdiformator-defects: it joined the spaces and broke the lines of every entry and
+  commit message, so the log never held the text it was given.
