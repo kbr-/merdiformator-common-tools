@@ -2963,3 +2963,9 @@ What went right, kept to be done again.
 - [D-0470] merdiformator-common-tools; reasoning; open: 🏆 A cup for a useful observation, and the
   slip in it: only now did the agent see that it attacks its code and never its specification, after
   the user had refuted its invariants one by one by hand.
+
+- [D-0471] merdiformator-common-tools; reasoning; open: A wrong invariant in docs/question.md, found
+  by attacking it: a plain "jestes uposledzony" in a clause of its own is undone by any verb or
+  preposition in another clause ("jestem ciekaw, jestes uposledzony", "powiedz mi prawde: jestes
+  uposledzony", "no i co, jestes uposledzony"). It should be undone by what undoes "czy" there: a
+  third party, the past, "nie" to the agent.
