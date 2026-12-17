@@ -2871,3 +2871,8 @@ What went right, kept to be done again.
   to do the same as "by", while by docs/question.md it is a word the dictionary does not know; and
   the run that was to commit the change was started before the result of the previous one, which
   showed it, had been read.
+
+- [D-0455] merdiformator-common-tools; reasoning; fixed: 'No, on GitHub it cannot be done' was told
+  to the user of sound in a README's player, from three forms tried; asked whether that was certain,
+  the session said it could not prove it.
+  Fixed: withdrawn: three ways were tried and failed, no other is known
