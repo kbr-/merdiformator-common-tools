@@ -1681,3 +1681,9 @@ What went right, kept to be done again.
   back_heads.py. Made again though already held: GHOST's 137 heads, SAM 2 and the masks. Check:
   before a run, name the first stage the change reaches; what lies before it is taken from the last
   run, and a stage's output is kept when it is made.
+
+- [D-0224] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 16.12 00:46 (about 8 min). Changed: only back_heads.py and the
+  mask's margin. Made again though already held: GHOST's 137 heads. Check: before a run, name the
+  first stage the change reaches; what lies before it is taken from the last run, and a stage's
+  output is kept when it is made.
