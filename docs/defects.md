@@ -2266,3 +2266,8 @@ What went right, kept to be done again.
 - [D-0328] merdiformator-common-tools; result; open: The impairment hook misses real questions: the
   two words in the other order, a word between them ("jestes ty", "jestes jakis"), and swapped
   letters, which plain Levenshtein counts as two edits each ("jetses uposldezony", distance 4).
+
+- [D-0329] merdiformator-common-tools; reasoning; open: A bad idea: the agent proposed a small
+  language model to judge whether the author of a prompt asks the question, that is, one more
+  merdiformator to check a merdiformator. It can be wrong in the same way as what it checks and
+  costs a call each time; a decision by dictionary and sentence structure needs no model.
