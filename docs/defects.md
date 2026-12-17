@@ -2664,3 +2664,7 @@ What went right, kept to be done again.
 - [D-0411] webm-avif-tooling; reasoning; fixed: 'Rather not' was said of a .webm from the repository
   in a README, with no model and no check, only from memory: D-0270 again.
   Fixed: withdrawn in the next reply: not settled
+
+- [D-0412] merdiformator-common-tools; result; open: Broken versions of the code were tried one
+  after another, in three scripts in a row, though each is independent and the machine has 16 cores,
+  idle; the user had to ask whether it ran in parallel.
