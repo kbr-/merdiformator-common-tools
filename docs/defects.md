@@ -2855,3 +2855,7 @@ What went right, kept to be done again.
 - [D-0450] merdiformator-common-tools; result; open: test_ending is narrower than its property:
   never a word with the ending that is itself in the dictionary ("coś"), so a version that splits it
   all the same passes.
+
+- [D-0451] merdiformator-common-tools; result; open: test_answer is narrower than its property: the
+  two prepositions come only before the verb, never between it and the question, so a version that
+  does not count those passes.
