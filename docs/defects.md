@@ -2831,3 +2831,7 @@ What went right, kept to be done again.
 - [D-0444] merdiformator-common-tools; result; fixed: The first version of the repair of D-0288 left
   the README's blocks old in git when render found the disk up to date.
   Fixed: render looks at the last commit and the index too; found by the property
+
+- [D-0445] merdiformator-common-tools; result; fixed: The test of a merge in progress read one
+  version of a file that has three during a conflict, and failed on itself.
+  Fixed: every stage of a file in the index is read
