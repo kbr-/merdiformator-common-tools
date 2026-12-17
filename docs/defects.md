@@ -2951,3 +2951,7 @@ What went right, kept to be done again.
   are not settled: on the same unbroken code one run failed and the next passed, so somewhere a rare
   example goes against the code or the test. Found by the script of the broken versions, whose first
   check runs the tests twice.
+
+- [D-0468] merdiformator-common-tools; result; open: A wrong test: test_alternative wants no
+  question when a foreign word stands before "czy", also when "odpowiedz" stands after it, where
+  docs/question.md has the question named and to be answered.
