@@ -2332,3 +2332,6 @@ What went right, kept to be done again.
 
 - [D-0343] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: the
   copula as an ending ("czyś ty upośledzony?") is missed, as only the word "jesteś" counts.
+
+- [D-0344] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: the
+  question with no verb at all ("ty upośledzony?") is missed.
