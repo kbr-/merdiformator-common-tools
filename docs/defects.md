@@ -2581,3 +2581,7 @@ What went right, kept to be done again.
 - [D-0392] merdiformator-common-tools; result; open: A wrong expectation in the first test of the
   wondering author (thrown out since): it wanted "kod czy jestes uposledzony" not to be the
   question, which by docs/question.md it is, as nothing in it is foreign.
+
+- [D-0393] webm-avif-tooling; reasoning; open: Emoji ordered to fit heads were made up to 1.9 times
+  as wide as the head and covered most of the scene: to hide a strip of chin they were enlarged by a
+  third, though the chin was no fault.
