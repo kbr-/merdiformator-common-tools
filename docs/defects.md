@@ -2215,3 +2215,5 @@ What went right, kept to be done again.
 
 - [F-0075] fixes D-0314: the least score is 0.05 now that motion is told from cuts by what is new in
   the frame
+
+- [F-0076] fixes D-0315: captions are drawn on the file's own times; regression test
