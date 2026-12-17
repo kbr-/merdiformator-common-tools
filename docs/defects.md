@@ -2185,3 +2185,7 @@ What went right, kept to be done again.
   grid, not its frame's time: at the default 2 tiles a second up to 0.25 s off, on the sheet made to
   read cut points from.
   Fixed: each tile is stamped with its own frame's time
+
+- [D-0312] webm-avif-tooling; result; fixed: The first fix of cliptool cuts listed 34 frames of mere
+  motion for 3 cuts found; it was called fixed to the user before being run on longer footage.
+  Fixed: frames with nothing new in them are left out, measured on two films
