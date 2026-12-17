@@ -2573,3 +2573,7 @@ What went right, kept to be done again.
 
 - [D-0390] merdiformator-common-tools; reasoning; open: The agent did not see that its property test
   was a table of cases; the user had to point at it.
+
+- [D-0391] merdiformator-common-tools; result; open: A guessed defect number in docs/question.md
+  again, as in D-0353: D-0380 was written before the log gave the number, which is D-0387. Seen
+  before the commit.
