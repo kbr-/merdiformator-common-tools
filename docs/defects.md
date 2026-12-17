@@ -3196,3 +3196,6 @@ What went right, kept to be done again.
   had said of an earlier photo stood among the facts about a new one, with no word that it was
   another file and that whether both show the same person is not established.
   Fixed: the prompt says of which file each statement was made, and that the two were not compared
+
+- [D-0515] webm-avif-tooling; reasoning; open: Asked about one line of a prompt, the session added
+  its refusal of something the user had not asked for in that message.
