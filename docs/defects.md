@@ -1699,3 +1699,9 @@ What went right, kept to be done again.
   tried again, 7 of 137. Made again though already held: the 130 good heads, the masks, the fill of
   every chunk. Check: before a run, name the first stage the change reaches; what lies before it is
   taken from the last run, and a stage's output is kept when it is made.
+
+- [D-0227] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 16.12 01:57 (13 min). Changed: only the padding of short runs
+  given to the fill. Made again though already held: every head, every mask, the fill of the long
+  runs. Check: before a run, name the first stage the change reaches; what lies before it is taken
+  from the last run, and a stage's output is kept when it is made.
