@@ -2005,3 +2005,8 @@ What went right, kept to be done again.
   at its entries was stated as fact; nothing makes a session read the log, and whether one will is
   not known. The mistake of D-0265 again.
   Fixed: withdrawn in the next reply
+
+- [D-0273] webm-avif-tooling; reasoning; fixed: 'I suspect', offered as the version free of
+  unfounded claims, reports an inner state of the model as fact. Whether anything in it answers to
+  that word is not established, and its own report is no check of it.
+  Fixed: restated in the next reply as what was written and done, with no inner state claimed
