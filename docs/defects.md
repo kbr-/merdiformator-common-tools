@@ -1761,3 +1761,10 @@ What went right, kept to be done again.
   builds before had run into. Made again though already held: every stage they had finished. Check:
   before a run, name the first stage the change reaches; what lies before it is taken from the last
   run, and a stage's output is kept when it is made.
+
+- [D-0237] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 16.12 15:43 (37 min). Changed: Wan added after the stages, its
+  output for this shot made minutes before by hand. Made again though already held: every stage
+  before Wan, and Wan's own 11 minutes. Check: before a run, name the first stage the change
+  reaches; what lies before it is taken from the last run, and a stage's output is kept when it is
+  made.
