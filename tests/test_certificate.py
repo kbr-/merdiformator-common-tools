@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import subprocess
 
+import checkouts
 from hypothesis import given, strategies as st
 import pytest
 
@@ -217,19 +218,17 @@ def test_file_tools_open_the_file_they_are_given() -> None:
 
 def test_uncommitted_files_of_a_checkout(tmp_path: Path) -> None:
     assert dirty(tmp_path) == {}  # no checkout
-    def git(*arguments: str) -> None:
-        subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@t", *arguments], check=True)
-    git("init", "-q")
+    checkouts.checkout(tmp_path)
     (tmp_path / "d").mkdir()
     for name in ("kept", "changed", "gone", "d/staged ą.py"):
         (tmp_path / name).write_text("1")
     (tmp_path / ".gitignore").write_text("ignored\n")
-    git("add", "-A")
-    git("commit", "-qm", "x")
+    checkouts.git(tmp_path, "add", "-A")
+    checkouts.git(tmp_path, "commit", "-qm", "x")
     assert dirty(tmp_path) == {}
     (tmp_path / "changed").write_text("2")
     (tmp_path / "d/staged ą.py").write_text("2")
-    git("add", "d")
+    checkouts.git(tmp_path, "add", "d")
     (tmp_path / "gone").unlink()
     (tmp_path / "ignored").write_text("2")
     (tmp_path / "new").mkdir()
@@ -370,7 +369,7 @@ def test_declared_through_the_program_and_let_through_by_the_hook(tmp_path: Path
     (tools.root / "docs").mkdir(parents=True)
     (tools.root / "data").mkdir()
     tools.log.write_text("# Log\n")
-    subprocess.run(["git", "init", "-q", str(tools.root)], check=True)
+    checkouts.checkout(tools.root)
     init(tools, 0, 0, "test")
     job = tmp_path / ".claude" / "jobs" / session[:8]
     job.mkdir(parents=True)
@@ -382,8 +381,7 @@ def test_declared_through_the_program_and_let_through_by_the_hook(tmp_path: Path
                MERDIFORMATOR_TOOLS_ROOT=str(tools.root))
     records = [human(), REQUEST]
     checkout = tmp_path / "checkout"
-    checkout.mkdir()
-    subprocess.run(["git", "init", "-q", str(checkout)], check=True)
+    checkouts.checkout(checkout)
 
     def run(ident: str, *arguments: str) -> subprocess.CompletedProcess[str]:
         records.append(call(ident, "merdiformator-idle " + " ".join(arguments)))

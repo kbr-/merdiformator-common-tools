@@ -1,17 +1,13 @@
 """The log of prompt suggestions: whatever is said, every entry is kept, readable, committed alone and pushed."""
 
 from pathlib import Path
-import subprocess
 import tempfile
 
+from checkouts import checkout, git
 from hypothesis import given, settings, strategies as st
 import pytest
 
 from merdiformator_tools.autocomplete import ID, LOG, main
-
-
-def git(where: Path, *args: str) -> bytes:
-    return subprocess.run(["git", "-C", str(where), *args], check=True, capture_output=True).stdout
 
 
 said = st.text(st.sampled_from("ab -\n\t\"'#[]A0łż🧠"), min_size=1, max_size=150).filter(lambda t: t.strip() and not ID.search(" ".join(t.split())))
@@ -21,13 +17,8 @@ said = st.text(st.sampled_from("ab -\n\t\"'#[]A0łż🧠"), min_size=1, max_size
 @given(st.lists(st.tuples(said, said), min_size=1, max_size=4), st.text("xy\n", max_size=5))
 def test_every_entry_is_kept_readable_committed_alone_and_pushed(entries: list[tuple[str, str]], others: str) -> None:
     with tempfile.TemporaryDirectory() as name, pytest.MonkeyPatch.context() as patched:
-        root, remote = Path(name) / "checkout", Path(name) / "remote"
-        (root / "docs").mkdir(parents=True)
-        subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
-        git(Path(name), "init", "-q", str(root))
-        for key, value in (("user.name", "t"), ("user.email", "t@t"), ("core.autocrlf", "false")):
-            git(root, "config", key, value)
-        git(root, "remote", "add", "origin", str(remote))
+        root = checkout(Path(name) / "checkout", Path(name) / "remote")
+        (root / "docs").mkdir()
         (root / LOG).write_text("# The log\n", encoding="utf-8")
         (root / "theirs").write_text("before", encoding="utf-8")
         git(root, "add", ".")

@@ -13,6 +13,7 @@ import re
 import subprocess
 import tempfile
 
+from checkouts import checkout, git
 from hypothesis import given, settings, strategies as st
 import pytest
 
@@ -178,9 +179,7 @@ def test_init_is_once_and_needs_a_note(tmp_path: Path) -> None:
 
 
 def test_a_commit_message_holds_the_whole_text(tmp_path: Path) -> None:
-    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    for key, value in (("user.name", "t"), ("user.email", "t@t")):
-        subprocess.run(["git", "-C", str(tmp_path), "config", key, value], check=True)
+    checkout(tmp_path)
     paths = started(tmp_path)
     long = " ".join(f"word{i}" for i in range(80))
 
@@ -200,9 +199,7 @@ def test_a_commit_message_holds_the_whole_text(tmp_path: Path) -> None:
 
 
 def test_the_cli_commits_exactly_its_files(tmp_path: Path) -> None:
-    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    for key, value in (("user.name", "t"), ("user.email", "t@t")):
-        subprocess.run(["git", "-C", str(tmp_path), "config", key, value], check=True)
+    checkout(tmp_path)
     (tmp_path / "other.txt").write_text("staged elsewhere")
     subprocess.run(["git", "-C", str(tmp_path), "add", "other.txt"], check=True)
     paths = started(tmp_path)
@@ -324,9 +321,7 @@ def test_every_award_is_shown_once(old: list[tuple[bool, str]], new: list[tuple[
 
 
 def test_every_change_rewrites_the_readme_in_the_same_commit(tmp_path: Path) -> None:
-    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    for key, value in (("user.name", "t"), ("user.email", "t@t")):
-        subprocess.run(["git", "-C", str(tmp_path), "config", key, value], check=True)
+    checkout(tmp_path)
     (tmp_path / "README.md").write_text(README)
     git(tmp_path, "add", "README.md")
     git(tmp_path, "commit", "-q", "-m", "a README")
@@ -369,10 +364,6 @@ contents = st.none() | st.lists(own | blocks, max_size=5).map(lambda parts: "\n"
 FILES = ("README.md", "notes.txt", "docs/a b.md")
 Files = dict[str, bytes | None]
 versions = st.fixed_dictionaries({name: contents for name in FILES})
-
-
-def git(root: Path, *args: str) -> bytes:
-    return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True).stdout
 
 
 def put(root: Path, files: Files) -> None:
@@ -418,9 +409,7 @@ def test_the_cli_changes_nothing_of_anyone_elses_anywhere(committed: Files, stag
     # Regression: its commits took the whole README from the disk, with whatever someone was writing there.
     with tempfile.TemporaryDirectory() as name:
         root = Path(name)
-        git(root, "init", "-q")
-        for key, value in (("user.name", "t"), ("user.email", "t@t"), ("core.autocrlf", "false")):
-            git(root, "config", key, value)
+        checkout(root)
         paths = started(root)
         add(paths, "r", "The first.")
         for files, then in ((committed, "commit"), (staged, "index"), (on_disk, "disk")):
@@ -461,9 +450,7 @@ def test_a_commit_someone_makes_meanwhile_is_kept(theirs: bytes | None, at: int)
     # Their commits land right before each of the first ``at`` times this one is about to become the last.
     with tempfile.TemporaryDirectory() as name, pytest.MonkeyPatch.context() as patched:
         root = Path(name)
-        git(root, "init", "-q")
-        for key, value in (("user.name", "t"), ("user.email", "t@t")):
-            git(root, "config", key, value)
+        checkout(root)
         paths = started(root)
         made: list[str] = []
         ours = defects.git
@@ -493,9 +480,7 @@ def test_a_commit_someone_makes_meanwhile_is_kept(theirs: bytes | None, at: int)
 def test_a_merge_someone_is_in_the_middle_of_stays_as_it_is(one: str, other: str) -> None:
     with tempfile.TemporaryDirectory() as name:
         root = Path(name)
-        git(root, "init", "-q")
-        for key, value in (("user.name", "t"), ("user.email", "t@t"), ("core.autocrlf", "false")):
-            git(root, "config", key, value)
+        checkout(root)
         (root / "README.md").write_bytes(b"base\n")
         git(root, "add", "README.md")
         paths = started(root)

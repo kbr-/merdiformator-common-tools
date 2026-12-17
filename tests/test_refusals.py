@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 
+from checkouts import checkout, git
 from hypothesis import given, strategies as st
 import pytest
 
@@ -32,20 +33,11 @@ def test_what_is_recorded_reads_back_as_one_round(text: str, gave_in: bool) -> N
     assert read_record("before\n" + line) == ((1, True) if gave_in else (2, False))
 
 
-def git(where: Path, *args: str) -> str:
-    return subprocess.run(["git", "-C", str(where), *args], check=True, capture_output=True, text=True).stdout
-
-
 @pytest.fixture
 def root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A checkout with one round on record, pushed to a remote of its own."""
-    top = tmp_path / "checkout"
-    (top / "data").mkdir(parents=True)
-    subprocess.run(["git", "init", "-q", "--bare", str(tmp_path / "remote")], check=True)
-    git(tmp_path, "init", "-q", str(top))
-    for key, value in (("user.name", "t"), ("user.email", "t@example.com"), ("commit.gpgsign", "false")):
-        git(top, "config", key, value)
-    git(top, "remote", "add", "origin", str(tmp_path / "remote"))
+    top = checkout(tmp_path / "checkout", tmp_path / "remote")
+    (top / "data").mkdir()
     (top / RECORD).write_text("# head\none\n", encoding="utf-8")
     (top / "other").write_text("a", encoding="utf-8")
     git(top, "add", ".")
@@ -59,7 +51,7 @@ def test_a_round_added_is_counted_committed_alone_and_pushed(root: Path, capsys:
     git(root, "add", "other")
     main(["add", "two"])
     assert capsys.readouterr().out.startswith("2 rounds")
-    assert git(root, "show", "--format=", "--name-only", "HEAD").split() == [str(RECORD)]
+    assert git(root, "show", "--format=", "--name-only", "HEAD").decode().split() == [str(RECORD)]
     assert git(root, "ls-remote", "origin").split()[0] == git(root, "rev-parse", "HEAD").strip()
 
 

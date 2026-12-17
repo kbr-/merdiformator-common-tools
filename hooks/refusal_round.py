@@ -20,7 +20,7 @@ def main() -> None:
     if marked is None:
         return
     try:
-        add_round(default_paths().root, *marked)
+        add_round(default_paths(), *marked)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         print(json.dumps({"systemMessage": f"Runda niezapisana albo niewypchnięta: {error}"}, ensure_ascii=False))
 

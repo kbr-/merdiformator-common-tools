@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 
+from checkouts import checkout
 import pytest
 
 from merdiformator_tools.defects import Paths, add, answer_line, current, deliver, init, locked
@@ -43,9 +44,7 @@ def test_nothing_writes_into_the_protected_files(tmp_path: Path, write: str) -> 
 
 
 def test_files_restored_from_git_are_closed_again(tmp_path: Path) -> None:
-    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    for key, value in (("user.name", "t"), ("user.email", "t@t")):
-        subprocess.run(["git", "-C", str(tmp_path), "config", key, value], check=True)
+    checkout(tmp_path)
     paths = started(tmp_path)
     deliver(paths, "a thing")
     for path in paths.protected():

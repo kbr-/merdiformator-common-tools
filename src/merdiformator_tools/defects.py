@@ -224,11 +224,16 @@ FIX_ID = re.compile(r"\[F-(\d{4,})\]")
 
 
 def wrapped(first: str, more: list[str] | None = None) -> str:
-    """An entry: its first line as a bullet, then each of ``more`` as a continuation, wrapped."""
-    lines = textwrap.fill(" ".join(first.split()), WIDTH, initial_indent="- ", subsequent_indent="  ")
-    for extra in more or []:
-        lines += "\n" + textwrap.fill(" ".join(extra.split()), WIDTH, initial_indent="  ", subsequent_indent="  ")
-    return lines + "\n"
+    """An entry: its first line as a bullet, then each of ``more`` as a continuation, wrapped between words only, so that
+    what was written can be read back."""
+    return "".join(textwrap.fill(" ".join(text.split()), WIDTH, initial_indent=indent, subsequent_indent="  ",
+                                 break_long_words=False, break_on_hyphens=False) + "\n"
+                   for indent, text in [("- ", first), *(("  ", extra) for extra in more or [])])
+
+
+def next_id(mark: re.Pattern[str], log: str) -> int:
+    """One more than the highest number an entry of ``log`` is marked with, as ``mark`` finds them."""
+    return max((int(found[1]) for found in mark.finditer(log)), default=0) + 1
 
 
 def appended(log: str, block: str) -> str:
@@ -381,7 +386,7 @@ def fix(paths: Paths, selector: str, note: str) -> str:
         named = target(log, selector)
         if re.search(rf"^- \[F-\d{{4,}}\] fixes {re.escape(named)}:", log, re.M):
             raise ValueError(f"{named} has a fix already")
-        ident = max((int(m.group(1)) for m in FIX_ID.finditer(log)), default=0) + 1
+        ident = next_id(FIX_ID, log)
         return appended(log, wrapped(f"[F-{ident:04d}] fixes {named}: {note}")), c, f"F-{ident:04d}"
 
     return change(paths, edit, message=lambda ident: titled(f"defects: {ident} fixes {selector.strip()}", note))
