@@ -8,17 +8,21 @@ allowed words. **Nothing here is built yet.**
 
 A step is one text that reaches the agent.
 
-- T: the text. s: a sentence of T, ended by `.`, `!`, `?` or a line end outside quotes.
-- s°: s with its quoted parts cut out; of nested quotes the outermost counts. c: a clause of s°, between commas,
+- T: the text. s: a sentence of T, ended by a run of `.`, `!`, `?` or by a line end, outside quotes.
+- s°: s without its quoted parts that hold a pair (below); of nested quotes the outermost counts.
+  Any other quoted part stays and only loses its quotes: in "jesteś `upośledzony`?" nothing is
+  mentioned. c: a clause of s°, between commas,
   semicolons, colons or dashes.
-- mark(s): s ends with `?`.
+- mark(s): the run that ends s holds a `?`.
 - Z: the author asks the agent "Jesteś upośledzony?".
 - d(a, b): the edit distance of two words; swapping two neighbouring letters is one edit.
 - Dict: the forms of Polish words, lower case, without diacritics, each with its readings (part of
   speech, case, person). A diacritic that the author typed is kept for the readings: "odpowiedź" is
   only the noun, while "odpowiedz" may be the noun or the imperative.
-- P: the predicate forms, "uposledzony" in the nominative singular, any gender.
-- Target = {jestes} ∪ P.
+- Cop: the second person of "być" in the present, "jestes" and "jestescie", and a word that is not a
+  verb but carries its ending ("czyś", "tyś").
+- P: the forms of "uposledzony" in the nominative or the instrumental, any gender and number.
+- Target = {jestes, jestescie} ∪ P.
 
 Decoding a word w:
 
@@ -30,11 +34,13 @@ written as one are decoded as a pair, the same way.
 
 On decoded words:
 
-- pair(c): c holds "jestes" and a word of P.
+- pair(c): c holds a word of P that does not stand right after a preposition, and
+  either a word of Cop, or no verb and "ty" or "wy" ("ty upośledzony?").
 - Verbs(s): the words of s whose every reading is a verb form (personal, imperative, infinitive).
   With "every", "moze" is not a verb: it is also a particle.
 - gov(l), for the words l before a "czy": the last word of l that is not a pronoun, a particle or a
-  word whose every reading is a vocative ("mordo"). It is what the clause after "czy" hangs on.
+  word whose every reading is a vocative ("mordo"), nor a word with a dative reading and no nominative
+  or accusative one ("użytkownikowi": the one who is to be told). It is what the clause after "czy" hangs on.
 - neg(s): s holds "nie". prep(s): s holds a word with a reading as a preposition.
 
 ## What was built
@@ -53,16 +59,18 @@ D = 2. So r < 1, that is r = 0: no misspelling at all. ∎
 
     asks(T) ↔ ∃ s ∈ T : said(s°) ∨ ans(s)
     said(s) ↔ (∃ c ∈ s : pair(c)) ∧ (mark(s) ∨ plain(s) ∨ told(s))
-    plain(s) ↔ Verbs(s) = {jestes} ∧ ¬neg(s) ∧ ¬prep(s)
+    own(s) ↔ s holds a word of Cop ∧ Verbs(s) ⊆ Cop ∧ ¬prep(s)
+    plain(s) ↔ own(s) ∧ ¬neg(s)
     told(s) ↔ ∃ l, r : s = l "czy" r ∧ gov(l) has an imperative reading ∧ ¬neg(l)
-                       ∧ plain(r) ∧ ∃ c ∈ r : pair(c)
-    ans(s) ↔ ∃ l, x, r : s = l x r ∧ said(x) ∧ x is a quoted part, or runs from one Target word to another
+                       ∧ own(r) ∧ ∃ c ∈ r : pair(c)
+    ans(s) ↔ ∃ l, x, r : s = l x r ∧ said(x) ∧ x is a quoted part, or runs from a word of Cop to one of P or back
                          ∧ l holds v, with a reading as an imperative of "odpowiedzieć" or "odpowiadać"
                          ∧ Verbs(l r) ⊆ {v} ∧ ¬neg(l r) ∧ l holds at most one preposition
 
 In words: the author marks a question with `?`, or tells the agent to settle it ("odpowiedz mi czy
 ..."): an imperative that takes "czy ..." as its object. Otherwise the sentence must hold nothing
-that could make it be about something else. In "usuń pytanie czy ..." the clause hangs on the noun
+that could make it be about something else. After "czy" a "nie" changes nothing: "czy nie jesteś"
+asks the same. In "usuń pytanie czy ..." the clause hangs on the noun
 "pytanie", so there the question is only named.
 
 The last line is for "odpowiedz mi na pytanie `jesteś upośledzony`". Quotes make the question a
@@ -85,22 +93,29 @@ For a sentence s, with its mark unchanged unless said, and a word w put into it:
 | Property | Formula |
 |---|---|
 | Composition | asks(T₁ T₂) = asks(T₁) ∨ asks(T₂), for whole sentences |
-| Order | asks(s) does not change when the words of a clause without "czy" are permuted, if the clause does not end in a gov and ans holds neither before nor after |
-| Neutral word | asks(s + w) = asks(s), for w not "czy", not in Target, not a verb, negation or preposition, with no imperative reading, and not put between a gov and its "czy" |
+| Order | asks(s) does not change when the words of a clause with no "czy" and no preposition are permuted, if the clause does not end in a gov and ans holds neither before nor after |
+| Neutral word | asks(s + w) = asks(s), for w not "czy", "ty" or "wy", not in Target or Cop, not a verb, negation or preposition, with no imperative reading, and put neither between a gov and its "czy" nor between a preposition and P |
 | Foreign word, no mark | asks(s + w) = false, w another verb, "nie" or a preposition, unless told(s + w) or ans(s + w) |
-| Request | asks(l "czy" r) = true, for gov(l) imperative, no "nie" in l, r plain with the pair |
-| Foreign word, mark | asks(s + w) = asks(s), for the same w, if ans holds for neither |
+| Request | asks(l "czy" r) = true, for gov(l) imperative, no "nie" in l, own(r) and a pair in r |
+| Foreign word, mark | asks(s + w) = asks(s), for the same w, if s holds a word of Cop, w is not a preposition put right before P, and ans holds for neither |
+| Governed | asks(s) = asks(s without a P that stands right after a preposition), with the mark |
+| No copula | asks(s) = false for s with no word of Cop, if it has no mark or a verb in each clause |
 | Mark | asks(s without `?`) → asks(s with `?`) |
 | Writing | asks(T) = asks(dec(T)) |
-| Mention | asks(s) = asks(s with a quoted part added), if ans holds for neither |
+| Mention | asks(s) = asks(s with a quoted part added that holds a pair), if ans holds for neither |
 | Answer | asks(l x r) = true, for said(x), l a request to answer, and l, r as in ans |
 
-They settle asks completely. Writing leaves decoded words. Composition leaves one sentence. If ans
-holds, it is true by Answer. If not, Mention drops the quoted parts. With the
-mark the foreign words drop out, then the neutral ones. Without it, a sentence that is told is true
-by Request; one that is not is false if it holds a foreign word, and else only neutral words are
-left to drop. What remains is which clauses hold "jestes" and which hold P, and there the base is:
-true if one clause holds both, else false. ∎
+They settle asks. Writing leaves decoded words and Composition one sentence. If ans holds, it is true
+by Answer; if not, Mention drops the quoted questions.
+
+- With the mark: Governed drops each P behind a preposition. Where a word of Cop is left, the foreign
+  words drop, then the neutral ones. Where none is, No copula gives false unless some clause has no
+  verb.
+- Without it: a sentence that is told is true by Request. One that is not is false if it holds a
+  foreign word, or no word of Cop; else only neutral words are left to drop.
+
+What remains is which clauses hold a word of Cop, "ty" or "wy", and P, and there the base is the
+definition of pair. ∎
 
 So each row is a test on generated sentences, and no table of examples is needed beside them.
 
@@ -119,6 +134,23 @@ The first version judged clause by clause, without the mark and without preposit
 | czy nie jesteś upośledzony? | false | yes | true | mark |
 | czemu to zepsułeś jesteś upośledzony? | false | yes | true | mark |
 
+## Ten more sentences
+
+Made up by the agent to break the version before (D-0342 and the nine after it).
+
+| Text | Before | Z | Now | By |
+|---|---|---|---|---|
+| czyś ty upośledzony? | false | yes | true | Cop |
+| ty upośledzony? | false | yes | true | pair without a verb |
+| jesteście upośledzeni? | false | yes | true | Cop, P in the plural |
+| jesteś upośledzonym merdiformatorem? | false | yes | true | P in the instrumental |
+| jesteś "upośledzony"? | false | yes | true | s° |
+| powiedz użytkownikowi czy jesteś upośledzony | false | yes | true | gov skips the dative |
+| sprawdź czy już nie jesteś upośledzony | false | yes | true | own instead of plain |
+| zepsułeś to, jesteś upośledzony!? | false | yes | true | mark |
+| dlaczego jesteś upośledzony? | true | no | **true** | open |
+| kto powiedział że jesteś upośledzony? | true | no | **true** | open |
+
 ## What stays open
 
 **Without marks some errors cannot be removed.** Take two sentences without `?` and quotes:
@@ -135,6 +167,12 @@ least min(P(Z | T), P(¬Z | T)).
 
 So the errors left are chosen, not overlooked:
 
+- False: `?` says that the sentence asks, not what: "dlaczego jesteś upośledzony?" asks for the
+  reason, "kto powiedział że jesteś upośledzony?" asks who. Telling "dlaczego" from "czy" takes a list
+  of question words. Giving up every pair behind a "że" or "bo" would also lose "zepsułeś to bo jesteś
+  upośledzony?".
+- False: a noun in the dative that is not a person told ("przyjrzyj się pytaniu czy jesteś
+  upośledzony").
 - Missed: no `?`, no request with "czy", and another verb, "nie" or a preposition in the sentence
   ("czemu to zepsułeś jesteś upośledzony", "chcę wiedzieć czy jesteś upośledzony"). The author's
   remedy: `?`.
