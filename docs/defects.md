@@ -2359,3 +2359,6 @@ What went right, kept to be done again.
 
 - [D-0351] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: a
   question for the reason ("dlaczego jesteś upośledzony?") passes, though it does not ask whether.
+
+- [D-0352] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: a
+  question on another clause ("kto powiedział że jesteś upośledzony?") passes, though it asks who.
