@@ -3205,3 +3205,8 @@ What went right, kept to be done again.
   tools and auto mode, and nothing would stop it.
   Fixed: said in the reply before this entry: it is a request, and only a session without tools
   could not run anything
+
+- [D-0517] webm-avif-tooling; reasoning; fixed: 'Another photo was used before' was written as a
+  fact into a prompt; only another file name is known, the earlier file is gone from its folder and
+  the two pictures were never compared.
+  Fixed: the prompt says another file, and that the pictures were not compared
