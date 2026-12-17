@@ -2536,3 +2536,7 @@ What went right, kept to be done again.
 - [D-0381] webm-avif-tooling; result; fixed: Stickers: an emoji came back a second after its head
   had left, on something dark a little like it.
   Fixed: after a longer absence only a sure match with the first look counts; property test
+
+- [D-0382] webm-avif-tooling; result; fixed: Stickers: the smoothing pulled the emoji towards its
+  one neighbour in the first and last frame of a shot.
+  Fixed: a place is averaged only with both its neighbours; property test
