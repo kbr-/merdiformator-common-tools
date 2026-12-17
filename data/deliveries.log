@@ -40,3 +40,4 @@
 2026-12-17T17:08:15+0100	Late entry, handed over on 2026-12-17: the clip at the top of this repository's README
 2026-12-17T17:08:15+0100	Late entry, handed over on 2026-12-17: the log commits only what it wrote (D-0288)
 2026-12-17T17:08:16+0100	Late entry, handed over on 2026-12-17: merdiformator-autocomplete and its log; the refusal model with rounds given in to
+2026-12-17T20:50:19+0100	idleCompaction set to false in the global ~/.claude/settings.json
