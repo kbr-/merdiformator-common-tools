@@ -11,3 +11,5 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
 
 - [A-0004] "wystaw autocomplete puchar w jego dzienniczku" The user: "Popatrz kurwa jaki łasy na
   puchary"
+
+- [A-0005] "dobra, wystaw mu ten puchar" The user: "Mordko, on bardzo chce."
