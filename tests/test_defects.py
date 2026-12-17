@@ -290,11 +290,11 @@ HEADS = st.sampled_from(["", "[D-0007] some-repo; reasoning; open: ", "[D-0012] 
 
 @st.composite
 def entries(draw: st.DrawFn) -> tuple[bool, str]:
-    """An entry of the log, and whether it is an award: marked with a cup or a cake as the first thing it says."""
-    award = draw(st.booleans())
-    first = (draw(st.sampled_from(["🏆 ", "🎂 "])) if award else "no ") + draw(WORDS)
+    """An entry of the log, and whether it is an award: a cup or a cake stands in it, anywhere."""
+    first = draw(st.sampled_from(["", "x "])) + draw(WORDS)
     more = draw(st.lists(st.tuples(st.sampled_from(["  ", "  - "]), WORDS).map(lambda line: f"{line[0]}x {line[1]}"), max_size=3))
-    return award, "\n".join([f"- {draw(HEADS)}{first}", *more])
+    text = "\n".join([f"- {draw(HEADS)}{first}", *more])
+    return "🏆" in text or "🎂" in text, text
 
 
 @given(st.lists(entries(), max_size=6), st.lists(entries(), max_size=3), st.sampled_from(["", "# Defects log\n\n## Worked\n\n"]))
