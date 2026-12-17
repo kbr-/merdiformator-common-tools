@@ -1954,3 +1954,8 @@ What went right, kept to be done again.
 - [D-0261] webm-avif-tooling; reasoning; open: A message found in the transcript but absent from the
   conversation was quoted to the user as an ordinary statement; that it looked withdrawn (the same
   request was sent again a minute later without it) was not said until the user asked.
+
+- [D-0262] webm-avif-tooling; reasoning; open: 'I found nothing in your messages confirming it' was
+  said after a keyword search of one transcript file; neither the limit of the search nor the
+  compaction summary, which lists a swap with the user's own face among the user's requests, was
+  mentioned.
