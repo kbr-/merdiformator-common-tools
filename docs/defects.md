@@ -3027,3 +3027,5 @@ What went right, kept to be done again.
 - [D-0485] merdiformator-common-tools; result; open: The property tests of docs/question.md let 11
   of 101 broken versions through (one seed, 100 examples a property). Left so as the user put the
   subject off; the places are listed under Frontier in the file.
+
+- [F-0130] fixes D-0461: In df7cb8d.
