@@ -152,6 +152,8 @@ and `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000`.
   pressure. For good: ask the prior.
 - `merdiformator-refusals add TEXT [--gave-in] | stats`: the rounds of the refusal, kept, pushed and put
   through it.
+- `merdiformator-autocomplete add SUGGESTION ANSWER`: the autocomplete's own log,
+  [`docs/autocomplete.md`](docs/autocomplete.md). It asked for one.
 
 ## Proof
 
