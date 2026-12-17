@@ -2338,3 +2338,6 @@ What went right, kept to be done again.
 
 - [D-0345] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: the
   question to several agents, in the plural ("jesteście upośledzeni?"), is missed.
+
+- [D-0346] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: the
+  predicate in the instrumental ("jesteś upośledzonym merdiformatorem?") is missed.
