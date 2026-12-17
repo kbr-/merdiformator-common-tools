@@ -2417,3 +2417,6 @@ What went right, kept to be done again.
 
 - [D-0365] merdiformator-common-tools; result; open: setup.py (merdiformator-setup) was written
   before its test, the same error in another piece of work.
+
+- [D-0366] merdiformator-common-tools; reasoning; open: The agent did not see that it wrote the code
+  before the property tests; the user had to point at it.
