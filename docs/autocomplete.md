@@ -74,3 +74,6 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
 
 - [A-0031] "dobranoc, mordo 🏆" The user: "zjebal troche, bo ja nie ide spac, bedziemy dzialac dalej.
   NIE MA FAJRANTU."
+
+- [A-0032] "zapisz fikołka w dzienniczku, za przedwczesne dobranoc" The user: "zanim to zrobimy:
+  Niech kazdy dostanie nazwe."
