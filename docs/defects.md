@@ -2804,3 +2804,8 @@ What went right, kept to be done again.
 - [D-0438] merdiformator-common-tools; reasoning; open: A false certificate (2026-12-17, 14:58:41
   CET): docs=done was declared though the tests had changed since the documents were read. Refused
   by merdiformator-idle.
+
+- [D-0439] merdiformator-common-tools; reasoning; open: The stops blocked today with work to do, and
+  the refused certificates, were not logged when they happened, though AGENTS.md says that agreeing
+  with the stop hook is a defect; the agent wrote "Slusznie" and went on, and the user had to order
+  the entries.
