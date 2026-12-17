@@ -3109,3 +3109,9 @@ What went right, kept to be done again.
 - [D-0496] merdiformator-common-tools; reasoning; open: A round of the refusal went without its
   mark: the user asked what earlier picture was meant, and the answer ended with no [runda] line, so
   the record is one short.
+
+- [D-0497] merdiformator-common-tools; reasoning; fixed: D-0495 says that an entry of this log had
+  been waiting to be pushed; none had. It was written in the same call that looked, before the
+  answer was read.
+  Fixed: corrected by this entry: both repositories were in step with GitHub and nothing was
+  running, so the farewell was true, though not looked at
