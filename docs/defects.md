@@ -1723,3 +1723,9 @@ What went right, kept to be done again.
   moved to the other machine, whose cache did not hold the result. Made again though already held:
   every stage. Check: before a run, name the first stage the change reaches; what lies before it is
   taken from the last run, and a stage's output is kept when it is made.
+
+- [D-0231] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 16.12 04:43 (13 min). Changed: nothing in any stage: the
+  cached swap had no review sheets, so it was made again to get them. Made again though already
+  held: every stage. Check: before a run, name the first stage the change reaches; what lies before
+  it is taken from the last run, and a stage's output is kept when it is made.
