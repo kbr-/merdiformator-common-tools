@@ -2595,3 +2595,7 @@ What went right, kept to be done again.
 - [D-0396] webm-avif-tooling; reasoning; open: The sticker's size in a recipe is a bare number with
   no tie to the head, so nothing in the tool or its tests could tell an emoji that fits from one
   that covers the scene.
+
+- [D-0397] merdiformator-common-tools; result; open: A missing test case for question.py: an
+  infinitive before "czy" with no verb of the first person; a version of wonder without the
+  condition First(h) != 0 passes the tests.
