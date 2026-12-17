@@ -2474,3 +2474,5 @@ What went right, kept to be done again.
 - [F-0086] fixes D-0337: In 2270296, by docs/question.md as built, with its tests.
 
 - [F-0087] fixes D-0343: In 2270296, by docs/question.md as built, with its tests.
+
+- [F-0088] fixes D-0344: In 2270296, by docs/question.md as built, with its tests.
