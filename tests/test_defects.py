@@ -10,11 +10,13 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import tempfile
 
 from hypothesis import given, settings, strategies as st
 import pytest
 
-from merdiformator_tools.defects import (APPENDED, README_LAGS, Counters, Inconsistent, Paths, add, answer_line, closed_form_q, current, deliver, doubt, exact, fix, impairment, init, problems, q_digits, render, rendered)
+from merdiformator_tools import defects
+from merdiformator_tools.defects import (APPENDED, GENERATED, README_LAGS, Counters, Inconsistent, Paths, add, answer_line, closed_form_q, current, deliver, doubt, exact, fix, impairment, init, problems, q_digits, render, rendered)
 
 LOG = """# Defects log
 
@@ -286,6 +288,8 @@ def test_every_change_rewrites_the_readme_in_the_same_commit(tmp_path: Path) -> 
     for key, value in (("user.name", "t"), ("user.email", "t@t")):
         subprocess.run(["git", "-C", str(tmp_path), "config", key, value], check=True)
     (tmp_path / "README.md").write_text(README)
+    git(tmp_path, "add", "README.md")
+    git(tmp_path, "commit", "-q", "-m", "a README")
     paths = started(tmp_path)
     assert problems(paths)  # the old blocks disagree
     assert render(paths) and not render(paths) and problems(paths) == []
@@ -314,3 +318,157 @@ def test_a_lagging_readme_does_not_block_a_change_and_is_cured_by_it(tmp_path: P
     assert problems(paths) == [README_LAGS] and problems(paths, readme=False) == []
     add(paths, "r", "Logged while the README lagged.")
     assert problems(paths) == []
+
+
+# What anyone may have in a file: their own lines, whatever their ends, and the README's generated blocks anywhere among
+# them, with anything inside.
+own = st.text(st.sampled_from("ab ż#\n\r\t`<!->"), max_size=12)
+held = st.sampled_from(["", "old\n", "```\nby hand\n```\n"])
+blocks = st.builds(lambda name, inside: f"<!-- generated: {name} -->\n{inside}<!-- /generated -->", st.sampled_from(["answer", "stats"]), held)
+contents = st.none() | st.lists(own | blocks, max_size=5).map(lambda parts: "\n".join(parts).encode())
+FILES = ("README.md", "notes.txt", "docs/a b.md")
+Files = dict[str, bytes | None]
+versions = st.fixed_dictionaries({name: contents for name in FILES})
+
+
+def git(root: Path, *args: str) -> bytes:
+    return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True).stdout
+
+
+def put(root: Path, files: Files) -> None:
+    for name, content in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if content is None:
+            path.unlink(missing_ok=True)
+        else:
+            path.write_bytes(content)
+
+
+def without_blocks(content: bytes | None) -> str | None:
+    """A file's text with what its generated blocks hold taken out: all that is someone's own."""
+    return None if content is None else GENERATED.sub(lambda m: m[1] + m[4], content.decode())
+
+
+def everyones(root: Path) -> dict[tuple[str, str], tuple[str, str | None]]:
+    """Every file that is not the log's, in the last commit, in the index and on the disk: its mode, and its text but for
+    what its generated blocks hold."""
+    of_the_log = {str(p.relative_to(root)) for p in [*Paths(root).protected(), Paths(root).lock]}
+    found: dict[tuple[str, str], tuple[str, str | None]] = {}
+    for line in git(root, "ls-tree", "-r", "-z", "HEAD").decode().split("\0")[:-1]:
+        mode, name = line.split(" ")[0], line.split("\t", 1)[1]
+        found["commit", name] = (mode, without_blocks(git(root, "show", f"HEAD:{name}")))
+    for line in git(root, "ls-files", "-s", "-z").decode().split("\0")[:-1]:
+        (mode, held, stage), name = line.split("\t", 1)[0].split(" "), line.split("\t", 1)[1]
+        found["index" if stage == "0" else f"merged, {stage}", name] = (mode, without_blocks(git(root, "cat-file", "blob", held)))
+    for path in root.rglob("*"):
+        name = str(path.relative_to(root))
+        if path.is_file() and not name.startswith(".git/"):
+            found["disk", name] = (oct(path.stat().st_mode), without_blocks(path.read_bytes()))
+    return {where: what for where, what in found.items() if where[1] not in of_the_log}
+
+
+operations = st.lists(st.sampled_from(["add", "fix", "deliver", "render"]), min_size=1, max_size=3)
+
+
+@settings(deadline=None, max_examples=30)
+@given(committed=versions, staged=versions, on_disk=versions, mode=st.sampled_from([0o644, 0o664, 0o755]), run=operations)
+def test_the_cli_changes_nothing_of_anyone_elses_anywhere(committed: Files, staged: Files, on_disk: Files, mode: int,
+                                                           run: list[str]) -> None:
+    # Regression: its commits took the whole README from the disk, with whatever someone was writing there.
+    with tempfile.TemporaryDirectory() as name:
+        root = Path(name)
+        git(root, "init", "-q")
+        for key, value in (("user.name", "t"), ("user.email", "t@t"), ("core.autocrlf", "false")):
+            git(root, "config", key, value)
+        paths = started(root)
+        add(paths, "r", "The first.")
+        for files, then in ((committed, "commit"), (staged, "index"), (on_disk, "disk")):
+            put(root, files)
+            if then != "disk":
+                git(root, "add", "-A", "--", *{n for n in FILES if (root / n).exists() or git(root, "ls-files", "--", n)} or ["docs"])
+            if then == "commit":
+                git(root, "commit", "-q", "--allow-empty", "-m", "someone's")
+        if paths.readme.exists():
+            paths.readme.chmod(mode)
+        before = everyones(root)
+        for number, operation in enumerate(run):
+            if operation == "add":
+                add(paths, "r", f"Number {number}.")
+            elif operation == "fix":
+                fix(paths, add(paths, "r", f"To fix, {number}."), "done")
+            elif operation == "deliver":
+                deliver(paths, f"Thing {number}.")
+            else:
+                render(paths)
+        assert everyones(root) == before
+        # And its own work is whole in all three: the log's files the same, the blocks up to date.
+        for path in paths.protected():
+            if path.exists():
+                relative = str(path.relative_to(root))
+                assert git(root, "show", f"HEAD:{relative}") == git(root, "show", f":{relative}") == path.read_bytes()
+        counters = current(paths)
+        for where, file in before:
+            if file == "README.md":
+                text = (git(root, "show", "HEAD:README.md") if where == "commit" else git(root, "show", ":README.md")
+                        if where == "index" else paths.readme.read_bytes()).decode()
+                assert rendered(text, counters) == text
+
+
+@settings(deadline=None, max_examples=12)
+@given(theirs=contents, at=st.integers(1, 3))
+def test_a_commit_someone_makes_meanwhile_is_kept(theirs: bytes | None, at: int) -> None:
+    # Their commits land right before each of the first ``at`` times this one is about to become the last.
+    with tempfile.TemporaryDirectory() as name, pytest.MonkeyPatch.context() as patched:
+        root = Path(name)
+        git(root, "init", "-q")
+        for key, value in (("user.name", "t"), ("user.email", "t@t")):
+            git(root, "config", key, value)
+        paths = started(root)
+        made: list[str] = []
+        ours = defects.git
+
+        def meanwhile(paths: Paths, *args: str, index: Path | None = None, given: str = "") -> str:
+            if args[0] == "update-ref" and len(made) < at:
+                blob = subprocess.run(["git", "-C", name, "hash-object", "-w", "--stdin"], input=theirs or b"", check=True,
+                                      capture_output=True).stdout.decode().strip()
+                env = {**os.environ, "GIT_INDEX_FILE": str(root / ".git/theirs")}
+                for command in (["read-tree", "HEAD"], ["update-index", "--add", "--cacheinfo", f"100644,{blob},their{len(made)}.txt"]):
+                    subprocess.run(["git", "-C", name, *command], env=env, check=True, capture_output=True)
+                tree = subprocess.run(["git", "-C", name, "write-tree"], env=env, check=True, capture_output=True).stdout.decode().strip()
+                made.append(git(root, "commit-tree", tree, "-p", "HEAD", "-m", "theirs").decode().strip())
+                git(root, "update-ref", "HEAD", made[-1])
+            return ours(paths, *args, index=index, given=given)
+
+        patched.setattr(defects, "git", meanwhile)
+        add(paths, "r", "At the same time.")
+        assert len(made) == at
+        assert git(root, "rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1] == made[-1]  # on top of all of theirs
+        assert {f"their{n}.txt" for n in range(at)} <= set(git(root, "ls-tree", "--name-only", "HEAD").decode().split())
+        assert git(root, "show", f"HEAD:{paths.log.relative_to(root)}") == paths.log.read_bytes()
+
+
+@settings(deadline=None, max_examples=8)
+@given(one=own, other=own)
+def test_a_merge_someone_is_in_the_middle_of_stays_as_it_is(one: str, other: str) -> None:
+    with tempfile.TemporaryDirectory() as name:
+        root = Path(name)
+        git(root, "init", "-q")
+        for key, value in (("user.name", "t"), ("user.email", "t@t"), ("core.autocrlf", "false")):
+            git(root, "config", key, value)
+        (root / "README.md").write_bytes(b"base\n")
+        git(root, "add", "README.md")
+        paths = started(root)
+        git(root, "commit", "-q", "-m", "base")
+        trunk = git(root, "symbolic-ref", "--short", "HEAD").decode().strip()
+        git(root, "checkout", "-q", "-b", "side")
+        for branch, text in (("side", f"side {other}"), (trunk, f"trunk {one}")):
+            git(root, "checkout", "-q", branch)
+            (root / "README.md").write_bytes(text.encode())
+            git(root, "commit", "-q", "-am", branch)
+        assert subprocess.run(["git", "-C", name, "merge", "-q", "side"], capture_output=True).returncode != 0
+        before = everyones(root), git(root, "ls-files", "-u"), git(root, "rev-parse", "MERGE_HEAD")
+        add(paths, "r", "During a merge.")
+        assert (everyones(root), git(root, "ls-files", "-u"), git(root, "rev-parse", "MERGE_HEAD")) == before
+        assert len(git(root, "rev-list", "--parents", "-n", "1", "HEAD").split()) == 2  # an ordinary commit, not the merge
+

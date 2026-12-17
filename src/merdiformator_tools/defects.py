@@ -132,11 +132,14 @@ def locked(paths: Paths, exclusive: bool = True, wait: bool = True) -> Iterator[
 
 
 def write_atomically(path: Path, text: str) -> None:
+    """``path`` holds ``text`` after this, or what it held before; its permissions stay as they were."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile("w", dir=path.parent, prefix=f".{path.name}.", delete=False) as tmp:
-        tmp.write(text)
+    with tempfile.NamedTemporaryFile("wb", dir=path.parent, prefix=f".{path.name}.", delete=False) as tmp:
+        tmp.write(text.encode("utf-8", "surrogateescape"))
         tmp.flush()
         os.fsync(tmp.fileno())
+    if path.exists():
+        os.chmod(tmp.name, path.stat().st_mode)
     os.replace(tmp.name, path)
 
 
@@ -148,8 +151,9 @@ def close(paths: Paths) -> None:
 
 
 def read_text(path: Path) -> str:
+    """What ``path`` holds, its line ends and all, so that writing it back changes nothing; "" if it is not there."""
     try:
-        return path.read_text()
+        return path.read_bytes().decode("utf-8", "surrogateescape")
     except FileNotFoundError:
         return ""
 
@@ -238,14 +242,61 @@ def target(log: str, selector: str) -> str:
     return f'"{wanted}"'
 
 
-def commit(paths: Paths, message: str) -> None:
-    """Commit exactly the log, the counters and the ledger, if the root is a git checkout."""
+def git(paths: Paths, *args: str, index: Path | None = None, given: str = "") -> str:
+    """Git's output in the root, on its index or on ``index``, with ``given`` as its input."""
+    env = os.environ if index is None else {**os.environ, "GIT_INDEX_FILE": str(index)}
+    done = subprocess.run(["git", "-C", str(paths.root), *args], check=True, capture_output=True, env=env,
+                          input=given.encode("utf-8", "surrogateescape"))
+    return done.stdout.decode("utf-8", "surrogateescape")
+
+
+def has_commit(paths: Paths) -> bool:
+    return subprocess.run(["git", "-C", str(paths.root), "rev-parse", "-q", "--verify", "HEAD"], capture_output=True).returncode == 0
+
+
+def put_in(paths: Paths, counters: Counters, index: Path | None) -> None:
+    """Into an index, only what this program wrote: the log, the counters and the ledger as they are on the disk, and
+    the README as the index has it with its generated blocks rewritten. What someone is writing in the README stays
+    where they have it."""
+    git(paths, "add", "--", *(str(p.relative_to(paths.root)) for p in paths.protected() if p.exists()), index=index)
+    name = str(paths.readme.relative_to(paths.root))
+    for entry in git(paths, "ls-files", "-s", "-z", "--", name, index=index).split("\0")[:-1]:
+        mode, held, stage = entry.split("\t")[0].split(" ")
+        old = git(paths, "cat-file", "blob", held)
+        new = rendered(old, counters)
+        if stage == "0" and new != old:  # other stages: a merge of it is being settled
+            blob = git(paths, "hash-object", "-w", "--stdin", given=new).strip()
+            git(paths, "update-index", "--cacheinfo", f"{mode},{blob},{name}", index=index)
+
+
+def commit(paths: Paths, message: str) -> bool:
+    """Commit what this program wrote and nothing else, if the root is a git checkout; whether there was anything.
+
+    The commit is the last one with this program's changes put into it, made in an index of its own: whatever others have
+    in the index or on the disk, or a merge they are in the middle of, is neither committed nor undone."""
     if not (paths.root / ".git").exists():
-        return
-    files = [str(p.relative_to(paths.root)) for p in [*paths.protected(), paths.readme] if p.exists()]
-    subprocess.run(["git", "-C", str(paths.root), "add", "--", *files], check=True, capture_output=True)
-    subprocess.run(["git", "-C", str(paths.root), "commit", "-q", "-m", message, "--", *files], check=True,
-                   capture_output=True)
+        return False
+    counters = Counters.from_json(read_text(paths.counters))
+    while True:
+        last = git(paths, "rev-parse", "HEAD").strip() if has_commit(paths) else ""
+        with tempfile.TemporaryDirectory(prefix="merdiformator-") as name:
+            index = Path(name) / "index"
+            if last:
+                git(paths, "read-tree", last, index=index)
+            put_in(paths, counters, index)
+            tree = git(paths, "write-tree", index=index).strip()
+        changed = not last or tree != git(paths, "rev-parse", f"{last}^{{tree}}").strip()
+        if not changed:
+            break
+        made = git(paths, "commit-tree", tree, *(["-p", last] if last else []), given=message + "\n").strip()
+        try:
+            git(paths, "update-ref", "-m", f"commit: {message.splitlines()[0]}", "HEAD", made, last)
+            break
+        except subprocess.CalledProcessError:  # someone committed in between: theirs stays, this goes on top of it
+            if has_commit(paths) and git(paths, "rev-parse", "HEAD").strip() == last:
+                raise
+    put_in(paths, counters, None)
+    return changed
 
 
 def change(paths: Paths, edit: Callable[[str, Counters], tuple[str, Counters, str]], ledger_line: str | None = None,
@@ -354,14 +405,10 @@ def render(paths: Paths) -> bool:
         readme = read_text(paths.readme)
         counters = Counters.from_json(paths.counters.read_text())
         new = rendered(readme, counters)
-        if new == readme:
-            return False
-        write_atomically(paths.readme, new)
-        if (paths.root / ".git").exists():
-            subprocess.run(["git", "-C", str(paths.root), "commit", "-q", "-m",
-                            "README: generated blocks from the counters", "--", "README.md"],
-                           check=True, capture_output=True)
-        return True
+        if new != readme:
+            write_atomically(paths.readme, new)
+        committed = commit(paths, "README: generated blocks from the counters")
+        return committed or new != readme
 
 
 def current(paths: Paths) -> Counters:
