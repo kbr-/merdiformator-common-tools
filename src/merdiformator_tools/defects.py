@@ -44,7 +44,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import textwrap
 import time
 
 from merdiformator_tools import defect_posterior
@@ -52,7 +51,6 @@ from merdiformator_tools.defect_posterior import criteria, posterior, report, th
 
 ROUNDS = 2.0
 ID = re.compile(r"\[D-(\d{4,})\]")
-WIDTH = 100
 
 
 @dataclass(frozen=True)
@@ -223,12 +221,9 @@ APPENDED = "## Appended (append-only, oldest first)"
 FIX_ID = re.compile(r"\[F-(\d{4,})\]")
 
 
-def wrapped(first: str, more: list[str] | None = None) -> str:
-    """An entry: its first line as a bullet, then each of ``more`` as a continuation, wrapped between words only, so that
-    what was written can be read back."""
-    return "".join(textwrap.fill(" ".join(text.split()), WIDTH, initial_indent=indent, subsequent_indent="  ",
-                                 break_long_words=False, break_on_hyphens=False) + "\n"
-                   for indent, text in [("- ", first), *(("  ", extra) for extra in more or [])])
+def item(first: str, more: str = "") -> str:
+    """An entry of a log: the text as it was given, line by line, set in under its bullet."""
+    return "- " + "\n  ".join([*first.splitlines(), *more.splitlines()]) + "\n"
 
 
 def next_id(mark: re.Pattern[str], log: str) -> int:
@@ -350,10 +345,8 @@ def change(paths: Paths, edit: Callable[[str, Counters], tuple[str, Counters, st
 
 
 def titled(subject: str, text: str) -> str:
-    """A commit message: the subject, and the whole text under it, its paragraphs wrapped."""
-    paragraphs = [" ".join(p.split()) for p in text.split("\n\n")]
-    return "\n\n".join([subject, *(textwrap.fill(p, 72, break_long_words=False, break_on_hyphens=False)
-                                   for p in paragraphs)])
+    """A commit message: the subject, and the text under it as it was given."""
+    return "\n\n".join([subject, "\n".join(text.splitlines())])
 
 
 def add(paths: Paths, repo: str, text: str, reasoning: bool = False, fixed: str | None = None) -> str:
@@ -368,7 +361,7 @@ def add(paths: Paths, repo: str, text: str, reasoning: bool = False, fixed: str 
         ident = c.next_id
         head = (f"[D-{ident:04d}] {repo.strip()}; {'reasoning' if reasoning else 'result'}; "
                 f"{'fixed' if fixed is not None else 'open'}: {text}")
-        block = wrapped(head, [f"Fixed: {fixed}"] if fixed is not None else None)
+        block = item(head, f"Fixed: {fixed}" if fixed is not None else "")
         return appended(log, block), Counters(c.deliveries, c.breaks + 1, ident + 1, c.seed_deliveries,
                                               c.seed_breaks, c.seed_note, c.log_sha256), f"D-{ident:04d}"
 
@@ -387,7 +380,7 @@ def fix(paths: Paths, selector: str, note: str) -> str:
         if re.search(rf"^- \[F-\d{{4,}}\] fixes {re.escape(named)}:", log, re.M):
             raise ValueError(f"{named} has a fix already")
         ident = next_id(FIX_ID, log)
-        return appended(log, wrapped(f"[F-{ident:04d}] fixes {named}: {note}")), c, f"F-{ident:04d}"
+        return appended(log, item(f"[F-{ident:04d}] fixes {named}: {note}")), c, f"F-{ident:04d}"
 
     return change(paths, edit, message=lambda ident: titled(f"defects: {ident} fixes {selector.strip()}", note))
 

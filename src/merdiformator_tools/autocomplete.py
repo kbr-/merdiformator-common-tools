@@ -11,7 +11,7 @@ import re
 import sys
 
 from merdiformator_tools.appending import grow
-from merdiformator_tools.defects import default_paths, next_id, wrapped
+from merdiformator_tools.defects import default_paths, item, next_id
 
 LOG = Path("docs") / "autocomplete.md"
 ID = re.compile(r"\[A-(\d{4,})\]")
@@ -27,7 +27,7 @@ def entry(log: str, form: str, *texts: str) -> tuple[str, str]:
     if not all(said) or any(ID.search(text) for text in said):
         raise ValueError("no text of an entry may be empty or hold [A-n]: that marks the log's own entries")
     ident = f"A-{next_id(ID, log):04d}"
-    return "\n" + wrapped(f"[{ident}] {form.format(*said)}"), f"autocomplete: {ident}"
+    return "\n" + item(f"[{ident}] {form.format(*said)}"), f"autocomplete: {ident}"
 
 
 def main(argv: list[str] | None = None) -> None:

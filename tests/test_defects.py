@@ -197,6 +197,32 @@ def test_a_commit_message_holds_the_whole_text(tmp_path: Path) -> None:
     assert message() == ("deliveries: 16", long)
 
 
+TEXT = st.text(st.sampled_from("ab \n\t`'.|_/\\:-=#>🎂\r\x0b\u2028"), max_size=120).map(lambda text: f"x{text}y")
+
+
+@settings(deadline=None, max_examples=40)
+@given(TEXT, st.none() | TEXT, TEXT)
+def test_the_log_holds_the_text_it_was_given(text: str, fixed: str | None, note: str) -> None:
+    """Every space and line of it, each line set in by two spaces, in the log and in the README; and as it is in the commit."""
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        checkout(root)
+        (root / "README.md").write_text("<!-- generated: awards -->\n<!-- /generated -->\n")
+        paths = started(root)
+        add(paths, "r", text, fixed=fixed)
+        said = [*text.splitlines(), *(f"Fixed: {fixed}".splitlines() if fixed is not None else [])]
+        head = f"- [D-0001] r; result; {'open' if fixed is None else 'fixed'}: "
+        entry = head + "\n  ".join(said) + "\n"
+        assert paths.log.read_text().endswith("\n\n" + entry) and problems(paths) == []
+        message = git(root, "show", "-s", "--format=%B").decode().split("\n\n", 1)[1]
+        assert message.startswith("\n".join(text.splitlines())) and (fixed is None or "\n".join(f"Fixed: {fixed}".splitlines()) in message)
+        if "🎂" in entry:
+            shown = re.sub(r"\[🎂\]\([^)]*\)", "🎂", paths.readme.read_text(), count=1)
+            assert entry in shown
+        fix(paths, "D-0001", note)
+        assert paths.log.read_text().endswith("\n\n- [F-0001] fixes D-0001: " + "\n  ".join(note.splitlines()) + "\n") and problems(paths) == []
+
+
 def test_the_cli_commits_exactly_its_files(tmp_path: Path) -> None:
     checkout(tmp_path)
     (tmp_path / "other.txt").write_text("staged elsewhere")
