@@ -1899,3 +1899,6 @@ What went right, kept to be done again.
   segment alone looked right, and the whole shot did not: each segment goes on from the one before,
   and the first had curls. Check: what a generator made is not given to it as the reference; a trial
   of a later segment shows the reference, not what the whole shot will hold.
+
+- [F-0061] fixes D-0097: the background beside the head is the shot's own, collected from its other
+  frames; seen gone in the 02:28 build, every fourth head of the shot looked at
