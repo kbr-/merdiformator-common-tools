@@ -1989,3 +1989,9 @@ What went right, kept to be done again.
 
 - [D-0269] webm-avif-tooling; reasoning; open: Details of a photo and of its name were said, after
   the answer was known, to have been begging for suspicion: hindsight given as evidence.
+
+- [D-0270] webm-avif-tooling; reasoning; fixed: 'Probably' and 'most probable' were said of whose
+  face is in a photo with no model and no prior. Asked for the model, the assistant argued the
+  evidence only raises the odds, which with an unknown prior does not make the claim more likely
+  than not, and still let 'probably' stand.
+  Fixed: withdrawn in the next reply: what is held is a suspicion, of unknown size
