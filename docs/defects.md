@@ -1927,3 +1927,6 @@ What went right, kept to be done again.
 - [F-0069] fixes D-0200: the frames are aligned by points followed to a fraction of a pixel; 0.05
   levels of change where the film stands still; seen gone in the 02:28 build, every fourth head of
   the shot looked at
+
+- [F-0070] fixes D-0207: the stages before Wan repeat, and with seed 1 their reference gives no
+  bump; seen gone in the 02:28 build, every fourth head of the shot looked at
