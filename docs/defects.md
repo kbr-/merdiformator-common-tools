@@ -2591,3 +2591,7 @@ What went right, kept to be done again.
 
 - [D-0395] webm-avif-tooling; reasoning; open: An emoji was put on a head that is outside the frame,
   of which an ear shows, and covered a corner of the picture and the black bar for two seconds.
+
+- [D-0396] webm-avif-tooling; reasoning; open: The sticker's size in a recipe is a bare number with
+  no tie to the head, so nothing in the tool or its tests could tell an emoji that fits from one
+  that covers the scene.
