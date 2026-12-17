@@ -2246,3 +2246,7 @@ What went right, kept to be done again.
 - [D-0323] merdiformator-common-tools; result; open: A transcript search that could not work: grep
   over */*.jsonl in a folder whose subfolders start with "-", so the paths were read as options, and
   2>/dev/null hid the error. The empty result looked like "nobody mentioned it".
+
+- [D-0324] merdiformator-common-tools; result; open: The repeated search read the transcripts of
+  every project, where one file, the transcript of this session, was enough; it ran past 5 s and had
+  to be stopped.
