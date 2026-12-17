@@ -20,7 +20,8 @@ A step is one text that reaches the agent.
   speech, case, person). A diacritic that the author typed is kept for the readings: "odpowiedź" is
   only the noun, while "odpowiedz" may be the noun or the imperative.
 - Cop: the second person of "być" in the present, "jestes" and "jestescie", and a word that is not a
-  verb but carries its ending ("czyś", "tyś").
+  verb but carries its ending ("czyś", "tyś"). PoliMorf lists the ending "ś" alone, so such a word is
+  one not in Dict that is a word of Dict, not a verb, with "ś" after it; this is tried before dec.
 - P: the forms of "uposledzony" in the nominative or the instrumental, any gender and number.
 - Target = {jestes, jestescie} ∪ P.
 
@@ -41,7 +42,9 @@ On decoded words:
 - gov(l), for the words l before a "czy": the last word of l that is not a pronoun, a particle or a
   word whose every reading is a vocative ("mordo"), nor a word with a dative reading and no nominative
   or accusative one ("użytkownikowi": the one who is to be told). It is what the clause after "czy" hangs on.
-- neg(s): s holds "nie". prep(s): s holds a word with a reading as a preposition.
+- neg(s): s holds "nie". prep(s): s holds a word with a reading as a preposition
+  that takes a case other than the nominative. PoliMorf has "a" and "jak" as prepositions with the
+  nominative; they do not count, or "a ty jesteś upośledzony" would be missed.
 
 ## What was built
 
@@ -190,15 +193,15 @@ So the errors left are chosen, not overlooked:
 
 Not settled:
 
-- Which words the chosen dictionary lists as prepositions (its readings of "jak" and "co" matter
-  here), and whether it has every form of P as a nominative.
+- "co" has readings as a preposition with the genitive and the accusative in PoliMorf, so "jesteś
+  upośledzony czy co" without `?` is missed.
 - How dec finds the nearest word. With a word list: a search over it. With an analyser that only
   says whether a word exists: by trying all strings nearer than Target, and their number grows as a
   power of the distance.
 
 ## Where the dictionary could come from
 
-Read on the sources' pages on 2026-12-17; none of them downloaded.
+Read on the sources' pages on 2026-12-17. PoliMorf was then downloaded and looked into.
 
 | Source | Holds | Licence | Form |
 |---|---|---|---|
@@ -207,6 +210,16 @@ Read on the sources' pages on 2026-12-17; none of them downloaded.
 | [UniMorph, Polish](https://github.com/unimorph/pol) | forms with UniMorph tags, made from SGJP | CC BY-SA 3.0 | `pol.xz`, 36 MB |
 | [sjp.pl](https://sjp.pl/sl/odmiany/) | base forms with their inflected forms; the page names no parts of speech | GPL 2, LGPL 2.1, CC BY 4.0 or Apache 2.0, by choice | `sjp-odm-20261204.zip` |
 
-The specification needs the readings, so sjp.pl alone is not enough. Morfeusz gives them and is kept
-up to date; PoliMorf is a plain list, which dec needs. Not checked: that the wheel holds the
-dictionary itself, and the columns of the PoliMorf file.
+The choice is PoliMorf, fetched by `merdiformator-setup` and kept out of the repository:
+
+- dec needs a list to search for the nearest word. Morfeusz answers about one given word.
+- The specification needs the readings. The page of sjp.pl names none.
+- The hooks run as `python3 -I`, outside the project's environment, so they cannot import a package
+  such as `morfeusz2`; a file they can read.
+- UniMorph is made from the data of SGJP too, under a licence with more conditions.
+
+Against it: the release is of 2018, so newer words are unknown, and an unknown word is neutral.
+
+`polimorf-20180722.tab.gz` is 41.6 MB, 411 MB unpacked: 7.4 million lines of form, lemma, tag and
+two columns of labels, separated by tabs, after a header with the licence. A hook cannot read that
+at every prompt, so it needs an index made once. Its size is not known yet.

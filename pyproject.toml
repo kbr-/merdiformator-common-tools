@@ -18,6 +18,7 @@ merdiformator-refusals = "merdiformator_tools.refusals:main"
 editor-probe = "merdiformator_tools.editor_probe:main"
 merdiformator-idle = "merdiformator_tools.inflight:main_idle"
 merdiformator-tests = "merdiformator_tools.receipts:main"
+merdiformator-setup = "merdiformator_tools.setup:main"
 
 [build-system]
 requires = ["hatchling"]

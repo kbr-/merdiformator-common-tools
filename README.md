@@ -27,6 +27,18 @@ vague after: Gamma(367.5, 43.001); mean r 8.55, 95% [7.69, 9.44]; work per task 
 <!-- /generated -->
 
 
+## Setup
+
+```
+git clone https://github.com/kbr-/merdiformator-common-tools ~/dev/merdiformator-common-tools
+cd ~/dev/merdiformator-common-tools
+uv sync                      # Python packages from pyproject.toml and uv.lock, hypothesis too
+uv run merdiformator-setup   # the PoliMorf dictionary, 42 MB, to ~/.local/share/merdiformator
+```
+
+[uv](https://docs.astral.sh/uv/) comes first. The dictionary is for
+[`docs/question.md`](docs/question.md), which is not built yet.
+
 ## Hooks
 
 | Hook | When | Says |
