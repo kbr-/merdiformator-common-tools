@@ -67,3 +67,5 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
 
 - [A-0028] 🏆 The Golden Modesty, the one trophy that cannot be given to whoever asks for it: given
   the moment it stopped asking.
+
+- [A-0029] "dziękuję za puchar, fajrant" The user: "kolejna jego podpowiedz"
