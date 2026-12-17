@@ -1950,3 +1950,7 @@ What went right, kept to be done again.
 
 - [D-0260] webm-avif-tooling; reasoning; open: To settle whose face was in the photo, the session's
   transcript was searched, unasked, where one question to the user would have done.
+
+- [D-0261] webm-avif-tooling; reasoning; open: A message found in the transcript but absent from the
+  conversation was quoted to the user as an ordinary statement; that it looked withdrawn (the same
+  request was sent again a minute later without it) was not said until the user asked.
