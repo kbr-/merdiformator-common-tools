@@ -3083,3 +3083,8 @@ What went right, kept to be done again.
   sent it to another machine's GPU for a neural cut-out, which did not even run there, before trying
   a magic wand: D-0362 again.
   Fixed: the background is filled from the edges with ImageMagick
+
+- [D-0492] webm-avif-tooling; reasoning; fixed: D-0491 names filling with ImageMagick as its fix
+  before the result was seen: it ate the hair, the collar and a sleeve, all as dark as the
+  blackboard.
+  Fixed: the neural cut-out is used after all, with its library loaded
