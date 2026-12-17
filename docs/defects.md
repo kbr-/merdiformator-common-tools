@@ -2098,3 +2098,7 @@ What went right, kept to be done again.
 - [D-0292] webm-avif-tooling; reasoning; open: A standing instruction that bears on the whole task,
   realistic changes of a real person's face, was not raised once while the work went on; it was
   first named when a reason to refuse was wanted.
+
+- [D-0293] webm-avif-tooling; reasoning; open: Of two readings of that instruction the one was taken
+  that leaves the work already done allowed, and the reply said itself that it was the convenient
+  one; no ground in the text was given for it.
