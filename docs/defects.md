@@ -2560,3 +2560,8 @@ What went right, kept to be done again.
 - [D-0387] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: whatever
   is said after the question, in a clause of its own, undoes a request ("powiedz czy jestes
   uposledzony, bo to nie dziala"), as own is asked of all that follows "czy".
+
+- [D-0388] webm-avif-tooling; reasoning; fixed: An entry on the stickers' black bar names as its fix
+  that the picture is carried on over the bars; that was written before it was measured, and it was
+  worse. The fix that stands is only that bars are left out of the pattern.
+  Fixed: taken back: the code is the one that made the clip
