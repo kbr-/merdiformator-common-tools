@@ -2688,3 +2688,7 @@ What went right, kept to be done again.
 - [D-0417] merdiformator-common-tools; result; open: test_attribute is narrower than its property:
   never a word between "ktory" and its "jest", so a version that does not wait for the verb of the
   relative clause passes.
+
+- [D-0418] merdiformator-common-tools; result; open: Needless code in question.py and a needless
+  clause in docs/question.md: the preposition before "ktory" is taken out with the relative clause,
+  though after it only a comma or the copula can come, where it changes nothing.
