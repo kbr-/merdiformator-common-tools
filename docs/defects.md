@@ -2289,3 +2289,8 @@ What went right, kept to be done again.
 - [D-0333] merdiformator-common-tools; result; open: The licence page of the sjp.pl word list was
   fetched through a filter that printed its style sheet and cut the text off before the licence, so
   it had to be fetched again.
+
+- [D-0334] merdiformator-common-tools; reasoning; open: docs/question.md put every request without a
+  question mark ("powiedz mi czy jestes uposledzony") among the errors that are chosen and left to
+  the author, though grammar can tell them: the clause after "czy" hangs on an imperative there, on
+  a noun in a mention. The user had to point at such a sentence.
