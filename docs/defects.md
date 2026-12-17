@@ -2420,3 +2420,7 @@ What went right, kept to be done again.
 
 - [D-0366] merdiformator-common-tools; reasoning; open: The agent did not see that it wrote the code
   before the property tests; the user had to point at it.
+
+- [D-0367] merdiformator-common-tools; result; open: A missing test case for question.py: a noun
+  with both a dative and a nominative reading ("pani") before "czy"; a version of gov that skips
+  every dative passes all tests.
