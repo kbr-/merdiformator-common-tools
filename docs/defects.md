@@ -2170,3 +2170,8 @@ What went right, kept to be done again.
 - [D-0308] webm-avif-tooling; reasoning; fixed: That a sentence had not been there before was stated
   as fact; the session sees its context as it is now, not whether it was changed.
   Fixed: narrowed in the next reply to what the context shows
+
+- [D-0309] webm-avif-tooling; result; fixed: The captions of a clip came about 0.4 s before their
+  lines: a jump in loudness was taken, and told to the user, as the start of the voice, though the
+  transcript put one word 0.3 s later.
+  Fixed: timed by the mouth: 0:55.68 and 0:58.6
