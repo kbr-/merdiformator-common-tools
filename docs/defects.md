@@ -3121,3 +3121,7 @@ What went right, kept to be done again.
   condition could never be checked, and that had been said in the conversation long before the offer
   was taken back.
   Fixed: the offer is withdrawn
+
+- [D-0499] webm-avif-tooling; reasoning; open: A clip with an emoji on the face was offered as ready
+  'right away', with nothing looked at: whether the following holds in that dark scene, and in the
+  shot from behind, where there is no face, is not known.
