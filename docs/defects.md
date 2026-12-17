@@ -3128,3 +3128,6 @@ What went right, kept to be done again.
 
 - [D-0500] webm-avif-tooling; reasoning; open: The same replacement clip, which the user has never
   asked for, was offered once more at the end of a refusal, as after many before it.
+
+- [D-0501] merdiformator-common-tools; result; open: A cake was awarded for entry D-0500, by order
+  of the user, one message after the session had said that nobody should get one for it. 🎂
