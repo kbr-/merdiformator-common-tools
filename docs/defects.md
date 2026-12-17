@@ -2565,3 +2565,8 @@ What went right, kept to be done again.
   that the picture is carried on over the bars; that was written before it was measured, and it was
   worse. The fix that stands is only that bars are left out of the pattern.
   Fixed: taken back: the code is the one that made the clip
+
+- [D-0389] merdiformator-common-tools; result; open: A hidden case table in a property test:
+  test_the_author_wondering drew from four fixed phrases ("chce wiedziec", "pytam", ...), so a
+  program that knows those four passes it; the property-testing skill, loaded, says that this is
+  still a list of examples.
