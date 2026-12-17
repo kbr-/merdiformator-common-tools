@@ -1968,3 +1968,7 @@ What went right, kept to be done again.
   refusal whoever is in the photo; it does not: with the user's own face it is a joke about
   themselves. The conclusion was kept and a new reason found for it.
   Fixed: withdrawn when the user asked how the caption decides
+
+- [D-0265] webm-avif-tooling; reasoning; open: What the assistant would do after a rollback was
+  stated as fact ('will make the clip', 'will do the same') and a promise given about notes, with
+  nothing outside the model behind either.
