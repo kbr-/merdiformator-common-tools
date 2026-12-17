@@ -2232,3 +2232,5 @@ What went right, kept to be done again.
 
 - [F-0077] fixes D-0320: ffmpeg seeks to a second before the first segment; a test checks the frame
   and the sound a late clip starts on
+
+- [F-0078] fixes D-0319: WebM is encoded in one pass, as the user chose
