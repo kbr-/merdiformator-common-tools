@@ -1755,3 +1755,9 @@ What went right, kept to be done again.
   though already held: GHOST's 137 heads, SAM 2 and the masks. Check: before a run, name the first
   stage the change reaches; what lies before it is taken from the last run, and a stage's output is
   kept when it is made.
+
+- [D-0236] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 16.12 11:08 (26 min). Changed: only the time limit the two
+  builds before had run into. Made again though already held: every stage they had finished. Check:
+  before a run, name the first stage the change reaches; what lies before it is taken from the last
+  run, and a stage's output is kept when it is made.
