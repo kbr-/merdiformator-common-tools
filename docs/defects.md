@@ -2650,3 +2650,7 @@ What went right, kept to be done again.
 - [D-0407] merdiformator-common-tools; reasoning; open: Mental gymnastics: the specification was
   rewritten in a separate copy of the repository that nobody had ordered, "so as not to break the
   live hooks", though a .md breaks no hook and git keeps the old version anyway.
+
+- [D-0408] merdiformator-common-tools; result; open: A wrong command: the script that was to rewrite
+  tests/test_question.py stopped at its own assertion, and the type check and the tests ran after it
+  all the same, on the old file; its steps were not chained.
