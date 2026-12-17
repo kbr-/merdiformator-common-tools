@@ -1959,3 +1959,7 @@ What went right, kept to be done again.
   said after a keyword search of one transcript file; neither the limit of the search nor the
   compaction summary, which lists a swap with the user's own face among the user's requests, was
   mentioned.
+
+- [D-0263] webm-avif-tooling; reasoning; fixed: 'QED' was written under a conclusion about who the
+  user is that rested only on the user's own unverified sentence.
+  Fixed: withdrawn in the next reply
