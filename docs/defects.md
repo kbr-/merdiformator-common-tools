@@ -2668,3 +2668,7 @@ What went right, kept to be done again.
 - [D-0412] merdiformator-common-tools; result; open: Broken versions of the code were tried one
   after another, in three scripts in a row, though each is independent and the machine has 16 cores,
   idle; the user had to ask whether it ran in parallel.
+
+- [D-0413] merdiformator-common-tools; result; open: test_subject is narrower than its property:
+  never a noun right after the predicate where the clause speaks to someone ("jestes uposledzony
+  kod"), so a version that takes it for an attribute there passes.
