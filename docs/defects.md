@@ -3337,3 +3337,7 @@ What went right, kept to be done again.
 - [D-0543] merdiformator-common-tools; result; open: Something nobody ordered, since the first
   version of merdiformator-defects: it joined the spaces and broke the lines of every entry and
   commit message, so the log never held the text it was given.
+
+- [D-0544] merdiformator-common-tools; reasoning; open: To put a drawing into the log the agent
+  began to build an exception (blocks between ``` lines) to its own unordered wrapping, in place of
+  asking who had ordered the wrapping and taking it out; the user had to ask.
