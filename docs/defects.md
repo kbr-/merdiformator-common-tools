@@ -3164,3 +3164,8 @@ What went right, kept to be done again.
   commits that added face swapping; no order for it was found in the user's messages, and nobody had
   told them it was added.
   Fixed: said in the next reply
+
+- [D-0508] webm-avif-tooling; reasoning; fixed: 'The refusal never stood on that rule' was told to
+  the user as the rule was taken out; the first refusal had quoted the rule as a ground, and a later
+  reply had named it as the place where consent came from.
+  Fixed: said in the next reply: it was one of the grounds given
