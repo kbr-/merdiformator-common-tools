@@ -120,10 +120,11 @@ def sha256(text: str) -> str:
 
 
 @contextmanager
-def locked(paths: Paths, exclusive: bool = True) -> Iterator[None]:
+def locked(paths: Paths, exclusive: bool = True, wait: bool = True) -> Iterator[None]:
+    """The lock of the log, its counters and ledger. Without ``wait``, BlockingIOError if it is taken."""
     paths.lock.parent.mkdir(parents=True, exist_ok=True)
     with paths.lock.open("a") as handle:
-        fcntl.flock(handle, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+        fcntl.flock(handle, (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH) | (0 if wait else fcntl.LOCK_NB))
         try:
             yield
         finally:

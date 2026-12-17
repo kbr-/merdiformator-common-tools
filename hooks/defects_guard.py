@@ -4,8 +4,8 @@
   as a defect of reasoning through the CLI, and the agent is sent to the CLI.
 - PostToolUse: the log, the ledger and the counters must agree (``merdiformator-defects check``);
   when they do not, something replaced them around the CLI (into them nothing can write: they are
-  read-only), and the agent is told to restore them
-  from git and record the defect through the CLI.
+  read-only), and the agent is told what disagrees. While the CLI is writing the guard leaves at once:
+  a change around the CLI stays, and is found after the next call.
 
 Both messages ask "Jesteś upośledzony?", so they carry the answer's instruction too.
 """
@@ -16,7 +16,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from merdiformator_tools.defects import README_LAGS, Inconsistent, add, current, default_paths, problems  # noqa: E402
+from merdiformator_tools.defects import README_LAGS, Inconsistent, add, current, default_paths, locked, problems  # noqa: E402
 from merdiformator_tools.guard import violation  # noqa: E402
 from merdiformator_tools.impairment import instruction  # noqa: E402
 
@@ -63,17 +63,19 @@ def main() -> None:
                                         "permissionDecisionReason": reason}
         print(json.dumps(output, ensure_ascii=False))
     elif event == "PostToolUse":
-        found = problems(paths)
+        try:
+            with locked(paths, exclusive=False, wait=False):
+                found = problems(paths)
+        except BlockingIOError:
+            return  # the CLI is writing; a change around it stays, and is found after the next call
         if not found:
             return
         if found == [README_LAGS]:
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext":
                   f"The README's generated blocks lag the counters: `{CLI} render`."}}, ensure_ascii=False))
             return
-        files = " ".join(str(p.relative_to(paths.root)) for p in paths.protected())
         message = (f"{SCOLD} Dziennik defektów albo liczniki zmieniono z pominięciem CLI: {'; '.join(found)}. "
-                   f"Przywróć je: `git -C {paths.root} checkout -- {files}`, potem zapisz ten defekt przez "
-                   f"`{CLI} add --repo REPO --reasoning TEXT`.")
+                   f"Zobacz, co się zmieniło: `git -C {paths.root} diff`.")
         after: dict[str, object] = {}
         try:
             counters = current(paths)

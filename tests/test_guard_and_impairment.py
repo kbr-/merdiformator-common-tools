@@ -8,7 +8,7 @@ import subprocess
 
 import pytest
 
-from merdiformator_tools.defects import Paths, add, answer_line, current, deliver, init
+from merdiformator_tools.defects import Paths, add, answer_line, current, deliver, init, locked
 from merdiformator_tools.guard import violation
 from merdiformator_tools.impairment import MARK, instruction, natural
 
@@ -77,7 +77,7 @@ def test_natural_form() -> None:
 
 def run_hook(name: str, hook_input: Mapping[str, object], root: Path) -> str:
     return subprocess.run(["python3", "-I", str(HOOKS / name)], input=json.dumps(hook_input), capture_output=True,
-                          text=True, check=True, env=dict(os.environ, MERDIFORMATOR_TOOLS_ROOT=str(root))).stdout
+                          text=True, check=True, timeout=10, env=dict(os.environ, MERDIFORMATOR_TOOLS_ROOT=str(root))).stdout
 
 
 def test_a_prompt_with_the_question_gets_the_answer(tmp_path: Path) -> None:
@@ -151,7 +151,27 @@ def test_the_guard_finds_a_change_made_without_naming_the_file(tmp_path: Path) -
     add(paths, "r", "one")
     subprocess.run(["sed", "-i", "$ a - sneaked", str(paths.log)], check=True)  # replaces the file
     context = json.loads(run_hook("defects_guard.py", after, tmp_path))["hookSpecificOutput"]["additionalContext"]
-    assert context.startswith("SPIERDALAJ.") and "checkout --" in context and "SHA-256" in context
+    assert context.startswith("SPIERDALAJ.") and "SHA-256" in context
+
+
+@pytest.mark.parametrize("half_written", [False, True])
+@pytest.mark.parametrize("exclusive", [False, True])
+def test_the_guard_judges_only_what_nobody_is_writing(tmp_path: Path, half_written: bool, exclusive: bool) -> None:
+    """While the CLI holds the lock the files say nothing yet, and the guard leaves at once; otherwise it
+    speaks if and only if they disagree, and never tells to throw anything away."""
+    paths = started(tmp_path)
+    add(paths, "r", "one")
+    if half_written:
+        before = paths.counters.read_text()
+        add(paths, "r", "two")
+        paths.counters.chmod(0o644)
+        paths.counters.write_text(before)  # the log is written, the counters not yet
+    after = {"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_input": {"command": "x"}}
+    with locked(paths, exclusive=exclusive):  # a writer, or another reader
+        during = run_hook("defects_guard.py", after, tmp_path)
+    then = run_hook("defects_guard.py", after, tmp_path)
+    assert bool(then) == half_written and "checkout" not in then
+    assert during == ("" if exclusive else then)
 
 
 @pytest.mark.parametrize("text,said", [("Mam 94,1% pewności, że jestem upośledzony.", True),

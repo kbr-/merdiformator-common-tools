@@ -78,7 +78,8 @@ these hold, each with its proof in the code and its tests:
    to write back (`chmod`); a file so replaced may be open to writing until the CLI writes again.
    That is why (2) exists, and (2) comes after the damage, not before it.
 
-2. Integrity (`merdiformator-defects check`, run after every tool by the guard):
+2. Integrity (`merdiformator-defects check`, run by the guard after every tool, but not while the CLI
+   holds the lock to write: then after the next one):
 
        G (WriteAroundTheCli → X Alarm)
 
