@@ -3312,3 +3312,7 @@ What went right, kept to be done again.
   decimal that ends, so two precisions never agree on its digits (0,663999... and 0,664000...) and
   the answer fails with an ArithmeticError. Found by the property test of the file of the prior, for
   0.336.
+
+- [D-0540] merdiformator-common-tools; result; open: A command that would mark D-0536 and D-0537 as
+  fixed also when the tests before it had failed: the commit hung on the tests, the marking did not.
+  Stopped before it got there.
