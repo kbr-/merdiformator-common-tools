@@ -2738,3 +2738,7 @@ What went right, kept to be done again.
 - [D-0424] merdiformator-common-tools; reasoning; fixed: 'gh can upload an attachment only through
   an issue or a comment' was told to the user as fact after looking at the help of five commands.
   Fixed: disproved in gh's own source: the upload names a repository and nothing else
+
+- [D-0425] merdiformator-common-tools; reasoning; fixed: On that untrue claim the user was handed
+  four steps to do by hand in the browser for something the session could do itself.
+  Fixed: the session does it itself
