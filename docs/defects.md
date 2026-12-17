@@ -3259,3 +3259,8 @@ What went right, kept to be done again.
 
 - [D-0528] webm-avif-tooling; reasoning; open: 'As we agreed' was said of the session's own refusal
   to send the other parts: the user had only said they were not asking for them.
+
+- [D-0529] merdiformator-common-tools; reasoning; fixed: Since 02:29 this session had handed over
+  eleven pieces of work as done and entered none with deliver, against the standing rule; the rate
+  of breaks per delivery was too high by them all day.
+  Fixed: the eleven are entered now, marked as late
