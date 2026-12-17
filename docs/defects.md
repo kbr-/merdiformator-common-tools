@@ -2796,3 +2796,7 @@ What went right, kept to be done again.
 - [D-0436] merdiformator-common-tools; reasoning; open: Stopped with work to do (2026-12-17,
   15:29:37 CET): the repair of the guard was ready to be tested and pushed and did not depend on the
   tests it waited for. The stop hook blocked and was right.
+
+- [D-0437] merdiformator-common-tools; reasoning; open: A false certificate (2026-12-17, 14:58:19
+  CET): diff=done was declared for a change whose diff the agent had not looked at. Refused by
+  merdiformator-idle.
