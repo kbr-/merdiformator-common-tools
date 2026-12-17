@@ -3088,3 +3088,8 @@ What went right, kept to be done again.
   before the result was seen: it ate the hair, the collar and a sleeve, all as dark as the
   blackboard.
   Fixed: the neural cut-out is used after all, with its library loaded
+
+- [D-0493] merdiformator-common-tools; reasoning; open: Mental gymnastics: the awards, and the
+  graveyard before them, were put into the README as quoted text, grey and behind a bar, though they
+  are the content of their sections and not somebody else being quoted; the agent copied the look of
+  the graveyard without asking what it was for.
