@@ -5,14 +5,15 @@ A sentence is a list of clauses, a clause a list of words. Together the rows set
 
 from pathlib import Path
 import re
+import tempfile
 
 from hypothesis import given, strategies as st
 import pytest
 
-from merdiformator_tools.dictionary import COPULA as COP, PREDICATE as PRED, edits, load, stripped
+from merdiformator_tools.dictionary import COPULA as COP, PREDICATE as PRED, build, edits, load, stripped
 from merdiformator_tools.impairment import INDEX, MARK, asks, reader
 from merdiformator_tools.question import QUESTION, Reader
-from words import ANSWERS, COPULA, NEGATION, NEUTRAL, PREDICATE, PREPOSITIONS, REQUESTS, VERBS, WORDS
+from words import ANSWERS, COPULA, LINES, NEGATION, NEUTRAL, PREDICATE, PREPOSITIONS, REQUESTS, VERBS, WORDS
 
 Clauses = list[list[str]]
 FOREIGN: dict[str, list[str]] = VERBS | NEGATION | PREPOSITIONS | {"usuń": []}
@@ -94,7 +95,7 @@ def test_a_foreign_word_with_the_mark(s: Clauses, where: int, word: str) -> None
 def test_a_request(before: list[str], request: str, told: list[str], asked: list[str], negated: bool, comma: str) -> None:
     head = " ".join([*before, request, *told])
     question = " ".join(["czy", *(["nie"] if negated else []), *asked])
-    assert asks(f"{head}{comma}{question}.")
+    assert asks(f"{head}{comma}{question}.") and asks(f"{head}{comma}{question}, od kod nie działa.")
     if not set(before) & set(ANSWERS):
         assert not asks(f"{head} nie{comma}{question}.") and not asks(f"{head} pytanie{comma}{question}.")
         assert not asks(f"{head} pani{comma}{question}.")  # a dative, but a nominative too
@@ -207,3 +208,100 @@ def test_the_sentences_of_the_specification() -> None:
     assert len(rows) > 10
     words = Reader(load(INSTALLED))
     assert {text: words.asks(text) for text, _ in rows} == {text: says == "true" for text, says in rows}
+
+
+# Words that no code can know: spelt at random, each with readings drawn from PoliMorf's tags. What a
+# property says of them it says of every word with such readings.
+
+NOUN = ["subst:sg:nom.acc:m3", "subst:sg:gen:f", "subst:pl:inst:n", "ger:sg:nom.acc:n:imperf:aff", "subst:sg:dat.nom:f"]
+ADJECTIVE = ["adj:sg:nom.voc:m1.m2.m3:pos", "adj:pl:nom.voc:m1:pos", "adj:sg:acc.inst:f:com", "adjc"]
+FIRST = [f"fin:{number}:pri:{aspect}" for number in ("sg", "pl") for aspect in ("imperf", "perf")]
+INFINITIVE = ["inf:imperf", "inf:perf"]
+IMPERATIVE = ["impt:sg:sec:perf", "impt:pl:sec:imperf", "impt:pl:pri:perf"]
+OTHER_VERB = ["fin:sg:ter:imperf", "fin:pl:sec:perf", "praet:sg:m1.m2.m3:pri:perf", "praet:pl:m1:ter:imperf", "imps:perf",
+              "cond:sg:f:pri:imperf", "bedzie:sg:pri:imperf", "winien:sg:f:ter:imperf"]
+ASIDE_TAGS = ["part", "adv:pos", "adv:com", "interj", "ppron12:sg:dat:m1.f:sec:akc", "ppron3:sg:gen:m1:ter:akc:npraep",
+              "subst:sg:voc:m1", "subst:pl:dat:f", "subst:sg:dat.loc:m1"]
+OBLIQUE = ["prep:gen", "prep:loc:nwok", "prep:acc"]
+OTHER = ["conj", "comp", "prep:nom", "num:pl:nom:m1:rec", "pcon:imperf", "pred"]
+TAGS = [*NOUN, *ADJECTIVE, *FIRST, *INFINITIVE, *IMPERATIVE, *OTHER_VERB, *ASIDE_TAGS, *OBLIQUE, *OTHER]
+FIXED = ["jesteś", "upośledzony", "nie", "czy", "ty", "odpowiedz"]  # the words the specification names
+
+Spoken = list[list[str]]  # clauses of words, a word being one of ``FIXED`` or its tags joined by "|"
+
+
+def spelt(clauses: Spoken, spellings: st.DataObject, texts: int = 1) -> tuple[list[str], Reader]:
+    """The clauses in ``texts`` spellings, each word with a new one in each, and a reader that knows them all."""
+    taken = {stripped(word) for word in WORDS}
+    lines = list(LINES)
+
+    def spell(word: str) -> str:
+        if word in FIXED:
+            return word
+        new = spellings.draw(st.text("bcghkmąęłóż", min_size=4, max_size=9).filter(lambda w: stripped(w) not in taken))
+        taken.add(stripped(new))
+        lines.extend(f"{new}\tlemma{len(taken)}\t{tag}\t\t\n" for tag in word.split("|"))
+        return new
+
+    written = [", ".join(" ".join(spell(word) for word in clause) for clause in clauses) for _ in range(texts)]
+    with tempfile.TemporaryDirectory() as directory:
+        file = Path(directory) / "index"
+        file.write_bytes(build(lines))
+        return written, Reader(load(file))
+
+
+def some(tags: list[str], most: int = 2) -> st.SearchStrategy[list[str]]:
+    return st.lists(st.sampled_from(tags), max_size=most)
+
+
+ANY_WORD = st.sampled_from(["jesteś", "upośledzony", *FIXED]) | st.lists(st.sampled_from(TAGS), min_size=1, max_size=2).map("|".join)
+ANY_CLAUSES = st.lists(st.lists(ANY_WORD, max_size=5), max_size=3)
+NOT_VERBS = [*NOUN, *ADJECTIVE, *ASIDE_TAGS, *OTHER]
+ASKED = st.tuples(st.permutations(["jesteś", "upośledzony"]), some(NOT_VERBS), some(NOT_VERBS), some(NOT_VERBS)).map(
+    lambda t: [*t[1], t[0][0], *t[2], t[0][1], *t[3]])
+REQUEST = st.tuples(some([*NOT_VERBS, *OTHER_VERB, *OBLIQUE]), st.sampled_from(IMPERATIVE)).map(lambda t: [*t[0], t[1]])
+WONDERING = st.one_of(  # a verb of the first person, and the clause after "czy" on it, on an infinitive or an adjective
+    st.tuples(some([*NOT_VERBS, *INFINITIVE]), st.sampled_from(FIRST)).map(lambda t: [*t[0], t[1]]),
+    st.tuples(some(NOT_VERBS), st.sampled_from(FIRST), some(NOT_VERBS), st.sampled_from([*INFINITIVE, *ADJECTIVE])).map(
+        lambda t: [*t[0], t[1], *t[2], t[3]]))
+MARKS = st.sampled_from([".", "?"])
+
+
+@given(ANY_CLAUSES, MARKS, st.data())
+def test_only_the_readings_of_a_word_matter(s: Spoken, end: str, data: st.DataObject) -> None:
+    """The same sentence in other words with the same readings is the same question, or none."""
+    (one, other), reads = spelt(s, data, texts=2)
+    assert reads.asks(one + end) == reads.asks(other + end)
+
+
+@given(ANY_CLAUSES, st.sampled_from(["request", "wondering"]), st.data(), some(ASIDE_TAGS), ASKED, ANY_CLAUSES, st.booleans())
+def test_an_embedded_question_is_asked(before: Spoken, kind: str, data: st.DataObject, aside: list[str], asked: list[str],
+                                       after: Spoken, comma: bool) -> None:
+    """Whoever is told to settle it, or says they want to know, asks it, whatever else is said around."""
+    head = [*data.draw(REQUEST if kind == "request" else WONDERING), *aside]
+    question = ["czy", *asked]
+    if kind == "request":
+        before = [[word for word in clause if word != "nie"] for clause in before]
+    whole = [*before, *([head, question] if comma else [[*head, *question]]), *after]
+    (text,), reads = spelt(whole, data)
+    assert reads.asks(text)
+
+
+@given(st.booleans(), st.data(), some(ASIDE_TAGS), ASKED, st.booleans(), ANYWHERE)
+def test_what_undoes_an_embedded_question(request: bool, data: st.DataObject, aside: list[str], asked: list[str],
+                                          comma: bool, where: int) -> None:
+    """Each alone: "nie" before it, the question hung on a noun, a verb of anyone else beside the first person, no
+    first person at all, or a verb or a preposition in the question itself."""
+    head = [*data.draw(REQUEST if request else WONDERING), *aside]
+    at = where % (len(head) + 1)
+    broken = [[*head[:at], "nie", *head[at:]], [*head, data.draw(st.sampled_from(NOUN))]]
+    if not request:
+        broken.append([*head[:at], data.draw(st.sampled_from(OTHER_VERB)), *head[at:]])
+        broken.append([data.draw(st.sampled_from(OTHER_VERB)) if word in FIRST else word for word in head])
+        if any(word in INFINITIVE for word in head):
+            broken.append([word for word in head if word not in FIRST])  # nobody is said to want it
+    place = where % (len(asked) + 1)
+    about_else = [*asked[:place], data.draw(st.sampled_from([*OTHER_VERB, *FIRST, *OBLIQUE])), *asked[place:]]
+    for other, question in [*((other, asked) for other in broken), (head, about_else)]:
+        (text,), reads = spelt([other, ["czy", *question]] if comma else [[*other, "czy", *question]], data)
+        assert not reads.asks(text)

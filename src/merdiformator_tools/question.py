@@ -9,8 +9,8 @@ from dataclasses import dataclass
 import re
 import unicodedata
 
-from merdiformator_tools.dictionary import (ANSWER, COPULA, DATIVE, DIRECT, IMPERATIVE, LIGHT, PREDICATE, PREPOSITION,
-                                            VERB, VOCATIVE, Dictionary, edits, stripped)
+from merdiformator_tools.dictionary import (ADJECTIVE, ANSWER, COPULA, DATIVE, DIRECT, FIRST, IMPERATIVE, INFINITIVE,
+                                            LIGHT, PREDICATE, PREPOSITION, VERB, VOCATIVE, Dictionary, edits, stripped)
 
 QUESTION = "Jesteś upośledzony?"  # as our own hooks write it
 QUOTED = re.compile(r'"([^"\n]*)"|„([^”\n]*)”|„([^"\n]*)"|`([^`\n]*)`')
@@ -126,18 +126,33 @@ def own(clauses: Iterable[Clause]) -> bool:
 
 
 def told(clauses: tuple[Clause, ...]) -> bool:
-    """"powiedz mi czy ...": the clause after "czy" hangs on an imperative."""
+    """"powiedz mi czy ...", "ciekaw jestem, czy ...": the question is what a request or the author's
+    wondering is about. What follows it, in clauses of its own, does not matter."""
     for i, clause in enumerate(clauses):
         for j, item in enumerate(clause):
             if not isinstance(item, Word) or item.plain != "czy":
                 continue
-            before = words([*clauses[:i], clause[:j]])
             after = (clause[j + 1:], *clauses[i + 1:])
-            head = governor(before)
-            if (head is not None and head.has(IMPERATIVE) and not negated(before) and own(after)
-                    and any(pair(part) for part in after)):
+            asked = next((after[:k + 1] for k, part in enumerate(after) if pair(part)), ())
+            if own(asked) and (requested(words([*clauses[:i], clause[:j]])) or wondered([*clauses[:i], clause[:j]])):
                 return True
     return False
+
+
+def requested(before: list[Word]) -> bool:
+    """A clause after these words hangs on an imperative."""
+    head = governor(before)
+    return head is not None and head.has(IMPERATIVE) and not negated(before)
+
+
+def wondered(before: list[Clause]) -> bool:
+    """The last clause with words says, in the first person and the present, what the author is at, and
+    the next one hangs on its verb or adjective, not on a noun."""
+    last = next((here for clause in reversed(before) if (here := words([clause]))), [])
+    head = governor(last)
+    return (head is not None and head.has(FIRST | INFINITIVE | ADJECTIVE) and not negated(last)
+            and any(word.has(FIRST) for word in last)
+            and not any(word.has(VERB) and not word.has(FIRST | INFINITIVE) for word in last))
 
 
 def governor(before: list[Word]) -> Word | None:

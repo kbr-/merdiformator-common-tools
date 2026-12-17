@@ -12,12 +12,15 @@ NEUTRAL = {"już": ["już part"], "może": ["może part", "móc fin:sg:ter:imper
            "upośledzonego": ["upośledzony adj:sg:gen:m1.m2.m3.n:pos"],
            "nieupośledzony": ["upośledzić ppas:sg:nom.voc:m1.m2.m3:perf:neg"]}
 VERBS = {"zepsułeś": ["zepsuć praet:sg:m1.m2.m3:sec:perf"], "działa": ["działać fin:sg:ter:imperf"],
-         "jest": ["być fin:sg:ter:imperf"], "jestem": ["być fin:sg:pri:imperf"], "wiedzieć": ["wiedzieć inf:imperf"]}
+         "jest": ["być fin:sg:ter:imperf"], "jestem": ["być fin:sg:pri:imperf"], "wiedzieć": ["wiedzieć inf:imperf"],
+         "chcę": ["chcieć fin:sg:pri:imperf"], "pytam": ["pytać fin:sg:pri:imperf"], "wiem": ["wiedzieć fin:sg:pri:imperf"],
+         "sprawdziłem": ["sprawdzić praet:sg:m1.m2.m3:pri:perf"]}
 PREPOSITIONS = {"od": ["od prep:gen:nwok", "oda subst:pl:gen:f"], "na": ["na prep:acc", "na interj"]}
 NEGATION = {"nie": ["nie part", "nie conj"]}
 REQUESTS = {"powiedz": ["powiedzieć impt:sg:sec:perf"], "usuń": ["usunąć impt:sg:sec:perf"]}
 ANSWERS = {"odpowiedz": ["odpowiedzieć impt:sg:sec:perf"], "odpowiadaj": ["odpowiadać impt:sg:sec:imperf"]}
-OTHERS = {"ty": ["ty ppron12:sg:nom:m1.f:sec"], "wy": ["wy ppron12:pl:nom:m1.f:sec"], "by": ["by part"], "czy": ["czy part", "czy conj"],
+OTHERS = {"ty": ["ty ppron12:sg:nom:m1.f:sec"], "wy": ["wy ppron12:pl:nom:m1.f:sec"], "by": ["by part"],
+          "ciekaw": ["ciekaw adjc"], "ciekawa": ["ciekawy adj:sg:nom.voc:f:pos"], "czy": ["czy part", "czy conj"],
           "odpowiedź": ["odpowiedź subst:sg:nom.acc:f"], "pytanie": ["pytanie subst:sg:nom.acc.voc:n:ncol"],
           "popraw": ["poprawić impt:sg:sec:perf", "poprawa subst:pl:gen:f"],
           "pani": ["pani subst:sg:nom.gen.dat.loc.voc:f"]}

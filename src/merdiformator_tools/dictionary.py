@@ -27,8 +27,9 @@ CASES = {"nom", "gen", "dat", "acc", "inst", "loc", "voc"}
 
 # What is known of a form. Of several readings a form has the first two only if all have them, the
 # others if any has.
-READINGS = ("verb", "vocative", "imperative", "preposition", "light", "dative", "direct", "answer", "copula", "predicate")
-VERB, VOCATIVE, IMPERATIVE, PREPOSITION, LIGHT, DATIVE, DIRECT, ANSWER, COPULA, PREDICATE = (
+READINGS = ("verb", "vocative", "imperative", "preposition", "light", "dative", "direct", "answer", "copula", "predicate",
+            "first person", "infinitive", "adjective")
+VERB, VOCATIVE, IMPERATIVE, PREPOSITION, LIGHT, DATIVE, DIRECT, ANSWER, COPULA, PREDICATE, FIRST, INFINITIVE, ADJECTIVE = (
     1 << i for i in range(len(READINGS)))
 EVERY = VERB | VOCATIVE
 VERBS = {"fin", "bedzie", "praet", "cond", "impt", "imps", "inf", "winien"}
@@ -62,6 +63,9 @@ def reading(lemma: str, tag: str) -> int:
         COPULA: part == "fin" and lemma == "być" and "sec" in values,
         PREDICATE: lemma in IMPAIRED and part in ("adj", "ppas") and "neg" not in values
         and bool(cases & {"nom", "inst"}),
+        FIRST: part == "fin" and "pri" in values,
+        INFINITIVE: part == "inf",
+        ADJECTIVE: part in ("adj", "adjc"),
     }
     return sum(bit for bit, true in says.items() if true)
 
