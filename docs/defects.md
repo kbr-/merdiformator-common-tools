@@ -1947,3 +1947,6 @@ What went right, kept to be done again.
 - [D-0259] webm-avif-tooling; reasoning; open: A caption naming a person was put on the swapped clip
   and both files built before asking whether the name went with the face; the question came after
   the files.
+
+- [D-0260] webm-avif-tooling; reasoning; open: To settle whose face was in the photo, the session's
+  transcript was searched, unasked, where one question to the user would have done.
