@@ -2706,3 +2706,8 @@ What went right, kept to be done again.
   the agent went straight to using all 16 at normal priority (load of its own, 5 min of CPU in 38
   s), so that the machine of the user was of no use to them meanwhile; nothing was left free and
   nobody was asked.
+
+- [D-0422] merdiformator-common-tools; result; open: A false alarm of defects_guard.py: its check
+  after a call reads the log and the counters without the lock, so it read them in the middle of an
+  entry being added (420 entries, 419 counted) and told the agent to restore the files with git
+  checkout, which could have thrown the new entry away.
