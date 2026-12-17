@@ -2388,3 +2388,7 @@ What went right, kept to be done again.
   sources 'unless we have it already'; we had, and instead of saying so the session set out to
   download from another site and make a clip as a trial nobody ordered.
   Fixed: stopped by the user; answered from what is held
+
+- [D-0359] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: an
+  adverb between the request and "czy" ("powiedz szczerze czy ...") makes gov the adverb, so the
+  request is missed.
