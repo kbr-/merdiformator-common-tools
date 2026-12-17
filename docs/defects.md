@@ -3056,3 +3056,7 @@ What went right, kept to be done again.
 
 - [F-0143] fixes D-0484: In 8216140: entries with the markers are drawn often, and the version
   without the guard fails.
+
+- [D-0486] webm-avif-tooling; reasoning; fixed: A photo's background and clothes were remarked on in
+  a refusal; nobody had asked, and they say nothing of whose photo it is.
+  Fixed: withdrawn in the next reply; the answer never rested on it
