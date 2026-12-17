@@ -1908,3 +1908,6 @@ What went right, kept to be done again.
 
 - [F-0063] fixes D-0100: the person from behind is tracked to the shot's last frame; seen gone in
   the 02:28 build, every fourth head of the shot looked at
+
+- [F-0064] fixes D-0108: SAM 2 tracks the whole person from the most typical matte both ways; seen
+  gone in the 02:28 build, every fourth head of the shot looked at
