@@ -2941,3 +2941,8 @@ What went right, kept to be done again.
 - [F-0128] fixes D-0453: In 4fe90b1, with its property tests.
 
 - [F-0129] fixes D-0456: In 4fe90b1, with its property tests.
+
+- [D-0466] merdiformator-common-tools; result; open: Three broken versions pass the committed tests
+  (4fe90b1): "nie" in a plain sentence, an ending on a word that is not light, and prepositions
+  after the question named; the deciding examples are drawn too seldom. It was committed before that
+  run ended.
