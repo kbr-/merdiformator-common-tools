@@ -1799,3 +1799,9 @@ What went right, kept to be done again.
   frames, which the build an hour before had made and not kept. Made again though already held:
   Wan's whole shot from behind. Check: before a run, name the first stage the change reaches; what
   lies before it is taken from the last run, and a stage's output is kept when it is made.
+
+- [D-0243] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 16.12 21:54 (3.5 min). Changed: only the order two models are
+  loaded in; the 173 mattes had been made and not kept. Made again though already held: every matte.
+  Check: before a run, name the first stage the change reaches; what lies before it is taken from
+  the last run, and a stage's output is kept when it is made.
