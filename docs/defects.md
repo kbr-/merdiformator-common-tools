@@ -2654,3 +2654,6 @@ What went right, kept to be done again.
 - [D-0408] merdiformator-common-tools; result; open: A wrong command: the script that was to rewrite
   tests/test_question.py stopped at its own assertion, and the type check and the tests ran after it
   all the same, on the old file; its steps were not chained.
+
+- [D-0409] merdiformator-common-tools; result; open: Waiting for nothing: a loop polled the output
+  of a background test run whose end is announced anyway, and was itself moved to the background.
