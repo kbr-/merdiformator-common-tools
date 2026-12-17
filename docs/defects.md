@@ -2907,3 +2907,7 @@ What went right, kept to be done again.
   that the question stays between the author and the agent: "mozesz mi powiedziec czy ...", "mogłbys
   powiedziec czy ...", "chcialbym wiedziec czy ...", "zastanawia mnie czy ..." ask too; only a third
   party or the past takes it away.
+
+- [D-0462] merdiformator-common-tools; reasoning; open: A wrong invariant in docs/question.md: "nie"
+  undoes every opening, though "nie wiem czy ..." is how one asks; it undoes only what is asked of
+  the agent ("nie mow czy ...").
