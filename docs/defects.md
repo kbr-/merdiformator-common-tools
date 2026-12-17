@@ -2329,3 +2329,6 @@ What went right, kept to be done again.
   and the saving promised from fetching a part, 8.8 s down to 3, was counted on it.
   Fixed: measured: 4.3 MB in 0.28 s; about 5 s of the download is YouTube's wait before an address
   opens
+
+- [D-0343] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: the
+  copula as an ending ("czyś ty upośledzony?") is missed, as only the word "jesteś" counts.
