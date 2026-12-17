@@ -2428,3 +2428,7 @@ What went right, kept to be done again.
 - [D-0368] merdiformator-common-tools; result; open: A missing test case for question.py: an
   imperative that is a noun too ("popraw") before a quoted question; a version of ans that takes any
   imperative for a request to answer passes all tests.
+
+- [D-0369] merdiformator-common-tools; result; open: A missing test case for question.py: a noun
+  with an "s" after it ("kods"), which is not the copula; a version that takes the ending after any
+  known word passes all tests.
