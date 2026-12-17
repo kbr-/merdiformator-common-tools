@@ -2318,3 +2318,8 @@ What went right, kept to be done again.
 - [D-0340] merdiformator-common-tools; result; open: D-0334 holds two errors in one entry: the
   missing requests, and, as its last clause, that the user had to point at them. The second was not
   counted.
+
+- [D-0341] merdiformator-common-tools; reasoning; open: ans was added to docs/question.md and
+  committed without going through the other properties again: "Order" and "Foreign word, mark" are
+  false for a sentence where ans holds (the request to answer moved behind the question, or "nie"
+  put before it).
