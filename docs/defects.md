@@ -2734,3 +2734,7 @@ What went right, kept to be done again.
 - [F-0118] fixes D-0418: In f8bc722: the invariant of the subject, with its property tests.
 
 - [F-0119] fixes D-0420: In f8bc722: the invariant of the subject, with its property tests.
+
+- [D-0424] merdiformator-common-tools; reasoning; fixed: 'gh can upload an attachment only through
+  an issue or a comment' was told to the user as fact after looking at the help of five commands.
+  Fixed: disproved in gh's own source: the upload names a repository and nothing else
