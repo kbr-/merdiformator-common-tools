@@ -3218,3 +3218,6 @@ What went right, kept to be done again.
 - [D-0519] webm-avif-tooling; reasoning; open: That a plain build would make the swap once the file
   is moved was said as fact from a recipe read hours before; the photo had gone from that folder
   since, and whether the recipe still says the same was not looked at.
+
+- [D-0520] webm-avif-tooling; reasoning; open: 'The pane beside stands empty, as I left it' was told
+  to the user with the pane not looked at since the session in it was started.
