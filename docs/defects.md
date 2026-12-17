@@ -2641,3 +2641,8 @@ What went right, kept to be done again.
   "grammar cannot tell whom a subject denotes" the agent drew "so the agent must know its names".
   What follows is only that a rule on grammar cannot depend on it; a rule that does not ask for the
   subject at all was left out.
+
+- [D-0406] merdiformator-common-tools; reasoning; open: Mental gymnastics: the agent called "czy
+  kolega jest uposledzony" a false alarm and a price to pay, though in Polish one addresses the
+  person one talks to in the third person just so ("czy kolega ...", "czy pan ..."); it speaks for
+  the invariant, not against it.
