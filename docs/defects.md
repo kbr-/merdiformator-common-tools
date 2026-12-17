@@ -2405,3 +2405,7 @@ What went right, kept to be done again.
   went looking for segmentation models, GPUs and a second machine before looking at how the heads
   move.
   Fixed: stopped before anything was installed: one place per shot and plain pattern matching
+
+- [D-0363] merdiformator-common-tools; reasoning; open: The property "Foreign word, mark" in
+  docs/question.md is too wide: a verb put between a preposition and the predicate, or into a clause
+  whose pair rests on "ty", does change asks. Found when the row was to become a test.
