@@ -2285,3 +2285,7 @@ What went right, kept to be done again.
   of the question, as given to the user: it judged clauses one by one, so an order that names the
   question after a comma ("usun hooka od pytania, czy jestes uposledzony") still passes as the
   question. The list of its known errors did not have it.
+
+- [D-0333] merdiformator-common-tools; result; open: The licence page of the sjp.pl word list was
+  fetched through a filter that printed its style sheet and cut the text off before the licence, so
+  it had to be fetched again.
