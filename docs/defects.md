@@ -2208,3 +2208,7 @@ What went right, kept to be done again.
 - [D-0316] webm-avif-tooling; reasoning; open: Work went into a caption 13 ms, one frame, too long,
   which nobody ordered and no eye sees at play speed, while the order was the whole process in one
   command.
+
+- [D-0317] webm-avif-tooling; reasoning; fixed: D-0316 says of a caption one frame too long that 'no
+  eye sees' it, as fact; nobody tested it.
+  Fixed: what is held is a hypothesis: most people will not see it
