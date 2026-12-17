@@ -79,3 +79,5 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
   Niech kazdy dostanie nazwe."
 
 - [A-0033] "Napastnik" The user: "tak sie nazwal autocomplete"
+
+- [A-0034] "zapisz skład drużyny w dzienniczku" The user: "podpowiedz Napastnika"
