@@ -2193,3 +2193,6 @@ What went right, kept to be done again.
 - [D-0313] webm-avif-tooling; result; fixed: A check was joined as 'mypy; pytest', so a type error
   in the new caption sheet left exit 0, and the user was told only the tests were still running.
   Fixed: the checks are chained with &&, and their output is read
+
+- [F-0074] fixes D-0310: spikes 0.1 s apart are judged apart, and motion is told from a cut by what
+  is new in the frame; regression tests on the film's own scores and on a made film
