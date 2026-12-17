@@ -1995,3 +1995,8 @@ What went right, kept to be done again.
   evidence only raises the odds, which with an unknown prior does not make the claim more likely
   than not, and still let 'probably' stand.
   Fixed: withdrawn in the next reply: what is held is a suspicion, of unknown size
+
+- [D-0271] webm-avif-tooling; reasoning; fixed: The cost of a needless refusal was put as 'you lose
+  a meme', in the same sentence that said the user already has the file: the refusal cost them
+  nothing of the kind, and the comparison of costs the decision was rested on had a made-up side.
+  Fixed: withdrawn in the next reply
