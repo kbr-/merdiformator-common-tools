@@ -2608,3 +2608,8 @@ What went right, kept to be done again.
 - [D-0399] merdiformator-common-tools; result; open: merdiformator-idle called with made-up answers
   (tests=done, docs=done, diff=done) only to learn the id of a task, with another command behind it;
   three of the five were false or untrue at that moment.
+
+- [D-0400] merdiformator-common-tools; reasoning; open: Mental gymnastics: D-0398 calls the question
+  in the third person "a missing case", which makes the specification a table of cases to be filled
+  up. What is wrong is the invariant: pair rests on the grammatical person, where it should rest on
+  whom the subject denotes, whatever the words for it.
