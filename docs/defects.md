@@ -2275,3 +2275,8 @@ What went right, kept to be done again.
 - [D-0330] merdiformator-common-tools; reasoning; open: The proposal of a language model as judge
   was not seen as a defect by the agent: after the user threw it out, the agent only dropped it and
   went on, and the user had to order the entry.
+
+- [D-0331] webm-avif-tooling; reasoning; fixed: Asked how long the command takes now, the session
+  set out to run and download it all again, though every stage had been timed within the hour and
+  the answer is their sum: D-0318 again.
+  Fixed: stopped by the user; answered from the measurements held
