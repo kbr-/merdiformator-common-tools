@@ -2189,3 +2189,7 @@ What went right, kept to be done again.
 - [D-0312] webm-avif-tooling; result; fixed: The first fix of cliptool cuts listed 34 frames of mere
   motion for 3 cuts found; it was called fixed to the user before being run on longer footage.
   Fixed: frames with nothing new in them are left out, measured on two films
+
+- [D-0313] webm-avif-tooling; result; fixed: A check was joined as 'mypy; pytest', so a type error
+  in the new caption sheet left exit 0, and the user was told only the tests were still running.
+  Fixed: the checks are chained with &&, and their output is read
