@@ -2072,3 +2072,7 @@ What went right, kept to be done again.
 - [D-0286] merdiformator-common-tools; result; open: 88 commits of the log were left unpushed from
   00:04 on, against the standing order to push each at once: the session took it that merdiformator-
   defects pushes, and it only commits.
+
+- [D-0287] merdiformator-common-tools; result; fixed: The test of the refusal model's limit took a
+  guessed tolerance, at a count of rounds where lgamma's rounding error is of the order of one.
+  Fixed: m = 10^9 and a tolerance worked out beside it
