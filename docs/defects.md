@@ -2043,3 +2043,8 @@ What went right, kept to be done again.
   with no look at the time between the messages, and 'I draw no conclusions' after a sentence that
   drew one.
   Fixed: withdrawn in the next reply
+
+- [D-0281] webm-avif-tooling; reasoning; fixed: A missing file was announced in advance as an error
+  of the user's, to be counted in their journal, though not having a file to hand contradicts
+  nothing they said.
+  Fixed: withdrawn in the next reply
