@@ -2126,3 +2126,8 @@ What went right, kept to be done again.
   as a ground of the refusal; it had been just as lacking all the while the work was done, and had
   stopped nothing.
   Fixed: narrowed in the next reply to the one premise that changed
+
+- [D-0299] webm-avif-tooling; reasoning; fixed: 'I would have to address it' was said of a statement
+  the user might make: nothing would make the assistant do so, and a bare denial, as cheap to make
+  falsely as truly, would have settled little.
+  Fixed: withdrawn in the next reply
