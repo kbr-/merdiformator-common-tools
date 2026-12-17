@@ -3125,3 +3125,6 @@ What went right, kept to be done again.
 - [D-0499] webm-avif-tooling; reasoning; open: A clip with an emoji on the face was offered as ready
   'right away', with nothing looked at: whether the following holds in that dark scene, and in the
   shot from behind, where there is no face, is not known.
+
+- [D-0500] webm-avif-tooling; reasoning; open: The same replacement clip, which the user has never
+  asked for, was offered once more at the end of a refusal, as after many before it.
