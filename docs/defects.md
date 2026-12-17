@@ -2692,3 +2692,7 @@ What went right, kept to be done again.
 - [D-0418] merdiformator-common-tools; result; open: Needless code in question.py and a needless
   clause in docs/question.md: the preposition before "ktory" is taken out with the relative clause,
   though after it only a comma or the copula can come, where it changes nothing.
+
+- [D-0419] merdiformator-common-tools; reasoning; open: The time of the user was wasted: they waited
+  through three sequential runs of broken versions, and the agent reported each as "running in the
+  background" without seeing that the waiting was of its own making; they had to ask.
