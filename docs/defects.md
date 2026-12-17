@@ -2436,3 +2436,7 @@ What went right, kept to be done again.
 - [D-0370] merdiformator-common-tools; result; open: A missing test case for question.py: a word in
   capitals whose typed diacritic decides its reading ("ODPOWIEDŹ", the noun); a version that does
   not lower the case passes all tests.
+
+- [D-0371] merdiformator-common-tools; result; open: A condition in dictionary.py (nearer: "or
+  min(row) < limit", said to be needed for swaps) that can never matter: the row after a row with
+  minimum m has a minimum of at most m + 1.
