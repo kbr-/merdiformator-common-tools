@@ -2676,3 +2676,7 @@ What went right, kept to be done again.
 - [D-0414] merdiformator-common-tools; result; open: test_one_word_in_quotes_is_only_that_word is
   too weak: the predicate alone in quotes is drawn so seldom that a version which takes it for a
   mention passes.
+
+- [D-0415] merdiformator-common-tools; result; open: test_modifier is narrower than its property:
+  never a relative clause in commas before a predicate without a verb, so a version in which it does
+  not end at its comma passes.
