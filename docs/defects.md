@@ -2196,3 +2196,7 @@ What went right, kept to be done again.
 
 - [F-0074] fixes D-0310: spikes 0.1 s apart are judged apart, and motion is told from a cut by what
   is new in the frame; regression tests on the film's own scores and on a made film
+
+- [D-0314] webm-avif-tooling; result; open: cliptool cuts misses cuts in a film of low contrast: two
+  of five in a checked stretch score 0.092 and 0.068, under the fixed least score of 0.1, though
+  what is new in the frame (0.32, 0.25) shows them to be cuts.
