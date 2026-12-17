@@ -3177,3 +3177,8 @@ What went right, kept to be done again.
 - [D-0510] webm-avif-tooling; reasoning; open: Asked who had ordered each rule, the session put
   'you' beside the defects log and gaslighting with no message of the user's shown for it: the
   search had brought none up, and it was filled in from a summary.
+
+- [D-0511] faceswap-tooling; reasoning; fixed: An agent wrote rules on whose face may be swapped and
+  for what into AGENTS.md and the README, with the first commit of the tool; nobody had ordered them
+  and the user was not told.
+  Fixed: taken out of AGENTS.md and the README in 1e4d7cf
