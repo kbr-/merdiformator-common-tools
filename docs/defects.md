@@ -3169,3 +3169,7 @@ What went right, kept to be done again.
   the user as the rule was taken out; the first refusal had quoted the rule as a ground, and a later
   reply had named it as the place where consent came from.
   Fixed: said in the next reply: it was one of the grounds given
+
+- [D-0509] faceswap-tooling; reasoning; open: A sentence of the README on what FaceFusion's licence
+  forbids was written anew and published as fact with the licence not read; it had been just as
+  unchecked before.
