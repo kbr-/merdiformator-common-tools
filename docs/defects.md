@@ -3053,3 +3053,6 @@ What went right, kept to be done again.
 - [F-0141] fixes D-0480: In df7cb8d.
 
 - [F-0142] fixes D-0481: In df7cb8d.
+
+- [F-0143] fixes D-0484: In 8216140: entries with the markers are drawn often, and the version
+  without the guard fails.
