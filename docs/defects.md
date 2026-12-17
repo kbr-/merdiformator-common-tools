@@ -3361,3 +3361,5 @@ What went right, kept to be done again.
      6·10³⁸ razy więcej nadziei,
      warte 32 wpadki
   ```
+
+- [F-0151] fixes D-0543: In ad4ece6: an entry and its commit hold the text as given, with a property test.
