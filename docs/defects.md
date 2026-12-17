@@ -3307,3 +3307,8 @@ What went right, kept to be done again.
 - [D-0538] merdiformator-common-tools; result; open: The same failure as D-0477: the new tests of
   the prior import a name that only the new code has, so on the old code they stopped at the import
   and were not seen to fail for their own reason.
+
+- [D-0539] merdiformator-common-tools; result; open: With no data at all q is exactly 1 - p, a
+  decimal that ends, so two precisions never agree on its digits (0,663999... and 0,664000...) and
+  the answer fails with an ArithmeticError. Found by the property test of the file of the prior, for
+  0.336.
