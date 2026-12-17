@@ -2396,3 +2396,7 @@ What went right, kept to be done again.
 - [D-0360] merdiformator-common-tools; reasoning; open: docs/question.md lets the ending of "jestes"
   follow any word that is not a verb, so without diacritics an English plural ("tests", "kods")
   counts as the copula.
+
+- [D-0361] merdiformator-common-tools; result; open: merdiformator-setup was written to make the
+  dictionary index anew on every run (35 s), with a docstring that calls this a feature, instead of
+  keeping the one it has while the dictionary and the code that makes it are the same.
