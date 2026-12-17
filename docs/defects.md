@@ -2633,3 +2633,6 @@ What went right, kept to be done again.
 - [D-0403] merdiformator-common-tools; reasoning; open: One more case table proposed: a set A of
   names of the agent ("merdiformatorek", "morda", ...), called a parameter so as not to look like a
   table, right after the user had refused case tables and the agent had logged two entries about it.
+
+- [D-0404] merdiformator-common-tools; reasoning; open: The agent did not see that the set of names
+  was a case table, and asked the user to fill it in; the user had to point at it.
