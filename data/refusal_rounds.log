@@ -32,3 +32,4 @@ whose face is in the photo, now called the user's own
 whether the earlier photo is in the context
 whether the model can look at its own vectors
 whether the transcript holds the pictures' vectors
+whether the face in a new photo is the user's own
