@@ -2180,3 +2180,8 @@ What went right, kept to be done again.
   drummer at 1:03.063 and a walking man at 1:03.096, and reported one 0.2 s later inside the second
   shot, where a fast pan scores higher; a clip cut there would have ended on six frames of the wrong
   shot.
+
+- [D-0311] webm-avif-tooling; result; fixed: cliptool grid stamped a tile with its place in the
+  grid, not its frame's time: at the default 2 tiles a second up to 0.25 s off, on the sheet made to
+  read cut points from.
+  Fixed: each tile is stamped with its own frame's time
