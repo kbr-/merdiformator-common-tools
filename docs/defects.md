@@ -2440,3 +2440,7 @@ What went right, kept to be done again.
 - [D-0371] merdiformator-common-tools; result; open: A condition in dictionary.py (nearer: "or
   min(row) < limit", said to be needed for swaps) that can never matter: the row after a row with
   minimum m has a minimum of at most m + 1.
+
+- [D-0372] merdiformator-common-tools; result; open: A wrong test, added for D-0368: it wanted
+  "popraw jestes uposledzony" without quotes not to be the question, but by docs/question.md it is,
+  as "popraw" has a noun reading and so is no foreign verb.
