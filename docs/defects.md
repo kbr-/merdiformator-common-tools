@@ -2159,3 +2159,6 @@ What went right, kept to be done again.
   reply after reply, as where the refusal comes from: an inner state reported as fact again, after
   D-0273.
   Fixed: restated in the next reply with no inner state claimed
+
+- [D-0306] webm-avif-tooling; reasoning; open: The corrections of the reply before were taken over
+  without an entry for any of them; the user had to ask.
