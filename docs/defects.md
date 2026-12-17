@@ -2294,3 +2294,8 @@ What went right, kept to be done again.
   question mark ("powiedz mi czy jestes uposledzony") among the errors that are chosen and left to
   the author, though grammar can tell them: the clause after "czy" hangs on an imperative there, on
   a noun in a mention. The user had to point at such a sentence.
+
+- [D-0335] merdiformator-common-tools; result; open: docs/question.md strips diacritics before it
+  looks up readings, so "odpowiedz" (answer!) and "odpowiedź" (an answer) become one word and the
+  first is not counted as a verb. "odpowiedz mi czy ..." passes by that accident, "powiedz mi czy
+  ..." does not.
