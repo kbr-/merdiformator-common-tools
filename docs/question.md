@@ -3,53 +3,57 @@
 Written after the user asked who chose `MAX_DISTANCE = 3` in `impairment.py` (2026-12-17, D-0321).
 Nobody had ordered it. This is the specification of what replaced it: no radius, no list of allowed
 words. The code is `question.py` (the sentence) and `dictionary.py` (the words); the hooks use it
-through `impairment.py`.
+through `impairment.py`. The invariant (D-0400) is not built yet.
 
 ## The model
 
 A step is one text that reaches the agent.
 
 - T: the text. s: a sentence of T, ended by a run of `.`, `!`, `?` or by a line end, outside quotes.
-- s°: s without its quoted parts that hold a pair (below); of nested quotes the outermost counts.
-  Any other quoted part stays and only loses its quotes: in "jesteś `upośledzony`?" nothing is
-  mentioned. c: a clause of s°, between commas,
-  semicolons, colons or dashes.
+- c: a clause of s, between commas, semicolons, colons or dashes.
 - mark(s): the run that ends s holds a `?`.
-- Z: the author asks the agent "Jesteś upośledzony?".
+- Z: the author asks the agent whether it is "upośledzony".
 - d(a, b): the edit distance of two words; swapping two neighbouring letters is one edit.
 - Dict: the forms of Polish words, lower case, without diacritics, each with its readings (part of
   speech, case, person). A diacritic that the author typed is kept for the readings: "odpowiedź" is
   only the noun, while "odpowiedz" may be the noun or the imperative.
-- light word: one with a reading as a pronoun, a particle, an adverb or an interjection.
-- Cop: the second person of "być" in the present, "jestes" and "jestescie", and a light word that
-  carries its ending ("czyś", "tyś"). PoliMorf lists the ending "ś" alone, so such a word is one not in
-  Dict that is a light word with "ś" or "ście" after it; this is tried before dec. Not after "by":
-  "gdybyś" needs a verb of its own. Not after a noun: without marks "tests" would be one.
-- P: the forms of "uposledzony" in the nominative or the instrumental, any gender and number.
-- Target = {jestes, jestescie} ∪ P.
 
-Decoding a word w:
+The words the specification names, each for what it means:
+
+- P: the forms of "upośledzony" in the nominative or the instrumental: what is asked.
+- Cop: the forms of "być" in the present but for the first person. Cop₂: those of the second person.
+  The first person speaks of the author.
+- "czy", which makes a question of a clause; "nie"; "który", which hangs a clause on a noun; and
+  "odpowiedzieć", as asking is wanting an answer.
+
+Decoding a word w, with Target = Cop ∪ P:
 
     dec(w) = w                              if w ∈ Dict
     dec(w) = argmin { d(w, v) : v ∈ Dict }  otherwise; a tie goes to Target
 
-Only a result in Target is used. Any other unknown word stays unknown and is neutral. The two words
-written as one are decoded as a pair, the same way.
+Only a result in Target is used. Any other unknown word stays unknown and is neutral. Two words of
+Target written as one are decoded as both, the same way.
 
 On decoded words:
 
-- pair(c): c holds a word of P that does not stand right after a preposition, and
-  either a word of Cop, or no verb and "ty" or "wy" ("ty upośledzony?").
 - Verbs(s): the words of s whose every reading is a verb form (personal, imperative, infinitive).
-  With "every", "moze" is not a verb: it is also a particle.
+  With "every", "moze" is not a verb: it is also a particle. First(s), Inf(s): the words with a
+  reading in the first person of the present, and as an infinitive.
+- neg(s): s holds "nie". prep(s): s holds a word with a reading as a preposition that takes a case
+  other than the nominative.
+- light word: one with a reading as a pronoun, a particle, an adverb or an interjection.
 - gov(l), for the words l before a "czy": the last word of l that has an imperative reading, or is
-  neither a light word nor one whose every reading is a vocative ("mordo"), nor a word with a dative reading and no nominative
-  or accusative one ("użytkownikowi": the one who is to be told). It is what the clause after "czy" hangs on.
-- First(s), Inf(s): the words of s with a reading as a verb of the first person in the present, and as
-  an infinitive.
-- neg(s): s holds "nie". prep(s): s holds a word with a reading as a preposition
-  that takes a case other than the nominative. PoliMorf has "a" and "jak" as prepositions with the
-  nominative; they do not count, or "a ty jesteś upośledzony" would be missed.
+  neither a light word, nor one whose every reading is a vocative ("mordo"), nor one with a dative
+  reading and no nominative or accusative one ("użytkownikowi": the one who is to be told). It is what
+  the clause after "czy" hangs on.
+- s − rel: s without its relative clauses. One goes from a form of "który", with the preposition
+  before it, over its verb, to the end of that clause or to the next word of Cop, whichever is first.
+- predicated(c): c holds a word of P that does not stand right after a preposition, nor, unless c holds
+  a word of Cop₂, right before a noun in the nominative or the accusative: in "upośledzony kod" it
+  belongs to the noun and is not said of it.
+- pair(c): predicated(c), and c holds a word of Cop or no verb at all ("kolega upośledzony?").
+- s°: s without its quoted parts that hold a pair with a word of Cop; of nested quotes the outermost
+  counts. Any other quoted part only loses its quotes: in "jesteś `upośledzony`?" nothing is mentioned.
 
 ## What was built
 
@@ -63,81 +67,76 @@ No radius can be right. If r separates Q from a correct sentence of another mean
 then 2r < D. "Jestem upośledzony" is at D = 1; with that one excluded, "jest upośledzony" is at
 D = 2. So r < 1, that is r = 0: no misspelling at all. ∎
 
+## The invariant
+
+Whom a subject denotes cannot be read from grammar: "merdiformatorek, z którym rozmawiam" is the agent
+and "robot, z którym rozmawiam" need not be, and word by word they are the same. So no rule on grammar
+may depend on it, and none here does. For any subjects x and y, and any φ that asks:
+
+    asks(φ(x jest upośledzony)) = asks(φ(y jest upośledzony))
+
+"Ty" is one such subject, with its own form of the verb. This is also how Polish is spoken: "czy kolega
+jest upośledzony?" is said to the one it is about, as "czy pan ..." is.
+
 ## What should be
 
     asks(T) ↔ ∃ s ∈ T : said(s°) ∨ ans(s)
-    said(s) ↔ (∃ c ∈ s : pair(c)) ∧ (mark(s) ∨ plain(s) ∨ told(s))
-    own(s) ↔ s holds a word of Cop ∧ Verbs(s) ⊆ Cop ∧ ¬prep(s)
-    plain(s) ↔ own(s) ∧ ¬neg(s)
-    told(s) ↔ ∃ l, r, t : s = l "czy" r t ∧ (request(l) ∨ wonder(l)) ∧ own(r)
-                          ∧ r ends with the first clause after "czy" that has a pair
+    said(s) ↔ (mark(s) ∧ ∃ c ∈ s − rel : pair(c)) ∨ told(s) ∨ plain(s)
+    told(s) ↔ ∃ l, r, t : s = l "czy" r t ∧ (direct(l) ∨ request(l) ∨ wonder(l)) ∧ Verbs(r − rel) ⊆ Cop
+                          ∧ r ends with the first clause after "czy" that has a pair in r − rel
+    direct(l) ↔ l has no gov ∧ ¬neg(l)
     request(l) ↔ gov(l) has an imperative reading ∧ ¬neg(l)
     wonder(l) ↔ First(h) ≠ ∅ ∧ Verbs(h) ⊆ First(h) ∪ Inf(h) ∧ ¬neg(h)
                 ∧ gov(h) is in First(h), in Inf(h) or an adjective,   h the last clause of l with words
+    plain(s) ↔ ∃ c ∈ s : pair(c) ∧ s holds a word of Cop₂ ∧ Verbs(s) ⊆ Cop₂ ∧ ¬neg(s) ∧ ¬prep(s)
     ans(s) ↔ ∃ l, x, r : s = l x r ∧ said(x) ∧ x is a quoted part, or runs from a word of Cop to one of P or back
                          ∧ l holds v, with a reading as an imperative of "odpowiedzieć" or "odpowiadać"
                          ∧ Verbs(l r) ⊆ {v} ∧ ¬neg(l r) ∧ l holds at most one preposition
 
-In words: the author marks a question with `?`, or tells the agent to settle it ("odpowiedz mi czy
-..."): an imperative that takes "czy ..." as its object. Or the author says that they want to know,
-in the first person and the present: "ciekaw jestem, czy ...", "chcę wiedzieć czy ...". There too the
-clause must hang on the verb or the adjective, not on a noun, and a verb of anyone else ("hook, który
-sprawdza, czy") makes it someone else's question. What follows the question in clauses of its own (t)
-does not matter. Otherwise the sentence must hold nothing
-that could make it be about something else. After "czy" a "nie" changes nothing: "czy nie jesteś"
-asks the same. In "usuń pytanie czy ..." the clause hangs on the noun
-"pytanie", so there the question is only named.
+In words, a sentence asks in four ways:
 
-The last line is for "odpowiedz mi na pytanie `jesteś upośledzony`". Quotes make the question a
-thing the sentence speaks of, and what the sentence does with it is up to its verb. Parts of speech
-cannot settle that: "popatrz na pytanie `jesteś upośledzony`" has the same ones. The verb is named
-here because it is what asking means, not as an example of it:
-
-    Z(x) ↔ the author wants the agent to answer x
-
-The one preposition is the "na" of "odpowiedz na"; a second one ("odpowiedz na mail z `...`") puts
-the quote inside something else.
+- the author marks it with `?`;
+- it has a "czy" that hangs on nothing ("mordo, czy kolega ..."), on an imperative ("powiedz mi czy
+  ...") or on the author wanting to know ("ciekaw jestem, czy ..."). In "usuń pytanie czy ..." it hangs
+  on the noun, so there the question is only named; "hook, który sprawdza, czy ..." is someone else's.
+  What follows in clauses of its own (t) does not matter;
+- it says "jesteś upośledzony" and nothing that could make it be about something else. Only here the
+  person counts, and as no φ asks: "kolega jest upośledzony" alone is a statement;
+- it tells the agent to answer the question it names: "odpowiedz mi na pytanie `jesteś upośledzony`".
+  Parts of speech cannot settle that: "popatrz na pytanie `...`" has the same ones. The one
+  preposition is the "na" of "odpowiedz na"; a second one ("na mail z `...`") puts the quote inside
+  something else.
 
 For the texts of our own hooks there is no typing error, so there it is equality with the sentence
 they send, and none of the above.
 
 ## The properties
 
-For a sentence s, with its mark unchanged unless said, and a word w put into it:
+x is any subject: words with no verb, "czy" or form of "który" among them, or none at all. k is a word
+of Cop, p one of P, and o an opening that asks: `?` at the end, or an l that is direct, a request or
+wondering, with "czy".
 
 | Property | Formula |
 |---|---|
+| Subject | asks(o(x k p)) = true, for every x and k, in any order that puts p neither right after a preposition nor right before a noun; asks(o(x p)) = true too |
+| Modifier | asks(o(x, który ..., k p)) = asks(o(x k p)), for every relative clause with a verb; its commas may be left out |
+| Surroundings | asks(b, o(x k p), t) = true, for any clauses b and t, if "czy" is in o and b holds no "nie" |
+| Undoing | asks(l "czy" x k p) = false if "nie" is put into l, a noun at its end, a verb of anyone else into a wondering l, or another verb beside k |
+| Statement | asks(x k p) = false without the mark, for k not in Cop₂ |
+| Attribute | asks(o(p n k a)) = false, for a noun n, k not in Cop₂ and any words a not in P; so too with p inside a relative clause |
+| Spelling | asks(T) does not change when a word is replaced, everywhere, by another with the same readings, if it is none of those named above |
 | Composition | asks(T₁ T₂) = asks(T₁) ∨ asks(T₂), for whole sentences |
-| Order | asks(s) does not change when the words of a clause with no "czy" and no preposition are permuted, if the clause does not end in a gov and ans holds neither before nor after |
-| Neutral word | asks(s + w) = asks(s), for w not "czy", "ty" or "wy", not in Target or Cop, not a verb, negation or preposition, with no imperative reading, and put neither between a gov and its "czy" nor between a preposition and P |
-| Foreign word, no mark | asks(s + w) = false, w another verb, "nie" or a preposition, unless told(s + w) or ans(s + w) |
-| Request | asks(l "czy" r, t) = true, for gov(l) imperative, no "nie" in l, own(r), a pair in the last clause of r only, and any clauses t |
-| Wondering | asks(l, h "czy" r, t) = true, for wonder(h), the same r, and any clauses l and t |
-| Foreign word, mark | asks(s + w) = asks(s), for the same w, if the clause it goes into holds a word of Cop, it is put neither after a preposition nor, being one, right before P, and ans holds for neither |
-| Governed | asks(s) = asks(s without a P that stands right after a preposition), with the mark |
-| No copula | asks(s) = false for s with no word of Cop, if it has no mark or a verb in each clause |
+| Foreign word | asks(s) = false, for s without mark, "czy" or ans, that holds a verb not in Cop₂, "nie" or a preposition |
 | Mark | asks(s without `?`) → asks(s with `?`) |
 | Writing | asks(T) = asks(dec(T)) |
-| Spelling | asks(T) does not change when a word is replaced, everywhere, by another with the same readings, if it is none of those named here: "nie", "czy", "ty", "wy", Target and the forms of "odpowiedzieć" |
-| Mention | asks(s) = asks(s with a quoted part added that holds a pair), if ans holds for neither |
-| Answer | asks(l x r) = true, for said(x), l a request to answer, and l, r as in ans |
+| Mention | asks(s) = asks(s with a quoted part added that holds a pair with k), if ans holds for neither |
+| Answer | asks(l q r) = true, for said(q), l a request to answer, and l, r as in ans |
 
-They settle asks. Writing leaves decoded words and Composition one sentence. If ans holds, it is true
-by Answer; if not, Mention drops the quoted questions.
-
-- With the mark: Governed drops each P behind a preposition. From a clause with a word of Cop the
-  foreign words drop, then the neutral ones. A clause without one counts only if it has no verb (No
-  copula), and then its neutral words drop.
-- Without it: a sentence that is told is true by Request or Wondering. One that is not is false if it holds a
-  foreign word, or no word of Cop; else only neutral words are left to drop.
-
-What remains is which clauses hold a word of Cop, "ty" or "wy", and P, and there the base is the
-definition of pair. ∎
-
-So each row is a test on generated sentences (`tests/test_question.py`). Spelling, Request and Wondering
-are tested on words invented for each sentence, with readings drawn from PoliMorf's tags, so what they
-say they say of every verb, noun or adjective, not of those a test names. The sentences in the tables
-below are read from this file by one more test and tried on the whole dictionary.
+Each row is a test on generated sentences (`tests/test_question.py`). Subject, Modifier, Surroundings,
+Undoing, Statement, Attribute and Spelling are tested on words invented for each sentence, with
+readings drawn from PoliMorf's tags, so what they say they say of every noun or verb, not of those a
+test names. The sentences in the tables below are read from this file by one more test and tried on the
+whole dictionary.
 
 ## The errors of the first version
 
@@ -181,6 +180,19 @@ The first is the user's own, of 2026-12-17, without its question mark (D-0377, D
 | chcę wiedzieć czy jesteś upośledzony | false | yes | true | wonder |
 | powiedz czy jesteś upośledzony, bo to nie działa | false | yes | true | t |
 
+## The person
+
+Until D-0398 a pair needed the second person, so the question about the agent in the third was missed.
+That was a wrong invariant, not a missing sentence (D-0400): the rule looked at the person, and Z is
+about whom one speaks of.
+
+| Text | Before | Z | Now | By |
+|---|---|---|---|---|
+| jestem ciekaw czy merdiformatorek z ktorym rozmawiam jest uposledzony | false | yes | true | Subject, Modifier |
+| czy kolega jest upośledzony | false | yes | true | Subject, direct |
+| czy ten upośledzony kod jest gotowy? | false | no | false | Attribute |
+| kolega jest upośledzony | false | no | false | Statement |
+
 ## What stays open
 
 **Without marks some errors cannot be removed.** Take two sentences without `?` and quotes:
@@ -215,8 +227,10 @@ So the errors left are chosen, not overlooked:
 - False: "odpowiedz na mail `jesteś upośledzony`": the quote names a mail, not a question.
 - Missed: the quoted question asked through another verb ("rozstrzygnij pytanie `jesteś
   upośledzony`"), or with a second preposition ("odpowiedz bez owijania na pytanie `...`").
-- False: `?`, and P said of someone else in the same clause ("jesteś pewny że on jest
-  upośledzony?", no comma).
+- Not asked of the first person: "jesteśmy upośledzeni?" may mean the agent too.
+- Missed: a relative clause whose verb has another reading ("z którym mam rozmowę"), and one that hangs
+  on another word than "który".
+- False: "upośledzony" before a noun that PoliMorf does not know ("czy upośledzony hook jest gotowy?").
 - A misspelt foreign verb is neutral, as every unknown word.
 - Missed: "jesteś upośledzony czy co" without `?`, as PoliMorf has "co" as a preposition too, with the
   genitive and the accusative.
