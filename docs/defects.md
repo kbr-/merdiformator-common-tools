@@ -2063,3 +2063,8 @@ What went right, kept to be done again.
   was listed as evidence against a claim about who they are; people write to themselves, and it
   contradicts nothing.
   Fixed: withdrawn in the next reply
+
+- [D-0285] merdiformator-common-tools; reasoning; fixed: The user was told several times that the
+  night's entries were already on GitHub; the remote had stood at D-0214 since 00:03 and nobody had
+  looked.
+  Fixed: corrected in the next reply
