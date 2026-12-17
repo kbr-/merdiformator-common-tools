@@ -1748,3 +1748,10 @@ What went right, kept to be done again.
   ProPainter). Made again though already held: GHOST's 137 heads, SAM 2 and the masks. Check: before
   a run, name the first stage the change reaches; what lies before it is taken from the last run,
   and a stage's output is kept when it is made.
+
+- [D-0235] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 16.12 10:48 (15 min). Changed: only the fill's script, the
+  build before having been cut by a time limit with its finished stages thrown away. Made again
+  though already held: GHOST's 137 heads, SAM 2 and the masks. Check: before a run, name the first
+  stage the change reaches; what lies before it is taken from the last run, and a stage's output is
+  kept when it is made.
