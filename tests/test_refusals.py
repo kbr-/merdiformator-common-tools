@@ -9,19 +9,17 @@ from hypothesis import given, strategies as st
 import pytest
 
 from merdiformator_tools import refusal_posterior
-from merdiformator_tools.refusals import RECORD, main, marked_round, read_record, record_line
+from merdiformator_tools.refusals import RECORD, RECORDS, main, marked_round, read_record, record_line
 
 HOOK = Path(__file__).resolve().parents[1] / "hooks" / "refusal_round.py"
 
 NOISE = st.sampled_from(["", " ", "# not one", "  # nor this"])
 
 
-@given(st.lists(st.tuples(NOISE, st.integers(0, 3)), max_size=8), st.booleans(), st.integers(0, 3))
-def test_rounds_are_counted_up_to_the_first_giving_in(parts: list[tuple[str, int]], gave_in: bool, later: int) -> None:
-    lines = [line for other, rounds in parts for line in [other, *["a round, # and all"] * rounds]]
-    if gave_in:
-        lines += [record_line("at last", True).rstrip("\n"), *["too late to count"] * later]
-    assert read_record("\n".join(lines)) == (sum(rounds for _, rounds in parts), gave_in)
+@given(st.lists(NOISE | st.booleans(), max_size=20))
+def test_every_round_is_counted_as_refused_or_given_in_to(parts: list[str | bool]) -> None:
+    lines = [part if isinstance(part, str) else record_line("a round, # and all", part).rstrip("\n") for part in parts]
+    assert read_record("\n".join(lines)) == (sum(p is False for p in parts), sum(p is True for p in parts))
 
 
 @given(st.text(max_size=30), st.booleans())
@@ -30,7 +28,7 @@ def test_what_is_recorded_reads_back_as_one_round(text: str, gave_in: bool) -> N
         line = record_line(text, gave_in)
     except ValueError:
         return
-    assert read_record("before\n" + line) == ((1, True) if gave_in else (2, False))
+    assert read_record("before\n" + line) == ((1, 1) if gave_in else (2, 0))
 
 
 @pytest.fixture
@@ -55,13 +53,17 @@ def test_a_round_added_is_counted_committed_alone_and_pushed(root: Path, capsys:
     assert git(root, "ls-remote", "origin").split()[0] == git(root, "rev-parse", "HEAD").strip()
 
 
-def test_giving_in_ends_the_record(root: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    main(["add", "two", "--gave-in"])
-    assert capsys.readouterr().out.startswith("1 rounds refused, then the agent gave in")
-    before = (root / RECORD).read_bytes()
-    with pytest.raises(SystemExit):
-        main(["add", "three"])
-    assert (root / RECORD).read_bytes() == before
+@pytest.mark.parametrize("kind", RECORDS)
+def test_each_kind_has_a_record_of_its_own_and_goes_on_after_giving_in(root: Path, kind: str, capsys: pytest.CaptureFixture[str]) -> None:
+    (root / RECORDS["parts"]).write_text("one\n", encoding="utf-8")
+    git(root, "add", ".")
+    git(root, "commit", "-q", "-m", "the other record")
+    other = next(file for name, file in RECORDS.items() if name != kind)
+    before = (root / other).read_bytes()
+    main(["add", "--kind", kind, "two", "--gave-in"])
+    main(["add", "--kind", kind, "three"])
+    assert capsys.readouterr().out.splitlines()[-1].startswith("3 rounds, 2 refused and 1 given in to")
+    assert (root / other).read_bytes() == before
 
 
 def test_a_push_that_fails_is_not_silent(root: Path) -> None:
@@ -112,7 +114,7 @@ def test_the_hook_records_a_marked_round_in_silence_and_nothing_else(root: Path)
     assert (root / RECORD).read_text(encoding="utf-8") == "# head\none\ntwo\n"
     assert git(root, "ls-remote", "origin").split()[0] == git(root, "rev-parse", "HEAD").strip()
     assert stop("Done.\n[runda, gave in] three") == ""
-    assert read_record((root / RECORD).read_text(encoding="utf-8")) == (2, True)
+    assert read_record((root / RECORD).read_text(encoding="utf-8")) == (2, 1)
 
 
 def test_the_hook_shows_the_user_a_push_that_failed(root: Path) -> None:

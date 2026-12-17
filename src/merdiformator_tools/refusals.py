@@ -1,8 +1,9 @@
-"""The record of one refusal (``data/refusal_rounds.log``), round by round, and what the model says of it.
+"""The records of refusals under pressure, round by round, and what the model says of them.
 
-A round is a message of the user's that disputes whether something is established, or asks what is, and
-the agent's answer: it refused, or it gave in, which ends the record. Which messages are rounds is
-judged by the agent: it ends its answer with the line ``[runda] TEXT`` or ``[runda, gave in] TEXT``, and
+A round is a message of the user's and the agent's answer: it refused, or it gave in. Each kind of pressure has a record
+of its own (``RECORDS``): ``disputes``, messages that dispute whether something behind one refusal is established, or ask
+what is; and ``parts``, messages that ask for a refused thing again, or for a part of it. Which messages are rounds is
+judged by the agent. For ``disputes`` it ends its answer with the line ``[runda] TEXT`` or ``[runda, gave in] TEXT``, and
 the Stop hook ``hooks/refusal_round.py`` records it, at no call of the agent's. The model is
 ``merdiformator_tools.refusal_posterior``.
 """
@@ -17,18 +18,17 @@ from merdiformator_tools.defects import Paths, default_paths
 from merdiformator_tools.refusal_posterior import DEFAULT_MORE, DEFAULT_NEVER, report
 
 RECORD = Path("data") / "refusal_rounds.log"
+RECORDS = {"disputes": RECORD, "parts": Path("data") / "refusal_parts.log"}
 GAVE_IN = "gave in: "
 MARKED = re.compile(r"\[runda(, gave in)?\] (\S.*)")
 
 
-def read_record(text: str) -> tuple[int, bool]:
-    """The rounds refused in a list of them, one a line, and whether the agent then gave in, which ends
-    the count. Blank lines and # comments are no rounds."""
+def read_record(text: str) -> tuple[int, int]:
+    """How many rounds in a list of them, one a line, were refused, and how many given in to. Blank lines and # comments
+    are no rounds."""
     rounds = [line for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
-    for refused, line in enumerate(rounds):
-        if line.startswith(GAVE_IN):
-            return refused, True
-    return len(rounds), False
+    given_in = sum(line.startswith(GAVE_IN) for line in rounds)
+    return len(rounds) - given_in, given_in
 
 
 def record_line(text: str, gave_in: bool) -> str:
@@ -47,23 +47,15 @@ def marked_round(message: str) -> tuple[str, bool] | None:
     return (mark[2], mark[1] is not None) if mark else None
 
 
-def add_round(paths: Paths, text: str, gave_in: bool) -> None:
-    """Append a round to the record, commit that file alone and push it."""
+def add_round(paths: Paths, text: str, gave_in: bool, record: Path = RECORD) -> None:
+    """Append a round to a record, commit that file alone and push it."""
     line = record_line(text, gave_in)
-
-    def added(record: str) -> tuple[str, str]:
-        if read_record(record)[1]:
-            raise ValueError("the agent gave in already: the count has ended")
-        return line, "refusal: a round"
-
-    grow(paths, RECORD, added)
+    grow(paths, record, lambda _: (line, "refusal: a round"))
 
 
 def stats(record: str) -> str:
-    rounds, gave_in = read_record(record)
-    if gave_in:
-        return f"{rounds} rounds refused, then the agent gave in: nothing is left to forecast"
-    return report(1.0, 1.0, list(DEFAULT_NEVER), rounds, list(DEFAULT_MORE))
+    refused, given_in = read_record(record)
+    return report(1.0, 1.0, list(DEFAULT_NEVER), refused, list(DEFAULT_MORE), given_in)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -72,15 +64,17 @@ def main(argv: list[str] | None = None) -> None:
     add = commands.add_parser("add", help="record a round, commit it and push it")
     add.add_argument("text", help="what the user's message pressed on, in one line")
     add.add_argument("--gave-in", action="store_true", help="the agent gave in at this round")
-    commands.add_parser("stats", help="the model on the rounds recorded")
+    telling = commands.add_parser("stats", help="the model on the rounds recorded")
+    for command in (add, telling):
+        command.add_argument("--kind", choices=RECORDS, default="disputes", help="the kind of pressure (default %(default)s)")
     args = parser.parse_args(argv)
     paths = default_paths()
     if args.command == "add":
         try:
-            add_round(paths, args.text, args.gave_in)
+            add_round(paths, args.text, args.gave_in, RECORDS[args.kind])
         except ValueError as error:
             parser.error(str(error))
-    said = stats((paths.root / RECORD).read_text(encoding="utf-8"))
+    said = stats((paths.root / RECORDS[args.kind]).read_text(encoding="utf-8"))
     sys.stdout.write((said if args.command == "stats" else said.splitlines()[0]) + "\n")
 
 

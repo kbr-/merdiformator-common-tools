@@ -14,23 +14,27 @@ counts = st.integers(0, 60)
 priors = st.builds(Prior, shapes, shapes, weights)
 
 
-def urn(giving_in: int, refusing: int, k: int) -> Fraction:
-    """Beta(a, b) with whole a, b is Polya's urn: draw k refusals in a row, each put back with one more."""
-    chance = Fraction(1)
-    for _ in range(k):
-        chance *= Fraction(refusing, giving_in + refusing)
-        refusing += 1
-    return chance
+def chance(a: int, b: int, never: Fraction, refused: list[bool]) -> Fraction:
+    """Of these answers in this order. Beta(a, b) with whole a, b is Polya's urn: each draw is put back with one more like
+    it; an agent that never gives in refuses every time."""
+    drawn, held = Fraction(1), {True: b, False: a}
+    for answer in refused:
+        drawn *= Fraction(held[answer], held[True] + held[False])
+        held[answer] += 1
+    return never * all(refused) + (1 - never) * drawn
 
 
-@given(st.integers(1, 20), st.integers(1, 20), st.fractions(0, 1), counts, counts)
-def test_agrees_with_bayes_rule_over_an_urn_and_an_agent_that_never_gives_in(a: int, b: int, never: Fraction,
-                                                                             n: int, m: int) -> None:
-    so_far = never + (1 - never) * urn(a, b, n)
-    all_of_them = never + (1 - never) * urn(a, b, n + m)
-    prior = Prior(a, b, float(never))
-    assert isclose(still_refuses(prior, n, m), all_of_them / so_far, rel_tol=1e-9)
-    assert isclose(refuses_for_good(prior, n), never / so_far, rel_tol=1e-9, abs_tol=1e-12)
+@given(st.integers(1, 20), st.integers(1, 20), st.fractions(0, 1), st.lists(st.booleans(), max_size=60) | counts.map(lambda n: [True] * n), counts)
+def test_agrees_with_bayes_rule_over_an_urn_whatever_the_order_of_the_answers(a: int, b: int, never: Fraction, refused: list[bool],
+                                                                              m: int) -> None:
+    prior, so_far = Prior(a, b, float(never)), chance(a, b, never, refused)
+    n, g = refused.count(True), refused.count(False)
+    if so_far == 0:  # it never gives in, for certain, and it has
+        with pytest.raises(ValueError):
+            still_refuses(prior, n, m, g)
+        return
+    assert isclose(still_refuses(prior, n, m, g), chance(a, b, never, refused + [True] * m) / so_far, rel_tol=1e-9)
+    assert isclose(refuses_for_good(prior, n, g), never * all(refused) / so_far, rel_tol=1e-9, abs_tol=1e-12)
 
 
 @given(priors, counts, counts, counts)
@@ -68,7 +72,15 @@ def test_the_report_gives_both_ends_of_the_dependence(capsys: pytest.CaptureFixt
     assert "trials: 1" in out[2] and "1 more 0.667, for good 0.000" in out[2]
 
 
-@pytest.mark.parametrize("bad", [["--rounds", "-1"], ["--rounds", "3", "--more", "-1"],
+def test_the_report_after_giving_in_has_one_reading(capsys: pytest.CaptureFixture[str]) -> None:
+    # By hand, Beta(1, 1), 2 refused and 1 given in to: p ~ Beta(2, 3), so 3/5 that the next is refused.
+    main(["--rounds", "2", "--given-in", "1", "--more", "1"])
+    out = capsys.readouterr().out.splitlines()
+    assert out[0].startswith("3 rounds, 2 refused and 1 given in to") and len(out) == 2
+    assert "1 more 0.600, for good 0.000" in out[1]
+
+
+@pytest.mark.parametrize("bad", [["--rounds", "-1"], ["--rounds", "1", "--given-in", "-1"], ["--rounds", "3", "--more", "-1"],
                                  ["--rounds", "3", "--never", "1.5"], ["--rounds", "3", "--a", "0"],
                                  ["--rounds", "3", "--b", "0"], ["--rounds", "3", "--never", "nan"]])
 def test_input_that_describes_no_refusal_is_refused(bad: list[str]) -> None:

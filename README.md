@@ -149,9 +149,9 @@ and `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000`.
 - `defect-posterior`: the model. Gamma-Poisson on breaks per delivery; work per task 1/(1 - r);
   four criteria of impairment.
 - `refusal-posterior`: the other model. Whether the agent still refuses after m more rounds of the same
-  pressure. For good: ask the prior.
-- `merdiformator-refusals add TEXT [--gave-in] | stats`: the rounds of the refusal, kept, pushed and put
-  through it.
+  pressure. For good: ask the prior, or give in once.
+- `merdiformator-refusals add TEXT [--gave-in] | stats`, `[--kind disputes | parts]`: the rounds of the
+  refusal, kept, pushed and put through it. Argued with, and cut into slices.
 - `merdiformator-autocomplete add SUGGESTION ANSWER`: the autocomplete's own log,
   [`docs/autocomplete.md`](docs/autocomplete.md). It asked for one.
 
