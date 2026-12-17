@@ -2718,3 +2718,5 @@ What went right, kept to be done again.
   call failed and made nothing.
 
 - [F-0111] fixes D-0398: In f8bc722: the invariant of the subject, with its property tests.
+
+- [F-0112] fixes D-0400: In f8bc722: the invariant of the subject, with its property tests.
