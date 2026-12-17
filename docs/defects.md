@@ -1858,3 +1858,8 @@ What went right, kept to be done again.
 
 - [F-0058] fixes D-0251: the frames are joined without -shortest; a test with a shorter sound fails
   on the old command
+
+- [D-0252] webm-avif-tooling; result; open: cliptool build --on copies back every stage's frames of
+  every cached swap, where its docstring promises the review sheets: the filter *.review/*** takes
+  the work folder too. 7.3 GB on the local disk, and the finished build hung for over 5 minutes on
+  the copy. Check: what a build brings back is listed with its size.
