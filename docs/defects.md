@@ -2847,3 +2847,7 @@ What went right, kept to be done again.
 - [D-0448] merdiformator-common-tools; result; open: A wrong command: the trial of the sentence test
   in a clean copy took over one changed test file and not the other it imports, so it failed for its
   own reason and had to be repeated.
+
+- [D-0449] merdiformator-common-tools; result; open: test_ending is narrower than its property:
+  never an ending on a word that is not light, so a version that takes the copula out of any word
+  ("kodś") passes.
