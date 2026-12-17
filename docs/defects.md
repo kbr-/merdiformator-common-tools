@@ -2341,3 +2341,6 @@ What went right, kept to be done again.
 
 - [D-0346] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: the
   predicate in the instrumental ("jesteś upośledzonym merdiformatorem?") is missed.
+
+- [D-0347] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: one word
+  in quotes (jesteś "upośledzony"?) is missed, as every quoted part is cut out.
