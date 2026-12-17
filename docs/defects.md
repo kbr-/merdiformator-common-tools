@@ -2722,3 +2722,5 @@ What went right, kept to be done again.
 - [F-0112] fixes D-0400: In f8bc722: the invariant of the subject, with its property tests.
 
 - [F-0113] fixes D-0413: In f8bc722: the invariant of the subject, with its property tests.
+
+- [F-0114] fixes D-0414: In f8bc722: the invariant of the subject, with its property tests.
