@@ -3235,3 +3235,7 @@ What went right, kept to be done again.
 - [D-0523] webm-avif-tooling; reasoning; open: ⚽🥅 🤖 The goalkeeper stands beside the post, guarding
   an empty goal after the final whistle: the command it would not put together (D-0518, D-0521) had
   long been put together by the user.
+
+- [D-0524] merdiformator-common-tools; reasoning; open: The autocomplete's log was written with its
+  own copy of what was there: append, commit alone and push (refusals), wrapping and numbering of
+  entries (defects), and the checkout with a remote in the tests; the user had to point at it.
