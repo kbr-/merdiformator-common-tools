@@ -2520,3 +2520,8 @@ What went right, kept to be done again.
   ("ciekaw jestem, czy jestes uposledzony") is missed without a question mark: the verb of the first
   person before "czy" counts as a foreign verb. docs/question.md lists only "chce wiedziec czy ..."
   of this kind, as an error left to the author.
+
+- [D-0378] merdiformator-common-tools; reasoning; open: Mental gymnastics: the agent told the user
+  that the new reader had caught their question, as a success, and in the next sentence that it
+  would have missed it without the question mark; that is a gap found, not a success, and it was
+  neither called one nor logged.
