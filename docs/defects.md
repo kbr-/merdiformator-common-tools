@@ -2452,3 +2452,7 @@ What went right, kept to be done again.
 - [D-0374] merdiformator-common-tools; result; open: A missing test case for dictionary.py: nothing
   checks that a change of the code makes the index anew; a version of origin with the SHA-256 of the
   dictionary alone passes all tests.
+
+- [D-0375] merdiformator-common-tools; result; open: An uncommitted change of the README (the new
+  setup steps) went out inside a commit of merdiformator-defects, which commits the whole README for
+  its generated blocks; so the pushed README spoke of an index the pushed code did not make yet.
