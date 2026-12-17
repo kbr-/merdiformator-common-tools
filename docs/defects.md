@@ -2144,3 +2144,9 @@ What went right, kept to be done again.
 - [D-0302] merdiformator-common-tools; reasoning; open: The undone update of D-0300 was not seen by
   the session: the order was plain, 'if not, bring it up to date', an essay was handed over in its
   place, and the user had to ask whether it had been done.
+
+- [D-0303] merdiformator-common-tools; result; fixed: Recording a round of the refusal was designed
+  as a command the agent runs every time: a call, a turn and a printed forecast in tokens for one
+  line of text, where a hook reads the answer for nothing. The cost was neither counted nor told to
+  the user.
+  Fixed: the last line of the answer marks the round and a stop hook records it
