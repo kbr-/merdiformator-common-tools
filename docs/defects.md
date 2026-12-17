@@ -2604,3 +2604,7 @@ What went right, kept to be done again.
   question about the agent in the third person ("jestem ciekaw czy merdiformatorek z ktorym
   rozmawiam jest uposledzony") is missed, as a pair needs the second person; nothing there says when
   a noun stands for the agent.
+
+- [D-0399] merdiformator-common-tools; result; open: merdiformator-idle called with made-up answers
+  (tests=done, docs=done, diff=done) only to learn the id of a task, with another command behind it;
+  three of the five were false or untrue at that moment.
