@@ -5,6 +5,8 @@ can know: spelt at random, with readings drawn from PoliMorf's tags. What a prop
 says of every word with such readings. The rest use the words of ``words.py``.
 """
 
+from functools import reduce
+from operator import or_
 from pathlib import Path
 import re
 import tempfile
@@ -12,10 +14,9 @@ import tempfile
 from hypothesis import given, strategies as st
 import pytest
 
-from merdiformator_tools.dictionary import (COPULA as SECOND_PERSON, PREDICATE as PRED, THIRD as THIRD_PERSON, VERB, build,
-                                            edits, load, stripped)
+from merdiformator_tools.dictionary import build, edits, load, stripped
 from merdiformator_tools.impairment import INDEX, MARK, asks, reader
-from merdiformator_tools.question import QUESTION, Reader
+from merdiformator_tools.question import NOT_KNOWN, QUESTION, Reader
 from words import ANSWERS, COPULA, LINES, NEGATION, NOT_ANSWERS, PREDICATE, PREPOSITIONS, RELATIVE, THIRD, VERBS, WORDS
 
 Clauses = list[list[str]]
@@ -39,7 +40,8 @@ OTHER = ["conj", "comp", "prep:nom", "num:pl:nom:m1:rec", "pcon:imperf", "pred"]
 QUIET = [*ADJECTIVE, *ASIDE, *OTHER, *(f"{noun}|{other}" for noun in NAMING for other in ("part", "conj", "adv:pos"))]
 NOT_VERBS = [*NOUN, *QUIET]
 TAGS = [*NOT_VERBS, *ANY_VERB, *OBLIQUE]
-FIXED = [*COPULA, *THIRD, *PREDICATE, *RELATIVE, "nie", "czy", *ANSWERS, *NOT_ANSWERS, "jestem"]  # these are themselves
+UNKNOWN = "bghkbghkbghk"  # in no dictionary, and near no word of the question
+FIXED = [UNKNOWN, *COPULA, *THIRD, *PREDICATE, *RELATIVE, "nie", "czy", *ANSWERS, *NOT_ANSWERS, "jestem"]  # these are themselves
 
 
 def spelt(clauses: Clauses, data: st.DataObject, texts: int = 1, twins: str = "") -> tuple[list[str], Reader]:
@@ -82,20 +84,33 @@ SUBJECT = some([*NOT_VERBS, *OBLIQUE], 3)
 SECOND, OTHERS = sorted(COPULA), sorted(THIRD)
 BE, P = st.sampled_from(SECOND + OTHERS), st.sampled_from(sorted(PREDICATE))
 WHICH = st.sampled_from(sorted(RELATIVE))
-REQUEST = st.tuples(some([*NOT_VERBS, *OTHER_VERB, *OBLIQUE]), st.sampled_from(IMPERATIVE), some([*NOUN, *ASIDE], 1)).map(
-    lambda t: [*t[0], "|".join([t[1], *t[2]])])  # a word that may be an imperative is taken for one
-# A wondering that is nobody else's: no verb of another person, and "czy" on a verb or an adjective.
-WONDERING = st.tuples(some([*NOT_VERBS, *OBLIQUE, *FIRST, *INFINITIVE], 3), st.sampled_from([*FIRST, *INFINITIVE, *ADJECTIVE])).map(
-    lambda t: [*t[0], t[1]])
-OPENINGS = {"direct": st.just([]), "request": REQUEST, "wondering": WONDERING}
+OURS = [*FIRST, *INFINITIVE, *IMPERATIVE, "cond:sg:m1.m2.m3:pri:imperf", "fin:sg:sec:imperf", "cond:sg:f:sec:perf", "bedzie:pl:pri:imperf"]
+NOT_PAST = ["fin:sg:ter:imperf", "cond:sg:n:ter:perf", "bedzie:sg:ter:imperf"]  # of a third party
+PAST = ["praet:sg:m1.m2.m3:pri:perf", "praet:pl:m1:ter:imperf", "praet:sg:f:sec:perf", "imps:perf"]
+TO_ME = ["ppron12:sg:acc:m1.f:pri:akc", "ppron12:pl:dat:m1.f:pri"]
+MAYBE = st.sampled_from(["", *(f"|{noun}" for noun in NOUN)])  # a word that may be a noun too is a verb all the same
+
+
+@st.composite
+def between(draw: st.DrawFn) -> list[str]:
+    """Words that keep a question between the author and the agent, "czy" to hang on a verb or an adjective."""
+    verbs = OURS + (NOT_PAST if (me := draw(some(TO_ME, 1))) else [])
+    inner = [word + (draw(MAYBE) if word in verbs else "") for word in draw(some([*NOT_VERBS, *OBLIQUE, *verbs], 3))]
+    last = draw(st.sampled_from(verbs)) + draw(MAYBE) if draw(st.booleans()) else draw(st.sampled_from(ADJECTIVE))
+    return draw(st.sampled_from([[*me, *inner, last], [*inner, last, *me]]))
+
+
+OPENINGS = {"direct": st.just([]), "between": between()}
 WITH_CZY = st.sampled_from(sorted(OPENINGS))
-HOW = st.sampled_from(["mark", *sorted(OPENINGS)])
+HOW = st.sampled_from(["mark", "or", *sorted(OPENINGS)])
 
 
 def opened(how: str, question: Clauses, data: st.DataObject) -> tuple[Clauses, str]:
     """The question with an opening that asks it, and the end of the sentence."""
     if how == "mark":
         return question, "?"
+    if how == "or":
+        return [*question[:-1], [*question[-1], "czy", data.draw(st.sampled_from([*NOT_VERBS, *OTHER_VERB]))]], "."
     opening = [*data.draw(OPENINGS[how]), *data.draw(some(ASIDE))]
     if data.draw(st.booleans()):
         return [opening, ["czy", *question[0]], *question[1:]], "."
@@ -153,7 +168,7 @@ def test_modifier(how: str, x: list[str], preposition: list[str], which: str, in
 def test_surroundings(how: str, question: list[str], before: Clauses, after: Clauses, data: st.DataObject) -> None:
     """What is said beside the question, in clauses of its own, does not matter."""
     whole, end = opened(how, [question], data)
-    before = [] if how == "direct" else [[word for word in clause if word != "nie"] for clause in before]
+    before = [] if how == "direct" else before
     assert asked([*before, *whole, *after], end, data)
 
 
@@ -163,15 +178,74 @@ def test_undoing(how: str, data: st.DataObject, where: int, comma: bool) -> None
     question = data.draw(whether(st.sampled_from(OTHERS)))
     head = [*data.draw(OPENINGS[how]), *data.draw(some(ASIDE))]
     at = where % (len(head) + 1)
-    broken = [[*head[:at], "nie", *head[at:]], [*head, data.draw(st.sampled_from(NOUN))]]
-    if how == "wondering":
-        broken.append([*head[:at], data.draw(st.sampled_from(OTHER_VERB)), *head[at:]])
-        if set(head) & set(FIRST):  # the same said of another person or time
-            broken.append([data.draw(st.sampled_from(OTHER_VERB)) if word in FIRST else word for word in head])
-    place = where % (len(question) + 1)
-    of_else = [*question[:place], data.draw(st.sampled_from([*OTHER_VERB, *FIRST, "jestem"])), *question[place:]]
+    alone = [word for word in head if word not in TO_ME]  # what a third party says to the author is let through
+    place = min(at, len(alone))
+    broken = [[*head, data.draw(st.sampled_from(NOUN))], [*head[:at], data.draw(st.sampled_from(PAST)), *head[at:]],
+              [*alone[:place], data.draw(st.sampled_from(NOT_PAST)) + data.draw(MAYBE), *alone[place:]],
+              [*head[:at], "nie", *head[at:], data.draw(st.sampled_from(IMPERATIVE))]]
+    spot = where % (len(question) + 1)
+    of_else = [*question[:spot], data.draw(st.sampled_from([*OTHER_VERB, *FIRST, "jestem"])), *question[spot:]]
     for other, words in [*((other, question) for other in broken), (head, of_else)]:
         assert not asked([other, ["czy", *words]] if comma else [[*other, "czy", *words]], ".", data)
+
+
+@given(some([*NOT_VERBS, *OBLIQUE]), some(INFINITIVE, 1), st.sampled_from(FIRST), some(ASIDE), whether(), st.data())
+def test_not_knowing_is_asking(x: list[str], more: list[str], verb: str, aside: list[str], question: list[str],
+                               data: st.DataObject) -> None:
+    """"nie wiem czy ...": "nie" takes nothing away from the author's own wondering."""
+    assert asked([[*x, "nie", verb, *more, *aside, "czy", *question]], ".", data)
+
+
+@given(SUBJECT, BE, some(QUIET), P, st.lists(ANY_WORD.filter(lambda word: word != "czy"), max_size=4), st.booleans(),
+       ANYWHERE, st.data())
+def test_alternative(x: list[str], k: str, aside: list[str], p: str, t: list[str], comma: bool, where: int,
+                     data: st.DataObject) -> None:
+    """"kolega jest upośledzony czy tylko udaje": a question with its other answer."""
+    first = [*x, k, *aside, p]
+
+    def both(words: list[str]) -> Clauses:
+        return [words, ["czy", *t]] if comma else [[*words, "czy", *t]]
+    assert asked(both(first), ".", data)
+    if not set(t) & {*COPULA, *THIRD, *PREDICATE, *ANSWERS}:  # nothing in it asks or answers on its own
+        at = where % (len(first) + 1)
+        foreign = data.draw(st.sampled_from([*ANY_VERB, "nie", *(f"{verb}|{NOUN[0]}" for verb in ANY_VERB)]))
+        assert not asked(both([*first[:at], foreign, *first[at:]]), ".", data)
+
+
+BESIDE = some([*NOT_VERBS, *OBLIQUE, *OURS], 4)
+
+
+@given(BESIDE, some(QUIET), st.sampled_from(SECOND), some(QUIET), P, BESIDE, st.booleans(), ANYWHERE, st.data())
+def test_plain(b: list[str], x: list[str], k: str, aside: list[str], p: str, t: list[str], early: bool, where: int,
+               data: st.DataObject) -> None:
+    """What stays between the two, in clauses of its own, leaves a plain question plain."""
+    question = [*x, k, *aside, p]
+    assert asked([b, question, t], ".", data)
+    beside = b if early else t
+    at = where % (len(beside) + 1)
+    for foreign in ([data.draw(st.sampled_from([*PAST, *NOT_PAST])) + data.draw(MAYBE)], ["nie", data.draw(st.sampled_from(IMPERATIVE))]):
+        broken = [*beside[:at], *foreign, *beside[at:]]
+        assert not asked([broken, question, t] if early else [b, question, broken], ".", data)
+
+
+@given(some(QUIET), st.sampled_from(OTHERS), some(QUIET), st.sampled_from(ADJECTIVE), st.sampled_from(NOUN), ANYWHERE, whether(st.sampled_from(OTHERS)),
+       st.data())
+def test_it_is_interesting_whether(x: list[str], be: str, aside: list[str], adjective: str, noun: str, where: int,
+                                   question: list[str], data: st.DataObject) -> None:
+    """"to jest ciekawe czy ..." names no third party; "hook jest ciekawy czy ..." does, known or not."""
+    said = [*x, be, *aside, adjective]
+    at = where % len(said)
+    assert asked([[*said, "czy", *question]], ".", data)
+    for party in (noun, UNKNOWN):
+        assert not asked([[*said[:at], party, *said[at:], "czy", *question]], ".", data)
+
+
+@given(some(QUIET), some(QUIET), st.sampled_from(ANY_VERB), st.sampled_from(NOUN), st.sampled_from(["part", "adv:pos", "interj"]), st.data())
+def test_a_word_that_may_be_a_verb(a: list[str], b: list[str], verb: str, noun: str, light: str, data: st.DataObject) -> None:
+    """It is taken for one, unless it may be a light word: "hook pyta", but "może jesteś"."""
+    for foreign in (f"{verb}|{noun}", "nie", data.draw(st.sampled_from(OBLIQUE))):
+        assert not asked([[*a, foreign, *b, "jesteś", "upośledzony"]], ".", data)
+    assert asked([[*a, f"{verb}|{light}", *b, "jesteś", "upośledzony"]], ".", data)
 
 
 @given(whether(st.sampled_from(OTHERS)) | VERBLESS, st.data())
@@ -199,11 +273,12 @@ BARE = st.tuples(BE, some(QUIET), P, st.booleans()).map(lambda t: [t[2], *t[1], 
 
 
 @given(st.sampled_from(sorted(ANSWERS)), some(NOT_VERBS), some(NOT_VERBS), some(OBLIQUE, 1), some(NOT_VERBS), some([*NOT_VERBS, *OBLIQUE]),
-       st.booleans(), st.sampled_from([*QUOTES, ""]), ANYWHERE, st.data())
+       st.booleans(), st.sampled_from([*QUOTES, ""]), st.booleans(), st.data())
 def test_answer(v: str, a: list[str], b: list[str], on: list[str], c: list[str], after: list[str], first: bool, marks: str,
-                where: int, data: st.DataObject) -> None:
+                many: bool, data: st.DataObject) -> None:
     """The question named is asked when the agent is to answer it, in any mood and order, and only then."""
     question = data.draw(whether() if marks else BARE)
+    after = [*after, *(["prep:gen", "prep:loc:nwok"] if many else [])]  # what follows both may hold any number
 
     def asks_with(verb: str, more: list[str]) -> bool:
         beside = [*a, verb, *b, *more, *on, *c] if first else [*on, *a, *more, *b, verb]
@@ -213,14 +288,14 @@ def test_answer(v: str, a: list[str], b: list[str], on: list[str], c: list[str],
         return reads.asks(f"{one} {named}, {tail}." if first else f"{named} -- {one} {tail}.")
 
     assert asks_with(v, [])
+    if not marks and not first and set(question) & set(SECOND):
+        return  # in a clause of its own it is plainly asked, whatever becomes of the answer
     assert not asks_with(v, ["nie"]) and not asks_with(v, [data.draw(st.sampled_from(ANY_VERB))])
     assert not asks_with(v, ["prep:gen", "prep:acc"])
     assert not asks_with(data.draw(st.sampled_from(sorted(NOT_ANSWERS))), [])
-    if marks:  # unquoted, after a word that may be a noun, it is simply said
-        assert not asks_with(f"{data.draw(st.sampled_from(IMPERATIVE))}|{data.draw(st.sampled_from(NOUN))}", [])
+    assert not asks_with(f"{data.draw(st.sampled_from(IMPERATIVE))}|{data.draw(st.sampled_from(NOUN))}", [])
 
 
-UNKNOWN = "bghkbghkbghk"  # in no dictionary, and near no word of the question
 ENDING = {"jesteś": ["ś", "s", "eś"], "jesteście": ["ście", "scie", "eście"]}
 
 
@@ -265,7 +340,7 @@ def test_no_ending(s: Clauses, where: int, host: str, be: str, end: str, data: s
         return reads.asks(sentence.replace("HERE", word) + end)
     assert asks_with(light + ending) == asks_with(noun)  # its own word, a noun
     assert asks_with(f"{other}e{ending}") == asks_with(UNKNOWN)
-    assert not reads.asks(f"{light}em upośledzony.")
+    assert not reads.asks(f"{light}em upośledzony.") and not reads.asks(f"{other}e{ending} upośledzony.")
 
 
 def write(clauses: Clauses, mark: bool) -> str:
@@ -294,7 +369,7 @@ def test_composition(a: Clauses, a_mark: bool, b: Clauses, b_mark: bool, space: 
 
 @given(sentences(["czy"], ANSWERS), ANYWHERE, st.sampled_from(sorted([*VERBS, *THIRD, *NEGATION, *PREPOSITIONS])))
 def test_a_foreign_word(s: Clauses, where: int, word: str) -> None:
-    assert not asks(write(put(s, where, word), False))
+    assert not asks(write(put([sum(s, [])], where, word), False))
 
 
 @given(sentences())
@@ -337,9 +412,8 @@ def misspelt(form: str) -> st.SearchStrategy[str]:
     return step(form) | step(form).flatmap(lambda once: step(once) if once else st.just(form))
 
 
-BEING = {**{form: SECOND_PERSON for form in COPULA}, **{form: VERB | THIRD_PERSON for form in THIRD}}
-TARGETS = {**{stripped(k): says for k, says in BEING.items()}, **{stripped(p): PRED for p in PREDICATE},
-           **{stripped(k + p): says | PRED for k, says in BEING.items() for p in PREDICATE}}
+TARGETS = {stripped(word): [word] for word in (*COPULA, *THIRD, *PREDICATE)} | {
+    stripped(k + p): [k, p] for k in (*COPULA, *THIRD) for p in PREDICATE}
 
 
 @given(st.sampled_from(sorted(TARGETS)).flatmap(misspelt) | st.text("jesteśupolędzny", min_size=1, max_size=9))
@@ -351,9 +425,10 @@ def test_writing(typed: str) -> None:
     if word in map(stripped, WORDS) or not word:
         return
     nearest = min(edits(target, word) for target in TARGETS)
-    wanted = {says for target, says in TARGETS.items() if edits(target, word) == nearest}
+    known = {form: words.dictionary.lookup(form) or 0 for form in WORDS}
+    wanted = [reduce(or_, (known[form] for form in forms)) for target, forms in TARGETS.items() if edits(target, word) == nearest]
     if any(edits(stripped(form), word) < nearest for form in WORDS):
-        wanted = {0}
+        wanted = [NOT_KNOWN]
     assert words.decoded(typed) in wanted
 
 
@@ -361,7 +436,8 @@ def test_an_answer_is_not_the_question() -> None:
     assert asks(QUESTION) and not asks(f"{MARK} {QUESTION}")
 
 
-@given(st.text(st.characters(exclude_characters="\"„”`.!?…", exclude_categories=["Cs"]), max_size=30), st.sampled_from(QUOTES))
+@given(st.text(st.characters(exclude_characters="\"„”`.!?…", exclude_categories=["Cs"]), max_size=30).filter(
+    lambda text: MARK not in text), st.sampled_from(QUOTES))
 def test_our_hooks_are_read_letter_by_letter(text: str, marks: str) -> None:
     assert asks(f"{text}. {QUESTION} {text}", by_a_hook=True)
     assert not asks(f"{text}. {marks[0]}{QUESTION}{marks[1]} {text}", by_a_hook=True)

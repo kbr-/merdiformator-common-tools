@@ -10,12 +10,13 @@ import re
 import unicodedata
 
 from merdiformator_tools.dictionary import (ADJECTIVE, ANSWER, COPULA, DATIVE, DIRECT, FIRST, IMPERATIVE, INFINITIVE,
-                                            LIGHT, NOUN, PREDICATE, PREPOSITION, RELATIVE, THIRD, VERB, VOCATIVE,
-                                            Dictionary, edits, stripped)
+                                            LIGHT, MAYBE_VERB, ME, NOUN, OURS, PREDICATE, PREPOSITION, RELATIVE, THIRD,
+                                            THIRD_PARTY, VERB, VOCATIVE, Dictionary, edits, stripped)
 
 QUESTION = "Jesteś upośledzony?"  # as our own hooks write it
 QUOTED = re.compile(r'"([^"\n]*)"|„([^”\n]*)”|„([^"\n]*)"|`([^`\n]*)`')
 SENTENCE = re.compile(r"([^.!?…\n]*)([.!?…]+|\n|$)")
+NOT_KNOWN = 1 << 31  # what a word says that the dictionary does not know, beside ``READINGS``
 HOLE = "\0"  # stands in a text for a quoted part; a NUL of the author's own is dropped
 TOKEN = re.compile(r"\0|[,;:–—]|\s-+(?=\s)|[^\W\d_]+")  # a quoted part, an end of a clause, a word
 
@@ -23,7 +24,7 @@ TOKEN = re.compile(r"\0|[,;:–—]|\s-+(?=\s)|[^\W\d_]+")  # a quoted part, an 
 @dataclass(frozen=True)
 class Word:
     plain: str
-    says: int  # the bits of ``dictionary.READINGS``; 0 for an unknown word, which is neutral
+    says: int  # the bits of ``dictionary.READINGS``; ``NOT_KNOWN`` for an unknown word, which is neutral
 
     def has(self, bits: int) -> bool:
         return bool(self.says & bits)
@@ -50,9 +51,10 @@ class Reader:
 
     def __init__(self, dictionary: Dictionary) -> None:
         self.dictionary = dictionary
-        being = [(form, COPULA) for form in dictionary.copula] + [(form, VERB | THIRD) for form in dictionary.third]
-        self.targets = (being + [(form, PREDICATE) for form in dictionary.predicate]
-                        + [(form + p, says | PREDICATE) for form, says in being for p in dictionary.predicate])
+        says = {form: dictionary.lookup(form) or 0 for form in (*dictionary.copula, *dictionary.third, *dictionary.predicate)}
+        being = [*dictionary.copula, *dictionary.third]
+        self.targets = [*says.items(), *((k + p, says[k] | says[p]) for k in being for p in dictionary.predicate)]
+        self.copula = says[dictionary.copula[0]] if dictionary.copula else 0
         self.known: dict[str, Word] = {}
 
     def word(self, typed: str) -> Word:
@@ -67,7 +69,7 @@ class Reader:
                 host = typed[:-len(ending)]
                 if (stripped(typed).endswith(ending) and not stripped(host).endswith("by")
                         and (self.dictionary.lookup(host) or 0) & LIGHT):
-                    return [self.word(host), Word(ending, COPULA)]
+                    return [self.word(host), Word(ending, self.copula)]
         return [self.word(typed)]
 
     def decoded(self, typed: str) -> int:
@@ -76,7 +78,7 @@ class Reader:
             return says
         word = stripped(typed)
         distance, target = min((edits(form, word), says) for form, says in self.targets)
-        return 0 if self.dictionary.nearer(word, distance) else target
+        return NOT_KNOWN if self.dictionary.nearer(word, distance) else target
 
     def sentences(self, text: str) -> tuple[Sentence, ...]:
         quotes: list[str] = []
@@ -141,6 +143,11 @@ def negated(here: Iterable[Word]) -> bool:
     return any(word.plain == "nie" for word in here)
 
 
+def maybe_verbs(here: Iterable[Word]) -> list[Word]:
+    """The words that may be a verb: "pyta" is a noun too, and is taken for one; "może" is a particle."""
+    return [word for word in here if word.has(MAYBE_VERB | COPULA | THIRD) and not word.has(LIGHT)]
+
+
 def without_relatives(clauses: Iterable[Clause]) -> tuple[Clause, ...]:
     """The clauses without what "który ..." says of a noun: from it, over its verb,
     to the end of that clause or to the next "jest"."""
@@ -163,14 +170,44 @@ def without_relatives(clauses: Iterable[Clause]) -> tuple[Clause, ...]:
 
 
 def plain(clauses: tuple[Clause, ...]) -> bool:
-    """"jesteś upośledzony", and nothing that could make it be about something else."""
-    here = words(clauses)
-    return (any(pair(clause) for clause in clauses) and has_any(here, COPULA) and not has_any(here, PREPOSITION)
-            and not negated(here) and not any(word.has(VERB) and not word.has(COPULA) for word in here))
+    """"jesteś upośledzony", with nothing in its clause that could make it be about something else, and
+    nothing in the others that makes it someone else's."""
+    def alone(here: list[Word]) -> bool:
+        return (has_any(here, COPULA) and not has_any(here, PREPOSITION) and not negated(here)
+                and all(word.has(COPULA) for word in maybe_verbs(here)))
+
+    if any(word.plain == "czy" for word in words(clauses)):  # what it hangs on decides, unless there is nothing
+        return any(pair(clause) for clause in clauses) and alone(words(clauses))
+    return any(pair(clause) and alone(words([clause])) and all(
+        stays(words([other])) for k, other in enumerate(clauses) if k != i) for i, clause in enumerate(clauses))
+
+
+def stays(here: list[Word]) -> bool:
+    """A clause with no third party and no past in it ("możesz powiedzieć", "zastanawia mnie", "to jest
+    ciekawe"). "Nie" is for what the author does not know, not for what is asked of the agent."""
+    verbs, head = maybe_verbs(here), governor(here)
+    to_me = has_any(here, ME)
+    of_nobody = head is not None and head.has(ADJECTIVE) and not any(
+        word.has(NOUN | NOT_KNOWN) and not passed_over(word) for word in here)
+    if not all(word.has(OURS) or to_me and word.has(THIRD_PARTY) or of_nobody and word.has(THIRD) for word in verbs):
+        return False
+    return not negated(here) or has_any(verbs, FIRST) and all(word.has(FIRST | INFINITIVE) for word in verbs)
+
+
+def alternative(clauses: tuple[Clause, ...]) -> bool:
+    """"kolega jest upośledzony czy nie": the question comes first, and "czy" with its other answer after it."""
+    for i, clause in enumerate(clauses):
+        for j, item in enumerate(clause):
+            if isinstance(item, Word) and item.plain == "czy":
+                before = [part for part in without_relatives([*clauses[:i], clause[:j]]) if part]
+                here = words(before)
+                return (bool(before) and pair(before[-1]) and not negated(here)
+                        and all(word.has(COPULA | THIRD) for word in maybe_verbs(here)))
+    return False
 
 
 def told(clauses: tuple[Clause, ...]) -> bool:
-    """A "czy" that hangs on nothing, on a request or on the author's wondering, and the question after
+    """A "czy" that hangs on nothing, or on what keeps it between the author and the agent, and the question after
     it. What follows, in clauses of its own, does not matter."""
     for i, clause in enumerate(clauses):
         for j, item in enumerate(clause):
@@ -180,39 +217,37 @@ def told(clauses: tuple[Clause, ...]) -> bool:
             after = without_relatives((clause[j + 1:], *clauses[i + 1:]))
             question = next((after[:k + 1] for k, part in enumerate(after) if pair(part)), None)
             if (question is not None and not any(word.has(VERB) and not word.has(COPULA | THIRD) for word in words(question))
-                    and (asked_freely(words(before)) or wondered(before))):
+                    and ours(before)):
                 return True
     return False
 
 
-def asked_freely(before: list[Word]) -> bool:
-    """A clause after these words hangs on nothing, or on an imperative."""
-    head = governor(before)
-    return (head is None or head.has(IMPERATIVE)) and not negated(before)
-
-
-def wondered(before: list[Clause]) -> bool:
-    """The last clause with words is a wondering that is nobody else's ("ciekaw jestem", "ciekawe",
-    "sprawdzić"): no verb of another person, and the next clause hangs on a verb or an adjective in it."""
-    last = next((here for clause in reversed(before) if (here := words([clause]))), [])
-    head = governor(last)
-    return (head is not None and head.has(FIRST | INFINITIVE | ADJECTIVE) and not negated(last)
-            and not any(word.has(VERB) and not word.has(FIRST | INFINITIVE) for word in last))
+def ours(before: list[Clause]) -> bool:
+    """A question after these words is between the author and the agent: it hangs on nothing, or on a
+    verb or an adjective of a clause that ``stays``."""
+    for clause in reversed(before):
+        here = words([clause])
+        head = governor(here)
+        if head is not None:
+            return head.has(MAYBE_VERB | ADJECTIVE) and stays(here)
+    return not negated(words(before))
 
 
 def governor(before: list[Word]) -> Word | None:
     """What a clause after these words hangs on: the last that is not a pronoun, a particle, an adverb,
     an interjection, an address, or the one who is to be told."""
-    for word in reversed(before):
-        if word.has(IMPERATIVE) or not (word.has(LIGHT | VOCATIVE) or word.has(DATIVE) and not word.has(DIRECT)):
-            return word
-    return None
+    return next((word for word in reversed(before) if word.has(IMPERATIVE) or not passed_over(word)), None)
+
+
+def passed_over(word: Word) -> bool:
+    return word.has(LIGHT | VOCATIVE) or word.has(DATIVE) and not word.has(DIRECT)
 
 
 def said(sentence: Sentence) -> bool:
     """The sentence, without the questions it only quotes, asks."""
     clauses = tuple(tuple(words([clause])) for clause in sentence.clauses)
-    return (sentence.mark and any(pair(clause) for clause in without_relatives(clauses))) or told(clauses) or plain(clauses)
+    return (sentence.mark and any(pair(clause) for clause in without_relatives(clauses))) or (
+        told(clauses) or alternative(clauses) or plain(clauses))
 
 
 def answering(sentence: Sentence) -> bool:

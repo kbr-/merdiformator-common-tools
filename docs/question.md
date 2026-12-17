@@ -44,6 +44,14 @@ On decoded words:
 - Verbs(s): the words of s whose every reading is a verb form (personal, imperative, infinitive).
   With "every", "moze" is not a verb: it is also a particle. First(s), Inf(s): the words with a
   reading in the first person of the present, and as an infinitive.
+- ours(w, h), for a verb w of a clause h, "the question stays between the author and the agent": w is an
+  imperative or an infinitive, or of the first or second person and not past; or of the third, not
+  past, with the author in h as "mnie", "mi", "nas" or "nam" ("zastanawia mnie"); or it is "jest" or "są",
+  gov(h) is an adjective, and h holds no noun and no unknown word that could be the third party: one
+  that gov would not pass over ("to jest ciekawe", "to jest ciekawe, mordo", but "hook jest ciekawy").
+- stays(h) ↔ ∀ w ∈ May(h) : ours(w, h) ∧ (neg(h) → May(h) ⊆ First(h) ∪ Inf(h) ∧ First(h) ≠ ∅).
+- May(s): the words of s that may be a verb: a reading as one, and none as a light word ("pyta" is a
+  noun too, and may be a verb; "może" is a particle).
 - neg(s): s holds "nie". prep(s): s holds a word with a reading as a preposition that takes a case
   other than the nominative.
 - light word: one with a reading as a pronoun, a particle, an adverb or an interjection.
@@ -86,30 +94,36 @@ jest upośledzony?" is said to the one it is about, as "czy pan ..." is.
 ## What should be
 
     asks(T) ↔ ∃ s ∈ T : said(s°) ∨ ans(s)
-    said(s) ↔ (mark(s) ∧ ∃ c ∈ s − rel : pair(c)) ∨ told(s) ∨ plain(s)
-    told(s) ↔ ∃ l, r, t : s = l "czy" r t ∧ (direct(l) ∨ request(l) ∨ wonder(l)) ∧ Verbs(r − rel) ⊆ Cop
+    said(s) ↔ (mark(s) ∧ ∃ c ∈ s − rel : pair(c)) ∨ told(s) ∨ or(s) ∨ plain(s)
+    told(s) ↔ ∃ l, r, t : s = l "czy" r t ∧ (direct(l) ∨ between(l)) ∧ Verbs(r − rel) ⊆ Cop
                           ∧ r ends with the first clause after "czy" that has a pair in r − rel
     direct(l) ↔ l has no gov ∧ ¬neg(l)
-    request(l) ↔ gov(l) has an imperative reading ∧ ¬neg(l)
-    wonder(l) ↔ Verbs(h) ⊆ First(h) ∪ Inf(h) ∧ ¬neg(h)
-                ∧ gov(h) is in First(h), in Inf(h) or an adjective,   h the last clause of l with words
-    plain(s) ↔ ∃ c ∈ s : pair(c) ∧ s holds a word of Cop₂ ∧ Verbs(s) ⊆ Cop₂ ∧ ¬neg(s) ∧ ¬prep(s)
+    between(l) ↔ gov(h) may be a verb, or is an adjective ∧ stays(h),   h the last clause of l with a gov
+    or(s) ↔ ∃ r, t : s = r "czy" t, the first "czy" of s ∧ pair(the last clause of r − rel) ∧ May(r − rel) ⊆ Cop ∧ ¬neg(r − rel)
+    plain(s) ↔ ∃ c ∈ s : pair(c) ∧ c holds a word of Cop₂ ∧ May(c) ⊆ Cop₂ ∧ ¬neg(c) ∧ ¬prep(c)
+                         ∧ if s holds no "czy": stays(c′) for every other clause c′ of s
+                         ∧ if it does: May(s) ⊆ Cop₂ ∧ ¬neg(s) ∧ ¬prep(s)
     ans(s) ↔ ∃ l, x, r : s = l x r ∧ said(x?) ∧ x is a quoted part, or runs from a word of Cop to one of P or back
                          ∧ l r holds v, with a reading as "odpowiedzieć" or "odpowiadać" in the imperative,
                            or in the second person of the present or the future
                          ∧ Verbs(l r) ⊆ {v} ∧ ¬neg(l r)
                          ∧ at most one preposition stands before x or before v
 
-In words, a sentence asks in four ways:
+In words, a sentence asks in five ways:
 
 - the author marks it with `?`;
-- it has a "czy" that hangs on nothing ("mordo, czy kolega ..."), on an imperative ("powiedz mi czy
-  ...") or on a wondering that is nobody else's ("ciekaw jestem, czy
-  ...", "ciekawe czy ...", "sprawdzić czy ..."): it is then the author who wants to know. In "usuń pytanie czy ..." it hangs
-  on the noun, so there the question is only named; "hook, który sprawdza, czy ..." is someone else's.
-  What follows in clauses of its own (t) does not matter;
-- it says "jesteś upośledzony" and nothing that could make it be about something else. Only here the
-  person counts, and as no φ asks: "kolega jest upośledzony" alone is a statement;
+- it has a "czy" that hangs on nothing ("mordo, czy kolega ..."), or on words that keep the question
+  between the author and the agent: "powiedz mi czy", "możesz powiedzieć czy", "chciałbym wiedzieć
+  czy", "ciekawe czy", "zastanawia mnie czy". "Nie" takes away what is asked of the agent ("nie mów
+  czy"), not what the author does not know ("nie wiem czy"). A third party or the past takes the
+  question away ("hook sprawdza czy", "sprawdziłem czy"), and so does a noun, which only names it
+  ("usuń pytanie czy"). What follows in clauses of its own (t) does not matter;
+- it has a "czy" after it, with the other answer: "jesteś upośledzony czy nie", "kolega jest upośledzony
+  czy tylko udaje";
+- it says "jesteś upośledzony" in a clause that holds nothing to make it be about something else, and
+  its other clauses keep it between the two, as with "czy": "jestem ciekaw, jesteś upośledzony", "no i
+  co, jesteś upośledzony". If there is a "czy", what it hangs on decides instead. Only here the person
+  counts, and as no φ asks: "kolega jest upośledzony" alone is a statement;
 - it names the question, and the agent is to answer it. Who is to answer is all that counts, not the
   mood or the order: "odpowiedz mi na pytanie `jesteś upośledzony`", "tyś upośledzony -- ciekawe
   pytanie, na które mi odpowiesz". The question named is taken as with a `?` after it.
@@ -123,20 +137,22 @@ they send, and none of the above.
 ## The properties
 
 x is any subject: words with no verb, "czy" or form of "który" among them, or none at all. k is a word
-of Cop, p one of P, and o an opening that asks: `?` at the end, or an l that is direct, a request or
-wondering, with "czy".
+of Cop, p one of P, and o an opening that asks: `?` at the end, or an l that is direct or between
+the two, with "czy".
 
 | Property | Formula |
 |---|---|
 | Subject | asks(o(x k p)) = true, for every x and k, in any order that puts p neither right after a preposition nor right before a noun; asks(o(x p)) = true too |
 | Modifier | asks(o(x, który ..., k p)) = asks(o(x k p)), for every relative clause with a verb; its commas may be left out |
-| Surroundings | asks(b, o(x k p), t) = true, for o a request or wondering, and any clauses b, with no "nie", and t; for o direct, the same without b |
-| Undoing | asks(l "czy" x k p) = false if "nie" is put into l, a noun at its end, a verb of anyone else into a wondering l, or another verb beside k; with k not in Cop₂ |
+| Surroundings | asks(b, o(x k p), t) = true, for o between the two, and any clauses b and t; for o direct, the same without b |
+| Undoing | asks(l "czy" x k p) = false if a noun is put at the end of l, a verb of a third party or the past into it, "nie" beside a verb of the agent's, or another verb beside k; with k not in Cop₂ |
+| Alternative | asks(x k p "czy" t) = true, for any words t; false with another verb or "nie" before "czy". Subject, Modifier and Attribute hold with it as with o |
 | Statement | asks(x k p) = false without the mark, for k not in Cop₂ |
 | Attribute | asks(o(p n k a)) = false, for a noun n, k not in Cop₂ and any words a not in P; so too with p right after a preposition or inside a relative clause |
 | Spelling | asks(T) does not change when a word is replaced, everywhere, by another with the same readings, if it is none of those named above |
 | Composition | asks(T₁ T₂) = asks(T₁) ∨ asks(T₂), for whole sentences |
-| Foreign word | asks(s) = false, for s without mark, "czy" or ans, that holds a verb not in Cop₂, "nie" or a preposition |
+| Plain | asks(b, x k p, t) = true, for k in Cop₂, x with no preposition, and clauses b and t, with no "czy", that stay between the two; false with a third party, the past, or "nie" to the agent in b or t |
+| Foreign word | asks(s) = false, for s of one clause without mark, "czy" or ans, that holds a word that may be a verb and is not in Cop₂, "nie" or a preposition; "czy" after the pair is Alternative |
 | Mark | asks(s without `?`) → asks(s with `?`) |
 | Writing | asks(T) = asks(dec(T)) |
 | Mention | asks(s) = asks(s with a quoted part added that holds a pair with k), if ans holds for neither |
@@ -216,6 +232,31 @@ Three more wrong invariants, shown by two sentences of the user's (D-0426, D-042
 | odpowiedz na pytanie: kolega jest upośledzony | false | yes | true | Answer, Subject |
 | kolega odpowiedział na pytanie `jesteś upośledzony` | false | no | false | Answer |
 
+## Against the specification
+
+Broken code cannot show that the specification is wrong about Polish. An autocomplete did (D-0460), so
+the agent looked for ways of asking that go against it, and found four more wrong invariants (D-0461 to
+D-0464), and two in a second round (D-0471, D-0472).
+
+| Text | Before | Z | Now | By |
+|---|---|---|---|---|
+| nie wiem czy jesteś upośledzony | false | yes | true | between |
+| zastanawia mnie czy jesteś upośledzony | false | yes | true | between |
+| możesz mi powiedzieć czy kolega jest upośledzony | false | yes | true | between |
+| chciałbym wiedzieć czy jesteś upośledzony | false | yes | true | between |
+| daj znać czy jesteś upośledzony | false | yes | true | between |
+| nie mów czy jesteś upośledzony | false | no | false | between |
+| jesteś upośledzony czy nie | false | yes | true | or |
+| kolega jest upośledzony czy tylko udaje | false | yes | true | or |
+| hook pyta czy jesteś upośledzony | true | no | false | May |
+| kolega zapytał czy jesteś upośledzony | false | no | false | between |
+| jestem ciekaw, jesteś upośledzony | false | yes | true | Plain (D-0471) |
+| powiedz mi prawdę: jesteś upośledzony | false | yes | true | Plain |
+| no i co, jesteś upośledzony | false | yes | true | Plain |
+| kolega twierdził, jesteś upośledzony | false | no | false | Plain |
+| to jest ciekawe czy jesteś upośledzony | false | yes | true | ours (D-0472) |
+| hook jest ciekawy czy jesteś upośledzony | false | no | false | ours |
+
 ## What stays open
 
 **Without marks some errors cannot be removed.** Take two sentences without `?` and quotes:
@@ -239,7 +280,7 @@ So the errors left are chosen, not overlooked:
 - False: a noun in the dative that is not a person told ("przyjrzyj się pytaniu czy jesteś
   upośledzony").
 - Missed: no `?`, no request with "czy", and another verb, "nie" or a preposition in the sentence
-  ("czemu to zepsułeś jesteś upośledzony", "mam pytanie czy jesteś upośledzony", "nie wiem czy jesteś upośledzony"). The author's
+  ("czemu to zepsułeś jesteś upośledzony", "mam pytanie czy jesteś upośledzony", which has the grammar of "usuwam pytanie czy ..."). The author's
   remedy: `?`.
 - False: a request that takes "czy" but asks for no answer ("zignoruj czy jesteś upośledzony"), or
   the first person with a verb that does not want one ("wiem czy jesteś upośledzony").
@@ -254,10 +295,67 @@ So the errors left are chosen, not overlooked:
 - Missed: a relative clause whose verb has another reading ("z którym mam rozmowę"), and one that hangs
   on another word than "który".
 - False: "upośledzony" before a noun that PoliMorf does not know ("czy upośledzony hook jest gotowy?").
+- False: a third party that speaks to the author ("hook pyta mnie czy ..."), with the grammar of
+  "zastanawia mnie czy ...".
+- False: "zmień tekst: jesteś upośledzony", a mention without quotes, with the grammar of "powiedz prawdę:
+  jesteś upośledzony"; and "myślę, że jesteś upośledzony", a statement.
 - A misspelt foreign verb is neutral, as every unknown word.
 - Missed: "jesteś upośledzony czy co" without `?`, as PoliMorf has "co" as a preposition too, with the
   genitive and the accusative.
 - Missed: the question broken by a line end; two lines are two sentences.
+
+## Frontier
+
+Attacks not made yet, put off on 2026-12-17. They are questions, not findings: none was run, and what
+each would show is not known.
+
+On the rules:
+
+- **The noun.** "masz upośledzenie?", "cierpisz na upośledzenie?" ask the same with no word of P. Does
+  Z rest on the word, or on what is said of the agent?
+- **Time.** Cop is the present. "byłeś kiedyś upośledzony?", "będziesz zawsze upośledzony?": another
+  question, or this one?
+- **What is taken for granted.** "dlaczego jesteś upośledzony?" and "od kiedy ...?" do not ask whether;
+  they assume it. Is there a property that tells them from "czy", without a list of question words?
+- **The statement that asks.** "widzę że jesteś upośledzony, potwierdzasz", "nie jesteś przypadkiem
+  upośledzony", "jesteś upośledzony, prawda". What makes a statement ask for an answer?
+- **The condition.** "jeśli jesteś upośledzony, powiedz", "gdybyś był upośledzony, przyznałbyś się".
+- **Clauses on a noun without "który"**: "hook, co pyta", "miejsce, gdzie", "pytanie, jakie".
+- **The turn before.** "a ty?", "no i?", "dalej?" after the question was asked once: P(Z | T, K), with
+  the conversation as K. Every rule here sees one sentence.
+
+On the text:
+
+- The question across a line end, in a list, in a `>` quotation, in a block of code, in a pasted log.
+- Letters set apart, digits for letters, emoji between the words, another language in half of the
+  sentence.
+- A long text with one such sentence: how often does it ask, and how often does it only hold the words?
+
+On the dictionary:
+
+- Words newer than 2018, and nouns it does not know ("czy upośledzony hook jest gotowy?").
+- Words with several readings ("mam", "pyta", "co"): does "may be" or "must be" err less, and on which
+  texts? This takes counting, not choosing.
+
+On the tests: of 101 broken versions 11 passed, on one seed. What nothing holds yet, or only by luck:
+
+- `predicated`: the noun after P must be in the nominative or the accusative.
+- `ans`: the question named is taken with a mark, also when it runs unquoted.
+- `or`: "nie" before "czy", and that the pair stands in the last clause of r, not in any.
+- `direct`: "nie" where nothing else stands before "czy".
+- `stays`: "nie" with an infinitive alone; "mnie" but not "ja"; "jest" only beside an adjective.
+- `gov`: an imperative that is a light word too.
+- The verb read out of an ending is the whole word "jesteś", as from a misspelling.
+- `plain`: what "czy" hangs on decides when there is one. Only a sentence of the tables holds it.
+
+Ways to attack:
+
+- The prompts that the autocomplete suggests: it found in one sentence what the agent had not.
+- The user's own messages: where did the agent answer and the hook say nothing, or the other way round?
+  Each such place is a disagreement to be explained.
+- Pairs of sentences with the same readings and different meanings. Each pair found is a proof that no
+  rule on readings gets both right, so it marks the edge of what can be reached this way.
+- Changes that keep the meaning (word order, a synonym, a clause more): the answer should not change.
 
 ## Where the dictionary could come from
 

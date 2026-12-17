@@ -28,10 +28,12 @@ CASES = {"nom", "gen", "dat", "acc", "inst", "loc", "voc"}
 # What is known of a form. Of several readings a form has the first three only if all have them, the
 # others if any has. "copula" is of the second person, "third" the same of the third.
 READINGS = ("verb", "vocative", "noun", "imperative", "preposition", "light", "dative", "direct", "answer", "copula", "predicate",
-            "first person", "infinitive", "adjective", "third", "relative", "ending")
+            "first person", "infinitive", "adjective", "third", "relative", "ending",
+            "maybe verb", "ours", "third party", "me")
 (VERB, VOCATIVE, NOUN, IMPERATIVE, PREPOSITION, LIGHT, DATIVE, DIRECT, ANSWER, COPULA, PREDICATE, FIRST, INFINITIVE,
- ADJECTIVE, THIRD, RELATIVE, ENDING) = (1 << i for i in range(len(READINGS)))
+ ADJECTIVE, THIRD, RELATIVE, ENDING, MAYBE_VERB, OURS, THIRD_PARTY, ME) = (1 << i for i in range(len(READINGS)))
 EVERY = VERB | VOCATIVE | NOUN
+NOT_PAST = {"fin", "cond", "bedzie"}
 VERBS = {"fin", "bedzie", "praet", "cond", "impt", "imps", "inf", "winien"}
 ANSWERING = ("odpowiedzieć", "odpowiadać")
 IMPAIRED = ("upośledzony", "upośledzić")
@@ -64,12 +66,16 @@ def reading(lemma: str, tag: str) -> int:
         COPULA: part == "fin" and lemma == "być" and "sec" in values,
         PREDICATE: lemma in IMPAIRED and part in ("adj", "ppas") and "neg" not in values
         and bool(cases & {"nom", "inst"}),
-        FIRST: part == "fin" and "pri" in values,
+        FIRST: part in NOT_PAST and "pri" in values,
         INFINITIVE: part == "inf",
         ADJECTIVE: part in ("adj", "adjc"),
         THIRD: part == "fin" and lemma == "być" and "ter" in values,
         RELATIVE: lemma == "który",
         ENDING: part == "aglt" and "sec" in values,
+        MAYBE_VERB: part in VERBS,
+        OURS: part in ("impt", "inf") or part in NOT_PAST and bool(values & {"pri", "sec"}),
+        THIRD_PARTY: part in NOT_PAST and "ter" in values,
+        ME: part == "ppron12" and "pri" in values and bool(cases - {"nom", "voc"}),
     }
     return sum(bit for bit, true in says.items() if true)
 
