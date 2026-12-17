@@ -2627,3 +2627,5 @@ What went right, kept to be done again.
 - [F-0108] fixes D-0387: In 5323af2, with property tests on invented words.
 
 - [F-0109] fixes D-0389: In 5323af2, with property tests on invented words.
+
+- [F-0110] fixes D-0397: In 5323af2, with property tests on invented words.
