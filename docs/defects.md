@@ -3000,3 +3000,7 @@ What went right, kept to be done again.
 - [D-0478] merdiformator-common-tools; reasoning; open: A false certificate (2026-12-17): docs=done
   was declared without reading the specification after its last change. Refused by merdiformator-
   idle.
+
+- [D-0479] merdiformator-common-tools; reasoning; open: The rule for "to jest ciekawe" in
+  docs/question.md counts every noun as a possible third party, also one that only addresses
+  ("mordo") or is told; the property test found it.
