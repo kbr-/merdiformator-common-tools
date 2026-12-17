@@ -2862,3 +2862,7 @@ What went right, kept to be done again.
 
 - [D-0452] merdiformator-common-tools; result; open: test_ending never tries an ending of the first
   person ("jużem"), so a version that reads it as "jesteś" passes.
+
+- [D-0453] merdiformator-common-tools; result; open: Needless code in question.py: the endings were
+  sorted by length, though only one of them can leave a light word that the sentence could mean; no
+  order changes the result.
