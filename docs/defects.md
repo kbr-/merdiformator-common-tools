@@ -2982,3 +2982,9 @@ What went right, kept to be done again.
   on what entry D-0426 is about, with the entry not read; only the commit's number and title had
   been seen.
   Fixed: read in the same turn
+
+- [D-0475] merdiformator-common-tools; reasoning; fixed: That the log is append-only was given as a
+  reason to keep a commit as it is; the rule is about the log's entries, not about a README change
+  in a commit.
+  Fixed: withdrawn in the next reply: the commit stays because nobody asked to rewrite published
+  history
