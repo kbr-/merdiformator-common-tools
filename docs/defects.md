@@ -2014,3 +2014,8 @@ What went right, kept to be done again.
 - [D-0274] webm-avif-tooling; reasoning; fixed: A set phrase of the user's asking for discretion was
   read as a literal claim, called false and counted against them as an error.
   Fixed: the entry is withdrawn in the user's journal
+
+- [D-0275] webm-avif-tooling; reasoning; fixed: The second reading of the same phrase (D-0274) was
+  again given as certain ('I know what you mean') and was wrong: the user's earlier messages in the
+  conversation said what it meant, and they were not looked at.
+  Fixed: corrected in the next reply
