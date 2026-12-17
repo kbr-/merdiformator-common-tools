@@ -2234,3 +2234,7 @@ What went right, kept to be done again.
   and the sound a late clip starts on
 
 - [F-0078] fixes D-0319: WebM is encoded in one pass, as the user chose
+
+- [D-0321] merdiformator-common-tools; result; open: An invented number in the impairment hook:
+  MAX_DISTANCE = 3 in impairment.py. The order asked for a Levenshtein comparison and gave no limit;
+  the 3 was chosen by the agent, with no reason written beside it.
