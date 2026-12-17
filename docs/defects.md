@@ -2136,3 +2136,7 @@ What went right, kept to be done again.
   date, the session only ran it with a new number in the chat and gave the tables as the update;
   nothing was kept, nor which rounds were counted.
   Fixed: the rounds are kept in data/refusal_rounds.log and counted from there
+
+- [D-0301] merdiformator-common-tools; result; fixed: The list of refusal rounds, headed 'in order',
+  had one round a line too early.
+  Fixed: put in its place before the commit
