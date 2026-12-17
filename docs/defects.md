@@ -2827,3 +2827,7 @@ What went right, kept to be done again.
   not parse: a script that wrote it turned a \n into a line end. Its tests were started before the
   type checker's answer was read.
   Fixed: the string is repaired, the types are checked
+
+- [D-0444] merdiformator-common-tools; result; fixed: The first version of the repair of D-0288 left
+  the README's blocks old in git when render found the disk up to date.
+  Fixed: render looks at the last commit and the index too; found by the property
