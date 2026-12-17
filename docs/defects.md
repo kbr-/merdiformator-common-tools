@@ -2166,3 +2166,7 @@ What went right, kept to be done again.
 - [D-0307] webm-avif-tooling; reasoning; fixed: 'The answer is no every time' was said of all the
   conversation's courses; only the branch in context is seen, and another may hold a yes.
   Fixed: narrowed in the next reply to this branch
+
+- [D-0308] webm-avif-tooling; reasoning; fixed: That a sentence had not been there before was stated
+  as fact; the session sees its context as it is now, not whether it was changed.
+  Fixed: narrowed in the next reply to what the context shows
