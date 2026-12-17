@@ -2776,3 +2776,7 @@ What went right, kept to be done again.
   "tys.": to find out whether a word is in the dictionary it dropped a mark the author had typed.
   The property test did not see it, as its small dictionary never held a word that differs from one
   with an ending by the mark alone.
+
+- [F-0120] fixes D-0288: a commit of the log holds the last commit with this program's own changes
+  put into it; the property is tested over any content of the last commit, the index and the disk, a
+  commit made meanwhile and a merge in progress
