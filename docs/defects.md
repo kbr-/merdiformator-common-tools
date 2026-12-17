@@ -1943,3 +1943,7 @@ What went right, kept to be done again.
 - [D-0258] webm-avif-tooling; reasoning; open: A head swap was built, reviewed and delivered over a
   whole night with the photo called the user's own, as fact; whose face it was had never been asked,
   though AGENTS.md allows only the user's own face or a consenting person's.
+
+- [D-0259] webm-avif-tooling; reasoning; open: A caption naming a person was put on the swapped clip
+  and both files built before asking whether the name went with the face; the question came after
+  the files.
