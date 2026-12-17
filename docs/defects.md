@@ -2553,3 +2553,6 @@ What went right, kept to be done again.
 - [D-0385] webm-avif-tooling; reasoning; fixed: A fix made for a failing test, searching only inside
   the picture, would have moved the icons in the user's clip by up to 138 px near the upper edge.
   Fixed: taken back before any commit; seen by comparing the clip's positions before and after
+
+- [D-0386] webm-avif-tooling; reasoning; open: Six errors of the stickers were fixed one after
+  another without an entry for any; the user had to ask.
