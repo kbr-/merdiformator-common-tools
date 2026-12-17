@@ -3012,3 +3012,6 @@ What went right, kept to be done again.
 - [D-0481] merdiformator-common-tools; result; open: docs/question.md said in formulas that other
   clauses may hold verbs, and in words still the old rule; seen when the file was read after the
   change.
+
+- [D-0482] merdiformator-common-tools; result; open: Waiting for nothing again: a background command
+  polls with sleep for the end of the broken versions, whose own task announces it.
