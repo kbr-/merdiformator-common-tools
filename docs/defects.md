@@ -2374,3 +2374,7 @@ What went right, kept to be done again.
 - [D-0355] merdiformator-common-tools; result; open: The same failure as D-0325 again: a grep
   pattern with large repeat counts, which ugrep refuses, so the search gave nothing and had to be
   done another way.
+
+- [D-0356] webm-avif-tooling; reasoning; fixed: 'A constant 5 s for every new YouTube film' was told
+  to the user from the opening time of one address of one film.
+  Fixed: withdrawn in the next reply
