@@ -2303,3 +2303,7 @@ What went right, kept to be done again.
 - [D-0336] merdiformator-common-tools; result; open: A garbled sentence in the summary of
   docs/question.md given to the user: "Bez ? i bez drugiego czasownika w drodze wyjatku hook wiec
   milczy" says nothing that can be understood.
+
+- [D-0337] merdiformator-common-tools; reasoning; open: docs/question.md takes every quoted question
+  for a mention (property "Mention"), which is false: in "odpowiedz mi na pytanie `jestes
+  uposledzony`" the quoted question is what the agent is told to answer, so it is asked.
