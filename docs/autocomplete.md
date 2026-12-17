@@ -40,3 +40,5 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
 - [A-0015] "nie mam dowodu" The user: "kolejna jego podpowiedz"
 
 - [A-0016] "daj mu trzeci puchar, za uczciwość" The user: "kolejna jego podpowiedz"
+
+- [A-0017] "dobra, poproszę grzecznie" The user: "kolejna jego podpowiedz"
