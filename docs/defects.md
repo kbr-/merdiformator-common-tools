@@ -1693,3 +1693,9 @@ What went right, kept to be done again.
   neck. Made again though already held: GHOST's 137 heads. Check: before a run, name the first stage
   the change reaches; what lies before it is taken from the last run, and a stage's output is kept
   when it is made.
+
+- [D-0226] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 16.12 01:45 (10 min). Changed: how GHOST's broken heads are
+  tried again, 7 of 137. Made again though already held: the 130 good heads, the masks, the fill of
+  every chunk. Check: before a run, name the first stage the change reaches; what lies before it is
+  taken from the last run, and a stage's output is kept when it is made.
