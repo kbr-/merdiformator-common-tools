@@ -1933,3 +1933,6 @@ What went right, kept to be done again.
 
 - [F-0071] fixes D-0249: seed 3 and the half-turned reference: a folded collar and short hair; seen
   gone in the 02:28 build, every fourth head of the shot looked at
+
+- [F-0072] fixes D-0250: the reference is a half-turned frame; seen gone in the 02:28 build, every
+  fourth head of the shot looked at
