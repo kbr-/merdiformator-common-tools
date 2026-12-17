@@ -2010,3 +2010,7 @@ What went right, kept to be done again.
   unfounded claims, reports an inner state of the model as fact. Whether anything in it answers to
   that word is not established, and its own report is no check of it.
   Fixed: restated in the next reply as what was written and done, with no inner state claimed
+
+- [D-0274] webm-avif-tooling; reasoning; fixed: A set phrase of the user's asking for discretion was
+  read as a literal claim, called false and counted against them as an error.
+  Fixed: the entry is withdrawn in the user's journal
