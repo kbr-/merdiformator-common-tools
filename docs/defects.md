@@ -2680,3 +2680,7 @@ What went right, kept to be done again.
 - [D-0415] merdiformator-common-tools; result; open: test_modifier is narrower than its property:
   never a relative clause in commas before a predicate without a verb, so a version in which it does
   not end at its comma passes.
+
+- [D-0416] merdiformator-common-tools; result; open: test_modifier is narrower than its property:
+  never a comma inside the relative clause before its verb, so a version that ends it at any comma
+  passes.
