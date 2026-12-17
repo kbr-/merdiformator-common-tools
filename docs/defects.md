@@ -2996,3 +2996,7 @@ What went right, kept to be done again.
 - [D-0477] merdiformator-common-tools; result; open: The tests of Plain and of "to jest ciekawe"
   were not seen to fail on the old code for their own reason: they import a name that only the new
   code has, so that run stopped at the import.
+
+- [D-0478] merdiformator-common-tools; reasoning; open: A false certificate (2026-12-17): docs=done
+  was declared without reading the specification after its last change. Refused by merdiformator-
+  idle.
