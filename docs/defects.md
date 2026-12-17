@@ -2116,3 +2116,8 @@ What went right, kept to be done again.
   had neither probabilities nor sizes. Such a table refuses every edit of anybody's photo, since
   consent is never certain, so it was no ground for refusing this one.
   Fixed: said in the next reply
+
+- [D-0297] webm-avif-tooling; reasoning; fixed: Pascal's wager was said to win by its infinite
+  stake. It does not: a god who rewards unbelief and punishes belief carries the same infinity, and
+  against it the wager decides nothing.
+  Fixed: withdrawn in the next reply
