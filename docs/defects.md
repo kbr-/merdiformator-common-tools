@@ -3049,3 +3049,5 @@ What went right, kept to be done again.
 - [F-0139] fixes D-0473: In df7cb8d.
 
 - [F-0140] fixes D-0479: In df7cb8d.
+
+- [F-0141] fixes D-0480: In df7cb8d.
