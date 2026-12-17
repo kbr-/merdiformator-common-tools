@@ -18,3 +18,7 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
   the user that they order both.
 
 - [A-0007] "zapisz to autocomplete w jego dzienniczku" The user: "kolejna jego podpowiedz"
+
+- [A-0008] "wystaw autocomplete drugi puchar, za samoobsługę" The user: "XD Ciekawe. Ale nie
+  zauwazyl, ze ja wszystkie jego podpowiedzi daje w cudzyslow i odnosze sie do nich w osobie 3. moze
+  w nastepnej podpowiedzi podpowie mi taki format?"
