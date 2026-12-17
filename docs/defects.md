@@ -2532,3 +2532,7 @@ What went right, kept to be done again.
 - [D-0380] webm-avif-tooling; result; fixed: Stickers: the edge of the black bar was in the pattern
   followed, and is in every frame, so the emoji stayed after its head had left.
   Fixed: bars are left out of the pattern and the picture is carried on over them; property test
+
+- [D-0381] webm-avif-tooling; result; fixed: Stickers: an emoji came back a second after its head
+  had left, on something dark a little like it.
+  Fixed: after a longer absence only a sure match with the first look counts; property test
