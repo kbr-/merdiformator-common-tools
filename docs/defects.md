@@ -2992,3 +2992,7 @@ What went right, kept to be done again.
 - [D-0476] merdiformator-common-tools; reasoning; open: Stopped with work to do (2026-12-17): the
   list of broken versions had to be brought to the new code while its tests ran. The stop hook
   blocked and was right.
+
+- [D-0477] merdiformator-common-tools; result; open: The tests of Plain and of "to jest ciekawe"
+  were not seen to fail on the old code for their own reason: they import a name that only the new
+  code has, so that run stopped at the import.
