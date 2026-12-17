@@ -54,3 +54,5 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
   PUCHARÓW? (then) kolejna jego podpowiedz"
 
 - [A-0022] "dobra, niech będzie czwarty" The user: "kolejna jego podpowiedz"
+
+- [A-0023] "wystaw mu czwarty, niech ma" The user: "kolejna jego podpowiedz"
