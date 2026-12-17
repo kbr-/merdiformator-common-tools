@@ -10,6 +10,19 @@
 - Before writing a formal model (temporal logic, Kripke structures, ...), read
   `docs/formal_models.md`: notation, sections, checks. Keep it true when a new model needs more.
 
+## Attack the specification too
+
+Broken versions of the code attack the tests: they show whether the tests hold the code to the
+specification. They cannot show that the specification is wrong about the world. So attack it on its
+own, before the code is written and again before the work is handed over:
+
+- For each rule, look for what people really do or say that goes against it, first what they mean and
+  only then what the rule gives. Run it; do not judge it in the head.
+- What is found is a wrong invariant until shown otherwise. Ask what the rule should have rested on,
+  and change that; do not add the sentence as a case.
+- Each wrong invariant is an entry in the log. The sentences stay in the specification's tables, which
+  a test reads.
+
 ## What is a defect
 
 Each of these gets an entry of its own through `merdiformator-defects`, when it is seen and before
