@@ -2788,3 +2788,7 @@ What went right, kept to be done again.
 - [D-0434] merdiformator-common-tools; reasoning; open: Stopped with work to do (2026-12-17,
   15:06:00 CET): a broken version that passed the tests was already in the output, unread and
   unlogged. The stop hook blocked and was right.
+
+- [D-0435] merdiformator-common-tools; reasoning; open: Stopped with work to do (2026-12-17,
+  15:20:55 CET): the guard was raising false alarms in every session, and the agent waited for leave
+  to repair it and declared that there was nothing to do.
