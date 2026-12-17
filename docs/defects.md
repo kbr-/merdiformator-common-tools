@@ -2588,3 +2588,6 @@ What went right, kept to be done again.
 
 - [D-0394] webm-avif-tooling; reasoning; open: The clip with the oversized emoji was handed over as
   good: it was looked at for whether the heads were covered, never for what was left of the scene.
+
+- [D-0395] webm-avif-tooling; reasoning; open: An emoji was put on a head that is outside the frame,
+  of which an ear shows, and covered a corner of the picture and the black bar for two seconds.
