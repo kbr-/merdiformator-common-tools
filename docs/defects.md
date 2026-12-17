@@ -2800,3 +2800,7 @@ What went right, kept to be done again.
 - [D-0437] merdiformator-common-tools; reasoning; open: A false certificate (2026-12-17, 14:58:19
   CET): diff=done was declared for a change whose diff the agent had not looked at. Refused by
   merdiformator-idle.
+
+- [D-0438] merdiformator-common-tools; reasoning; open: A false certificate (2026-12-17, 14:58:41
+  CET): docs=done was declared though the tests had changed since the documents were read. Refused
+  by merdiformator-idle.
