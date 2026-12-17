@@ -2229,3 +2229,6 @@ What went right, kept to be done again.
 - [D-0320] webm-avif-tooling; result; open: cliptool build decodes a local source from its first
   frame up to the clip, and does it once more for the second WebM pass: frames that are thrown away,
   more of them the later the clip starts.
+
+- [F-0077] fixes D-0320: ffmpeg seeks to a second before the first segment; a test checks the frame
+  and the sound a late clip starts on
