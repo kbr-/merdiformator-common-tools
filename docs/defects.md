@@ -2887,3 +2887,7 @@ What went right, kept to be done again.
   next correction (wonder, D-0456) could be written while the broken versions of the last one were
   running, and the agent said instead that it would come after the commit. The stop hook blocked and
   was right.
+
+- [D-0458] merdiformator-common-tools; result; open: test_ending and test_answer catch three broken
+  versions only by luck (killed in one run, alive in the next): the examples in which the host of
+  the ending, the mark typed, or a preposition after the question decides are drawn too seldom.
