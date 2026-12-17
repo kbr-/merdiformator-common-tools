@@ -1911,3 +1911,6 @@ What went right, kept to be done again.
 
 - [F-0064] fixes D-0108: SAM 2 tracks the whole person from the most typical matte both ways; seen
   gone in the 02:28 build, every fourth head of the shot looked at
+
+- [F-0065] fixes D-0109: the noise is seeded and chosen by eye; no ring with seed 3; seen gone in
+  the 02:28 build, every fourth head of the shot looked at
