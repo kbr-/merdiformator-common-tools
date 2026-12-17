@@ -2742,3 +2742,8 @@ What went right, kept to be done again.
 - [D-0425] merdiformator-common-tools; reasoning; fixed: On that untrue claim the user was handed
   four steps to do by hand in the browser for something the session could do itself.
   Fixed: the session does it itself
+
+- [D-0426] merdiformator-common-tools; reasoning; open: A wrong invariant in docs/question.md: "tys
+  uposledzony" is "ty jestes uposledzony", the verb written as an ending, and asks without a mark
+  just as that does; the rule for the ending was thrown out with the one for the subject, and the
+  agent then explained the silence to the user as right ("a statement").
