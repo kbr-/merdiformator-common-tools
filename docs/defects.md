@@ -2747,3 +2747,8 @@ What went right, kept to be done again.
   uposledzony" is "ty jestes uposledzony", the verb written as an ending, and asks without a mark
   just as that does; the rule for the ending was thrown out with the one for the subject, and the
   agent then explained the silence to the user as right ("a statement").
+
+- [D-0427] merdiformator-common-tools; reasoning; open: A wrong invariant in docs/question.md: ans
+  rests on the mood of "odpowiedziec" (an imperative) and on the order (the request before the
+  question), where it should rest on who is to answer: "x -- ciekawe pytanie, na ktore mi odpowiesz"
+  wants the same answer as "odpowiedz mi na pytanie x".
