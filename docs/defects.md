@@ -3320,3 +3320,5 @@ What went right, kept to be done again.
 - [D-0541] merdiformator-common-tools; reasoning; open: Defect numbers guessed again before the log
   gave them (as in D-0353 and D-0391), this time in a script that marks entries as fixed; they came
   out right by luck, and an entry of another session in between would have been marked instead.
+
+- [F-0147] fixes D-0536: In 65200fb, with its test.
