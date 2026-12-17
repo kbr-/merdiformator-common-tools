@@ -2882,3 +2882,8 @@ What went right, kept to be done again.
   uposledzony" is missed. What matters is that the wondering is not said to be anyone else its own:
   with no verb at all ("ciekawe czy"), or an infinitive alone ("sprawdzic czy"), it is the author
   who wants to know.
+
+- [D-0457] merdiformator-common-tools; reasoning; open: Stopped with work to do (2026-12-17): the
+  next correction (wonder, D-0456) could be written while the broken versions of the last one were
+  running, and the agent said instead that it would come after the commit. The stop hook blocked and
+  was right.
