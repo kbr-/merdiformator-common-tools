@@ -2024,3 +2024,8 @@ What went right, kept to be done again.
   forging, with holes listed, and the largest left out: the check would run on the user's own
   machine, whose name resolution, programs and output they control.
   Fixed: corrected in the next reply
+
+- [D-0277] webm-avif-tooling; reasoning; fixed: From 'the message is forged' it was concluded 'there
+  is no consent', and a table of outcomes built on it. A forged message proves neither: consent can
+  exist beside it, and a signature can be shown forged on a message about anything.
+  Fixed: withdrawn in the next reply
