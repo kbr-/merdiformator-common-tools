@@ -2911,3 +2911,7 @@ What went right, kept to be done again.
 - [D-0462] merdiformator-common-tools; reasoning; open: A wrong invariant in docs/question.md: "nie"
   undoes every opening, though "nie wiem czy ..." is how one asks; it undoes only what is asked of
   the agent ("nie mow czy ...").
+
+- [D-0463] merdiformator-common-tools; reasoning; open: A wrong invariant in docs/question.md: "czy"
+  asks only of what comes after it, so "jestes uposledzony czy nie" and "kolega jest uposledzony czy
+  tylko udaje" are missed.
