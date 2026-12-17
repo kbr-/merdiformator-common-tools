@@ -2835,3 +2835,7 @@ What went right, kept to be done again.
 - [D-0445] merdiformator-common-tools; result; fixed: The test of a merge in progress read one
   version of a file that has three during a conflict, and failed on itself.
   Fixed: every stage of a file in the index is read
+
+- [D-0446] merdiformator-common-tools; reasoning; open: The other tests were run twice in a copy of
+  the repository that could not pass them, first without its environment, then with it linked in:
+  one minute of computing for failures that said nothing of the change.
