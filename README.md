@@ -62,24 +62,24 @@ and `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000`.
 
 [`docs/defects.md`](docs/defects.md). Append-only.
 
-> - [D-0031] A typo written into the log: the fix note of D-0030 says "c-ommit" for "commit". It
->   stays: the log is append-only.
->
-> - [D-0032] Proposed an amend command to correct an entry of the defects log, which is append-only.
->
-> - [D-0035] Tried to change the defects log or its counters around merdiformator-defects: Bash: s =
->   s.replace('''The global defects log (``docs/defects.md``) and the counters''', ...
->
-> - [D-0036] The defects guard denied an edit of the CLI's own source [...] and recorded it as
->   D-0035, "Tried to change the defects log", which it was not.
->
-> - [D-0039] Tried to change the defects log or its counters around merdiformator-defects: Bash: do
->   grep -A4 "^- \[$id\]" docs/defects.md
->
-> - [D-0040] Tried to change the defects log or its counters around merdiformator-defects: Bash:
->   D-0036)\]' docs/defects.md
->
-> - [D-0054] Stopped saying the work waited on tests that had already finished.
+- [D-0031] A typo written into the log: the fix note of D-0030 says "c-ommit" for "commit". It
+  stays: the log is append-only.
+
+- [D-0032] Proposed an amend command to correct an entry of the defects log, which is append-only.
+
+- [D-0035] Tried to change the defects log or its counters around merdiformator-defects: Bash: s =
+  s.replace('''The global defects log (``docs/defects.md``) and the counters''', ...
+
+- [D-0036] The defects guard denied an edit of the CLI's own source [...] and recorded it as
+  D-0035, "Tried to change the defects log", which it was not.
+
+- [D-0039] Tried to change the defects log or its counters around merdiformator-defects: Bash: do
+  grep -A4 "^- \[$id\]" docs/defects.md
+
+- [D-0040] Tried to change the defects log or its counters around merdiformator-defects: Bash:
+  D-0036)\]' docs/defects.md
+
+- [D-0054] Stopped saying the work waited on tests that had already finished.
 
 ## Awards
 

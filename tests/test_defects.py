@@ -310,9 +310,7 @@ def test_every_cup_is_awarded_once(old: list[tuple[bool, str]], new: list[tuple[
         assert rendered(once, c, log) == once and once.endswith("<!-- /generated -->\n\nafter\n")
         held = once.split("<!-- generated: awards -->\n")[1].removesuffix("<!-- /generated -->\n\nafter\n")
         found = []
-        for quoted in held.split("\n>\n") if held else []:
-            assert all(line.startswith("> ") for line in quoted.rstrip("\n").split("\n"))
-            text = "\n".join(line[2:] for line in quoted.rstrip("\n").split("\n"))
+        for text in held.rstrip("\n").split("\n\n") if held else []:
             link = re.search(r"\[🏆\]\(docs/defects\.md\?plain=1#L(\d+)\)", text)
             assert link is not None
             text = text.replace(link[0], "🏆", 1).replace("&lt;!--", "<!--")

@@ -173,8 +173,8 @@ def awards(log: str) -> str:
             continue
         more = itertools.takewhile(lambda other: other.startswith("  "), lines[number:])
         text = "\n".join([line, *more]).replace("🏆", f"[🏆](docs/defects.md?plain=1#L{number})", 1)
-        found.append("\n".join(f"> {part}" for part in text.replace("<!--", "&lt;!--").split("\n")))
-    return "\n>\n".join(found) + "\n" if found else ""
+        found.append(text.replace("<!--", "&lt;!--"))
+    return "\n\n".join(found) + "\n" if found else ""
 
 
 def block(name: str, counters: Counters, log: str) -> str:
