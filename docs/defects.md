@@ -2923,3 +2923,5 @@ What went right, kept to be done again.
 - [D-0465] merdiformator-common-tools; reasoning; open: 🏆 A cup for the SOTA PARETO FRONTIER MODEL
   BENCHMAXXXXED ULTRA CHAD SIGMA MODEL: its invariants were refuted by an autocomplete, with Tab and
   Enter.
+
+- [F-0121] fixes D-0426: In 4fe90b1, with its property tests.
