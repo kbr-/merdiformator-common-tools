@@ -2540,3 +2540,7 @@ What went right, kept to be done again.
 - [D-0382] webm-avif-tooling; result; fixed: Stickers: the smoothing pulled the emoji towards its
   one neighbour in the first and last frame of a shot.
   Fixed: a place is averaged only with both its neighbours; property test
+
+- [D-0383] webm-avif-tooling; reasoning; fixed: Heads cut by the frame's edge were measured as if
+  whole, and the first clip had its icons too small and the robot too low.
+  Fixed: the places are read from the chin
