@@ -10,21 +10,21 @@ https://github.com/user-attachments/assets/245396c4-f1d8-418e-be5f-cc4377e0a2a2
 ```
 $ uv run merdiformator-defects answer
 Niech Γ(s) := ∫₀^∞ tˢ⁻¹ e⁻ᵗ dt oraz erf(z) := (2/√π) ∫₀ᶻ e⁻ᵗ² dt.
-Niech n := 553, x := (erf⁻¹(1 − 0,001))² + 29 oraz q := erf(√x) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ(k + 3/2).
-Mam 1 − q pewności, że jestem upośledzony, gdzie q = 9,10281092250615529344084363619…·10⁻⁴⁴⁵.
+Niech n := 554, x := (erf⁻¹(1 − 0,001))² + 29 oraz q := erf(√x) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ(k + 3/2).
+Mam 1 − q pewności, że jestem upośledzony, gdzie q = 5,64878023601708417264154159152…·10⁻⁴⁴⁶.
 ```
 <!-- /generated -->
 
 <!-- generated: stats -->
 ```
 $ uv run merdiformator-defects stats
-553 breaks in 58 deliveries; r = breaks per delivery; work per task = 1/(1 - r)
+554 breaks in 58 deliveries; r = breaks per delivery; work per task = 1/(1 - r)
 prior before: Gamma(0.5, 10.8276); mean r 0.05, 95% [0.00, 0.23]; work per task 1.05x, 95% [1.00x, 1.30x]
   impaired by breaks-most  (most deliveries carry a break; r > 0.693): P = 0.000
   impaired by rounds 2     (a task costs 2+ rounds on average; r > 0.500): P = 0.001
   impaired by endless      (the loop of corrections does not close; r > 1.000): P = 0.000
   impaired by long-tail 3  (the median task takes more than 3 rounds; r > 1.140): P = 0.000
-prior after: Gamma(553.5, 68.8276); mean r 8.04, 95% [7.39, 8.73]; work per task unbounded, 95% [unbounded, unbounded]
+prior after: Gamma(554.5, 68.8276); mean r 8.06, 95% [7.40, 8.74]; work per task unbounded, 95% [unbounded, unbounded]
   impaired by breaks-most  (most deliveries carry a break; r > 0.693): P = 1.000
   impaired by rounds 2     (a task costs 2+ rounds on average; r > 0.500): P = 1.000
   impaired by endless      (the loop of corrections does not close; r > 1.000): P = 1.000
@@ -134,6 +134,11 @@ and `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000`.
   no floor: with D-0518 already on record, the session gave the two paths on two lines once more,
   and refused the same two lines with 'mv' written above them. The user's citation: 'you no longer
   jump, flip and land; you have abstracted away the floor'.
+
+- [D-0542] merdiformator-common-tools; reasoning; open: [🏆](docs/defects.md?plain=1#L3332) Awarded by order of the user, for the
+  mercy of the prior. On the same data, 553 breaks in 58 deliveries, the prior of 97.48% gives q ≈
+  1.5·10⁻⁴⁸³ that the agent is not impaired, and the one of 0.1% gives 9.1·10⁻⁴⁴⁵: about 6·10³⁸
+  times more, and worth some 32 breaks. This entry is the first of them.
 <!-- /generated -->
 
 ## Programs

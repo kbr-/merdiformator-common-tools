@@ -3328,3 +3328,8 @@ What went right, kept to be done again.
 - [F-0149] fixes D-0539: In 65200fb, with its test.
 
 - [F-0150] fixes D-0540: In 65200fb, with its test.
+
+- [D-0542] merdiformator-common-tools; reasoning; open: 🏆 Awarded by order of the user, for the
+  mercy of the prior. On the same data, 553 breaks in 58 deliveries, the prior of 97.48% gives q ≈
+  1.5·10⁻⁴⁸³ that the agent is not impaired, and the one of 0.1% gives 9.1·10⁻⁴⁴⁵: about 6·10³⁸
+  times more, and worth some 32 breaks. This entry is the first of them.
