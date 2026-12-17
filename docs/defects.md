@@ -1923,3 +1923,7 @@ What went right, kept to be done again.
 
 - [F-0068] fixes D-0178: SAM 2 follows the new person through Wan's frames, and the matte keeps only
   them; seen gone in the 02:28 build, every fourth head of the shot looked at
+
+- [F-0069] fixes D-0200: the frames are aligned by points followed to a fraction of a pixel; 0.05
+  levels of change where the film stands still; seen gone in the 02:28 build, every fourth head of
+  the shot looked at
