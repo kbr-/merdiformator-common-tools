@@ -2400,3 +2400,8 @@ What went right, kept to be done again.
 - [D-0361] merdiformator-common-tools; result; open: merdiformator-setup was written to make the
   dictionary index anew on every run (35 s), with a docstring that calls this a feature, instead of
   keeping the one it has while the dictionary and the code that makes it are the same.
+
+- [D-0362] webm-avif-tooling; reasoning; fixed: For two icons on heads that hardly move the session
+  went looking for segmentation models, GPUs and a second machine before looking at how the heads
+  move.
+  Fixed: stopped before anything was installed: one place per shot and plain pattern matching
