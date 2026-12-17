@@ -3284,3 +3284,7 @@ What went right, kept to be done again.
   level with the autocomplete; their journal holds two, and it had not been counted. The
   autocomplete at once asked for the tie to be recorded.
   Fixed: counted and corrected in the next reply
+
+- [D-0534] merdiformator-common-tools; reasoning; fixed: Good night was said to the user, and the
+  day called over, on the autocomplete's word; the user had said nothing of sleep or of stopping.
+  Fixed: taken back in the next reply
