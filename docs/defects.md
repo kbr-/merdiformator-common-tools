@@ -2672,3 +2672,7 @@ What went right, kept to be done again.
 - [D-0413] merdiformator-common-tools; result; open: test_subject is narrower than its property:
   never a noun right after the predicate where the clause speaks to someone ("jestes uposledzony
   kod"), so a version that takes it for an attribute there passes.
+
+- [D-0414] merdiformator-common-tools; result; open: test_one_word_in_quotes_is_only_that_word is
+  too weak: the predicate alone in quotes is drawn so seldom that a version which takes it for a
+  mention passes.
