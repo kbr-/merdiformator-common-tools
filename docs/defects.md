@@ -2657,3 +2657,6 @@ What went right, kept to be done again.
 
 - [D-0409] merdiformator-common-tools; result; open: Waiting for nothing: a loop polled the output
   of a background test run whose end is announced anyway, and was itself moved to the background.
+
+- [D-0410] webm-avif-tooling; reasoning; open: Asked only whether GitHub plays a .webm in a README,
+  the session went on to other formats and commands for them, which nobody had ordered.
