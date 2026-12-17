@@ -2822,3 +2822,8 @@ What went right, kept to be done again.
   of mending it, until it took one more change, the clip in the README, into a stranger's commit and
   the user ordered the repair.
   Fixed: D-0288 is fixed
+
+- [D-0443] merdiformator-common-tools; result; fixed: The first version of the repair of D-0288 did
+  not parse: a script that wrote it turned a \n into a line end. Its tests were started before the
+  type checker's answer was read.
+  Fixed: the string is repaired, the types are checked
