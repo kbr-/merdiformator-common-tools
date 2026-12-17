@@ -2212,3 +2212,6 @@ What went right, kept to be done again.
 - [D-0317] webm-avif-tooling; reasoning; fixed: D-0316 says of a caption one frame too long that 'no
   eye sees' it, as fact; nobody tested it.
   Fixed: what is held is a hypothesis: most people will not see it
+
+- [F-0075] fixes D-0314: the least score is 0.05 now that motion is told from cuts by what is new in
+  the frame
