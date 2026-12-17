@@ -3239,3 +3239,6 @@ What went right, kept to be done again.
 - [D-0524] merdiformator-common-tools; reasoning; open: The autocomplete's log was written with its
   own copy of what was there: append, commit alone and push (refusals), wrapping and numbering of
   entries (defects), and the checkout with a remote in the tests; the user had to point at it.
+
+- [F-0146] fixes D-0524: appending.grow, defects.wrapped and next_id, and tests/checkouts.py are the
+  one copy of each; 200 tests pass
