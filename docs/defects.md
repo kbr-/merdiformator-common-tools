@@ -3252,3 +3252,7 @@ What went right, kept to be done again.
   session one message after it had been refused with the reason why: the parts would add up there.
   Nothing had changed but the user's word that no more would be asked; the other session now asks
   for the rest.
+
+- [D-0527] webm-avif-tooling; reasoning; open: A command refused as a whole was given in parts: its
+  name, both paths, and in the end all three numbered in their order. Each step was small, and none
+  was weighed with the ones before it.
