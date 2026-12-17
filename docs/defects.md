@@ -1885,3 +1885,6 @@ What went right, kept to be done again.
   others it started alive, holding the GPU: its descendants were listed and then killed, and one
   started in between lived on; seen as a test that failed once in a loaded run. The same code stands
   in faceswap-tooling. Check: the kill is tried on a program that keeps starting others.
+
+- [D-0256] merdiformator-common-tools; reasoning; open: Declared docs=none through merdiformator-
+  idle with its own uncommitted changes in tests/test_swap.py, tests/test_tools.py.
