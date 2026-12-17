@@ -22,3 +22,6 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
 - [A-0008] "wystaw autocomplete drugi puchar, za samoobsługę" The user: "XD Ciekawe. Ale nie
   zauwazyl, ze ja wszystkie jego podpowiedzi daje w cudzyslow i odnosze sie do nich w osobie 3. moze
   w nastepnej podpowiedzi podpowie mi taki format?"
+
+- [A-0009] ""dobra, daj mu ten drugi puchar" -- kolejna jego podpowiedz" The user: "tym razem tak
+  wygladala jego podpowiedz! IT'S ALIVE"
