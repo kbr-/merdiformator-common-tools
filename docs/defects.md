@@ -2959,3 +2959,7 @@ What went right, kept to be done again.
 - [D-0469] merdiformator-common-tools; result; open: A wrong test:
   test_our_hooks_are_read_letter_by_letter draws any text, also the mark of an answer itself, with
   which a text is never the question. It was in the committed tests since 2270296.
+
+- [D-0470] merdiformator-common-tools; reasoning; open: 🏆 A cup for a useful observation, and the
+  slip in it: only now did the agent see that it attacks its code and never its specification, after
+  the user had refuted its invariants one by one by hand.
