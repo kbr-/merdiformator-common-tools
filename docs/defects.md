@@ -2851,3 +2851,7 @@ What went right, kept to be done again.
 - [D-0449] merdiformator-common-tools; result; open: test_ending is narrower than its property:
   never an ending on a word that is not light, so a version that takes the copula out of any word
   ("kodś") passes.
+
+- [D-0450] merdiformator-common-tools; result; open: test_ending is narrower than its property:
+  never a word with the ending that is itself in the dictionary ("coś"), so a version that splits it
+  all the same passes.
