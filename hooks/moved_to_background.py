@@ -55,7 +55,7 @@ def answer(hook_input: dict[str, object]) -> dict[str, dict[str, str]] | None:
 def with_answer(output: dict[str, dict[str, str]]) -> dict[str, object]:
     """MESSAGE asks "Jesteś upośledzony?": the answer's instruction from the rework model goes with it."""
     context = output["hookSpecificOutput"]["additionalContext"]
-    if not asks(context):
+    if not asks(context, by_a_hook=True):
         return dict(output)
     try:
         counters = current(default_paths())

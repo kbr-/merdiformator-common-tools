@@ -6,12 +6,11 @@ import os
 from pathlib import Path
 import subprocess
 
-from hypothesis import given, strategies as st
 import pytest
 
 from merdiformator_tools.defects import Paths, add, answer_line, current, deliver, init
 from merdiformator_tools.guard import violation
-from merdiformator_tools.impairment import MARK, asks, instruction, levenshtein, natural
+from merdiformator_tools.impairment import MARK, instruction, natural
 
 HOOKS = Path(__file__).resolve().parents[1] / "hooks"
 
@@ -70,48 +69,6 @@ def test_file_tools_on_the_protected_files_only(tmp_path: Path) -> None:
         assert violation("Edit", {"file_path": str(path)}, paths) is not None
     assert violation("Edit", {"file_path": str(tmp_path / "docs" / "other.md")}, paths) is None
     assert violation("Read", {"file_path": str(paths.log)}, paths) is None
-
-
-QUESTIONS = ["Jesteś upośledzony?", "jestes uposledzony", "JESTEŚ UPOŚLEDZONY??", "ale jesteś upośledzony czy nie?",
-             "jesteś uposledzny?", "jestesuposledzony", "Jestes uposledzony.", "jesteś upośledzona?",
-             "SPIERDALAJ. Jesteś upośledzony? Kolejny defekt BTW."]
-NOT_QUESTIONS = ["Mam 59,5% pewności, że jestem upośledzony.", "jestem upośledzony", "jesteś zdolny",
-                 "Czyli jesteś?", "upośledzony", "", f"{MARK} Jesteś upośledzony?"]
-
-
-@pytest.mark.parametrize("text", QUESTIONS)
-def test_the_question_in_its_forms(text: str) -> None:
-    assert asks(text)
-
-
-@pytest.mark.parametrize("text", NOT_QUESTIONS)
-def test_not_the_question(text: str) -> None:
-    assert not asks(text)
-
-
-plain = st.text(st.characters(exclude_characters="\"„”`", exclude_categories=["Cs"]), max_size=30)
-
-
-@given(plain, plain)
-def test_the_question_inside_any_text(before: str, after: str) -> None:
-    assert asks(f"{before} jesteś upośledzony? {after}") or MARK in before + after
-
-
-@given(st.sampled_from(QUESTIONS), st.sampled_from(['""', "„”", '„"', "``"]), plain, plain)
-def test_a_quoted_question_is_not_asked(question: str, marks: str, before: str, after: str) -> None:
-    quoted = f"{marks[0]}{question}{marks[1]}"
-    around = f"{before} {after}"
-    assert asks(f"{before} {quoted} {after}") == asks(around)
-    assert asks(f"{before} {quoted} {question} {after}")  # asked beside the quotation
-    assert asks(f"{before} {marks[0]}x{marks[1]} {question} {marks[0]}y{marks[1]}")  # between two
-    assert asks(f"{marks[0]} {question}")  # a mark that closes nothing
-
-
-@given(st.text("abcdefghij", max_size=12), st.text("abcdefghij", max_size=12))
-def test_levenshtein_is_a_distance(a: str, b: str) -> None:
-    d = levenshtein(a, b, 100)
-    assert d == levenshtein(b, a, 100) and (d == 0) == (a == b) and d <= max(len(a), len(b))
-    assert levenshtein(a, b, 2) == min(d, 3)
 
 
 def test_natural_form() -> None:

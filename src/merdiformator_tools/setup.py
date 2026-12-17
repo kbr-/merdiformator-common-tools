@@ -3,10 +3,13 @@
 That is one file, the PoliMorf dictionary of Polish word forms (BSD, 2 clauses, Institute of Computer
 Science PAS, http://hdl.handle.net/11321/577), for ``docs/question.md``. It stays out of the repository,
 in ``~/.local/share/merdiformator``. Only a file with the pinned SHA-256 is ever put there, in one
-step, so an interrupted run leaves nothing that looks finished; a second run downloads nothing.
+step, so an interrupted run leaves nothing that looks finished. The index the hooks read
+(``dictionary.build``) is made beside it. Both are kept: a later run downloads and makes only what is
+missing, or what the dictionary pinned or the code that makes the index has changed since.
 """
 
 from dataclasses import dataclass
+import gzip
 import hashlib
 import os
 from pathlib import Path
@@ -15,7 +18,9 @@ import tempfile
 from typing import IO
 import urllib.request
 
-DATA = Path.home() / ".local" / "share" / "merdiformator"
+from merdiformator_tools.dictionary import build, load, origin
+from merdiformator_tools.impairment import DATA, INDEX
+
 BLOCK = 1 << 20
 
 
@@ -70,9 +75,27 @@ def fetch(download: Download, directory: Path) -> bool:
     return True
 
 
+def index(dictionary: Download, directory: Path, file: Path) -> bool:
+    """Make the index of ``dictionary`` in ``file``, in one step; False if it was there already."""
+    made_from = origin(dictionary.sha256)
+    try:
+        if load(file).made_from == made_from:
+            return False
+    except (OSError, ValueError, KeyError):
+        pass  # none, or one of another version
+    with gzip.open(directory / dictionary.name, "rt", encoding="utf-8") as lines:
+        data = build(lines, made_from)
+    partial = file.with_name(f"{file.name}.{os.getpid()}")
+    partial.write_bytes(data)
+    os.replace(partial, file)
+    return True
+
+
 def main() -> None:
     try:
         new = fetch(POLIMORF, DATA)
+        print(f"{DATA / POLIMORF.name}: {'downloaded' if new else 'already there'}", flush=True)
+        new = index(POLIMORF, DATA, INDEX)
+        print(f"{INDEX}: {'made' if new else 'already there'}")
     except (OSError, ValueError) as error:
         sys.exit(f"merdiformator-setup: {error}")
-    print(f"{DATA / POLIMORF.name}: {'downloaded' if new else 'already there'}")

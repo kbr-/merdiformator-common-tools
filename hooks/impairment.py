@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from merdiformator_tools.defects import Counters, current, default_paths  # noqa: E402
 from merdiformator_tools.impairment import MARK, answered, asks, instruction  # noqa: E402
-from merdiformator_tools.transcript import backwards, incoming_text  # noqa: E402
+from merdiformator_tools.transcript import backwards, from_a_hook, incoming_text  # noqa: E402
 
 LOOKBACK = 400
 
@@ -56,7 +56,7 @@ def pending(transcript: Path) -> tuple[bool, bool]:
         if MARK.encode() in line:
             told = True
             continue
-        if asks(incoming_text(record)):
+        if asks(incoming_text(record), from_a_hook(record)):
             return True, told
     return False, told
 

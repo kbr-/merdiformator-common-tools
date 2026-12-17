@@ -1,8 +1,9 @@
 # Does the author ask the question?
 
 Written after the user asked who chose `MAX_DISTANCE = 3` in `impairment.py` (2026-12-17, D-0321).
-Nobody had ordered it. This is the specification of what should replace it: no radius, no list of
-allowed words. **Nothing here is built yet.**
+Nobody had ordered it. This is the specification of what replaced it: no radius, no list of allowed
+words. The code is `question.py` (the sentence) and `dictionary.py` (the words); the hooks use it
+through `impairment.py`.
 
 ## The model
 
@@ -19,9 +20,11 @@ A step is one text that reaches the agent.
 - Dict: the forms of Polish words, lower case, without diacritics, each with its readings (part of
   speech, case, person). A diacritic that the author typed is kept for the readings: "odpowiedź" is
   only the noun, while "odpowiedz" may be the noun or the imperative.
-- Cop: the second person of "być" in the present, "jestes" and "jestescie", and a word that is not a
-  verb but carries its ending ("czyś", "tyś"). PoliMorf lists the ending "ś" alone, so such a word is
-  one not in Dict that is a word of Dict, not a verb, with "ś" after it; this is tried before dec.
+- light word: one with a reading as a pronoun, a particle, an adverb or an interjection.
+- Cop: the second person of "być" in the present, "jestes" and "jestescie", and a light word that
+  carries its ending ("czyś", "tyś"). PoliMorf lists the ending "ś" alone, so such a word is one not in
+  Dict that is a light word with "ś" or "ście" after it; this is tried before dec. Not after "by":
+  "gdybyś" needs a verb of its own. Not after a noun: without marks "tests" would be one.
 - P: the forms of "uposledzony" in the nominative or the instrumental, any gender and number.
 - Target = {jestes, jestescie} ∪ P.
 
@@ -39,8 +42,8 @@ On decoded words:
   either a word of Cop, or no verb and "ty" or "wy" ("ty upośledzony?").
 - Verbs(s): the words of s whose every reading is a verb form (personal, imperative, infinitive).
   With "every", "moze" is not a verb: it is also a particle.
-- gov(l), for the words l before a "czy": the last word of l that is not a pronoun, a particle or a
-  word whose every reading is a vocative ("mordo"), nor a word with a dative reading and no nominative
+- gov(l), for the words l before a "czy": the last word of l that has an imperative reading, or is
+  neither a light word nor one whose every reading is a vocative ("mordo"), nor a word with a dative reading and no nominative
   or accusative one ("użytkownikowi": the one who is to be told). It is what the clause after "czy" hangs on.
 - neg(s): s holds "nie". prep(s): s holds a word with a reading as a preposition
   that takes a case other than the nominative. PoliMorf has "a" and "jak" as prepositions with the
@@ -100,7 +103,7 @@ For a sentence s, with its mark unchanged unless said, and a word w put into it:
 | Neutral word | asks(s + w) = asks(s), for w not "czy", "ty" or "wy", not in Target or Cop, not a verb, negation or preposition, with no imperative reading, and put neither between a gov and its "czy" nor between a preposition and P |
 | Foreign word, no mark | asks(s + w) = false, w another verb, "nie" or a preposition, unless told(s + w) or ans(s + w) |
 | Request | asks(l "czy" r) = true, for gov(l) imperative, no "nie" in l, own(r) and a pair in r |
-| Foreign word, mark | asks(s + w) = asks(s), for the same w, if s holds a word of Cop, w is not a preposition put right before P, and ans holds for neither |
+| Foreign word, mark | asks(s + w) = asks(s), for the same w, if the clause it goes into holds a word of Cop, it is put neither after a preposition nor, being one, right before P, and ans holds for neither |
 | Governed | asks(s) = asks(s without a P that stands right after a preposition), with the mark |
 | No copula | asks(s) = false for s with no word of Cop, if it has no mark or a verb in each clause |
 | Mark | asks(s without `?`) → asks(s with `?`) |
@@ -111,16 +114,17 @@ For a sentence s, with its mark unchanged unless said, and a word w put into it:
 They settle asks. Writing leaves decoded words and Composition one sentence. If ans holds, it is true
 by Answer; if not, Mention drops the quoted questions.
 
-- With the mark: Governed drops each P behind a preposition. Where a word of Cop is left, the foreign
-  words drop, then the neutral ones. Where none is, No copula gives false unless some clause has no
-  verb.
+- With the mark: Governed drops each P behind a preposition. From a clause with a word of Cop the
+  foreign words drop, then the neutral ones. A clause without one counts only if it has no verb (No
+  copula), and then its neutral words drop.
 - Without it: a sentence that is told is true by Request. One that is not is false if it holds a
   foreign word, or no word of Cop; else only neutral words are left to drop.
 
 What remains is which clauses hold a word of Cop, "ty" or "wy", and P, and there the base is the
 definition of pair. ∎
 
-So each row is a test on generated sentences, and no table of examples is needed beside them.
+So each row is a test on generated sentences (`tests/test_question.py`). The sentences in the tables
+below are read from this file by one more test and tried on the whole dictionary.
 
 ## The errors of the first version
 
@@ -190,14 +194,9 @@ So the errors left are chosen, not overlooked:
 - False: `?`, and P said of someone else in the same clause ("jesteś pewny że on jest
   upośledzony?", no comma).
 - A misspelt foreign verb is neutral, as every unknown word.
-
-Not settled:
-
-- "co" has readings as a preposition with the genitive and the accusative in PoliMorf, so "jesteś
-  upośledzony czy co" without `?` is missed.
-- How dec finds the nearest word. With a word list: a search over it. With an analyser that only
-  says whether a word exists: by trying all strings nearer than Target, and their number grows as a
-  power of the distance.
+- Missed: "jesteś upośledzony czy co" without `?`, as PoliMorf has "co" as a preposition too, with the
+  genitive and the accusative.
+- Missed: the question broken by a line end; two lines are two sentences.
 
 ## Where the dictionary could come from
 
@@ -224,4 +223,10 @@ Against it: the release is of 2018, so newer words are unknown, and an unknown w
 
 `polimorf-20180722.tab.gz` is 41.6 MB, 411 MB unpacked: 7.4 million lines of form, lemma, tag and
 two columns of labels, separated by tabs, after a header with the licence. A hook cannot read that
-at every prompt, so it needs an index made once. Its size is not known yet.
+at every prompt, so `merdiformator-setup` makes an index of it, once: a minimal automaton of the 4.9
+million forms, 2.3 MB, which a hook maps and walks in place. Making it takes 23 s. It is kept, and made
+again only when the pinned dictionary or the code that makes it has changed.
+
+dec needs no list of the nearest words, only whether any form is nearer than Target: a walk of the
+automaton with that many edits allowed, one to seven milliseconds for a word it does not know.
+Without the index the hooks see only the sentence our own hooks write.

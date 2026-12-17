@@ -59,3 +59,9 @@ def incoming_text(record: object) -> str:
             return "\n".join(b["text"] for b in content
                              if isinstance(b, dict) and b.get("type") == "text" and isinstance(b.get("text"), str))
     return ""
+
+
+def from_a_hook(record: object) -> bool:
+    """Whether the text of a record is a hook's."""
+    attachment = record.get("attachment") if isinstance(record, dict) else None
+    return isinstance(attachment, dict) and str(attachment.get("type", "")).startswith("hook_")
