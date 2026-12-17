@@ -2728,3 +2728,5 @@ What went right, kept to be done again.
 - [F-0115] fixes D-0415: In f8bc722: the invariant of the subject, with its property tests.
 
 - [F-0116] fixes D-0416: In f8bc722: the invariant of the subject, with its property tests.
+
+- [F-0117] fixes D-0417: In f8bc722: the invariant of the subject, with its property tests.
