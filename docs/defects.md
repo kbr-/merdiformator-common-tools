@@ -2307,3 +2307,7 @@ What went right, kept to be done again.
 - [D-0337] merdiformator-common-tools; reasoning; open: docs/question.md takes every quoted question
   for a mention (property "Mention"), which is false: in "odpowiedz mi na pytanie `jestes
   uposledzony`" the quoted question is what the agent is told to answer, so it is asked.
+
+- [D-0338] merdiformator-common-tools; reasoning; open: The false property "Mention" (D-0337 or the
+  entry just before this one) was not seen by the agent, also not while it was adding requests to
+  the same file; the user had to give the sentence that breaks it.
