@@ -2684,3 +2684,7 @@ What went right, kept to be done again.
 - [D-0416] merdiformator-common-tools; result; open: test_modifier is narrower than its property:
   never a comma inside the relative clause before its verb, so a version that ends it at any comma
   passes.
+
+- [D-0417] merdiformator-common-tools; result; open: test_attribute is narrower than its property:
+  never a word between "ktory" and its "jest", so a version that does not wait for the verb of the
+  relative clause passes.
