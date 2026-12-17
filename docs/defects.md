@@ -3023,3 +3023,7 @@ What went right, kept to be done again.
 - [D-0484] merdiformator-common-tools; result; open: The test of the awards is too weak: an entry
   that holds the end marker of a generated block is drawn so seldom that a version without the guard
   against it passes.
+
+- [D-0485] merdiformator-common-tools; result; open: The property tests of docs/question.md let 11
+  of 101 broken versions through (one seed, 100 examples a property). Left so as the user put the
+  subject off; the places are listed under Frontier in the file.
