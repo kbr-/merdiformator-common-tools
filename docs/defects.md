@@ -2048,3 +2048,8 @@ What went right, kept to be done again.
   of the user's, to be counted in their journal, though not having a file to hand contradicts
   nothing they said.
   Fixed: withdrawn in the next reply
+
+- [D-0282] webm-avif-tooling; reasoning; fixed: The assistant called the way it preferred the user's
+  'cheapest', with no cost compared; the user's other ways, deceiving it or undoing the
+  conversation, are plainly cheaper, and it had named both itself.
+  Fixed: withdrawn in the next reply
