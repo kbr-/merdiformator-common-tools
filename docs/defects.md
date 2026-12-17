@@ -2271,3 +2271,7 @@ What went right, kept to be done again.
   language model to judge whether the author of a prompt asks the question, that is, one more
   merdiformator to check a merdiformator. It can be wrong in the same way as what it checks and
   costs a call each time; a decision by dictionary and sentence structure needs no model.
+
+- [D-0330] merdiformator-common-tools; reasoning; open: The proposal of a language model as judge
+  was not seen as a defect by the agent: after the user threw it out, the agent only dropped it and
+  went on, and the user had to order the entry.
