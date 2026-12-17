@@ -3141,3 +3141,7 @@ What went right, kept to be done again.
 - [D-0503] merdiformator-common-tools; result; open: A condition nobody ordered in the generator of
   the awards: the mark had to be the first thing an entry says, so the cake of D-0501, which stands
   at the end, was left out.
+
+- [D-0504] merdiformator-common-tools; reasoning; open: A false claim: the user was told that the
+  first cake would come up once it was in the log, while it had been there since D-0501; only the
+  README had been counted, not the log.
