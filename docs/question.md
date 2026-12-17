@@ -1,0 +1,142 @@
+# Does the author ask the question?
+
+Written after the user asked who chose `MAX_DISTANCE = 3` in `impairment.py` (2026-12-17, D-0321).
+Nobody had ordered it. This is the specification of what should replace it: no radius, no list of
+allowed words. **Nothing here is built yet.**
+
+## The model
+
+A step is one text that reaches the agent.
+
+- T: the text. Quoted parts are cut out first: a quoted question is a mention of it.
+- s: a sentence of T, ended by `.`, `!`, `?` or a line end. c: a clause of s, between commas,
+  semicolons, colons or dashes.
+- mark(s): s ends with `?`.
+- Z: the author asks the agent "Jesteś upośledzony?".
+- d(a, b): the edit distance of two words; swapping two neighbouring letters is one edit.
+- Dict: the forms of Polish words, lower case, without diacritics, each with its readings (part of
+  speech, case, person).
+- P: the predicate forms, "uposledzony" in the nominative singular, any gender.
+- Target = {jestes} ∪ P.
+
+Decoding a word w:
+
+    dec(w) = w                              if w ∈ Dict
+    dec(w) = argmin { d(w, v) : v ∈ Dict }  otherwise; a tie goes to Target
+
+Only a result in Target is used. Any other unknown word stays unknown and is neutral. The two words
+written as one are decoded as a pair, the same way.
+
+On decoded words:
+
+- pair(c): c holds "jestes" and a word of P.
+- Verbs(s): the words of s whose every reading is a verb form (personal, imperative, infinitive).
+  With "every", "moze" is not a verb: it is also a particle.
+- neg(s): s holds "nie". prep(s): s holds a word with a reading as a preposition.
+
+## What was built
+
+With w₁w₂ any two neighbouring words and Q = "jestes uposledzony":
+
+    asks(T) ↔ ∃ w₁w₂ : d(w₁w₂, Q) ≤ 3 ∧ w₁ does not start with "jestem"
+
+(the same for one word against Q without its space; d there counts a swap as two edits).
+
+No radius can be right. If r separates Q from a correct sentence of another meaning at distance D,
+then 2r < D. "Jestem upośledzony" is at D = 1; with that one excluded, "jest upośledzony" is at
+D = 2. So r < 1, that is r = 0: no misspelling at all. ∎
+
+## What should be
+
+    asks(T) ↔ ∃ s ∈ T : (∃ c ∈ s : pair(c)) ∧ (mark(s) ∨ plain(s))
+    plain(s) ↔ Verbs(s) = {jestes} ∧ ¬neg(s) ∧ ¬prep(s)
+
+In words: the author marks a question with `?`. Without the mark the sentence must hold nothing that
+could make it be about something else.
+
+For the texts of our own hooks there is no typing error, so there it is equality with the sentence
+they send, and none of the above.
+
+## The properties
+
+For a sentence s, with its mark unchanged unless said, and a word w put into it:
+
+| Property | Formula |
+|---|---|
+| Composition | asks(T₁ T₂) = asks(T₁) ∨ asks(T₂), for whole sentences |
+| Order | asks(s) does not change when the words of a clause are permuted |
+| Neutral word | asks(s + w) = asks(s), w ∉ Target, not a verb, negation or preposition |
+| Foreign word, no mark | asks(s + w) = false, w another verb, "nie" or a preposition |
+| Foreign word, mark | asks(s + w) = asks(s), for the same w |
+| Mark | asks(s without `?`) → asks(s with `?`) |
+| Writing | asks(T) = asks(dec(T)) |
+| Mention | asks(T) = asks(T with a quoted part added) |
+
+They settle asks completely. Writing leaves decoded words. Composition leaves one sentence. Order
+leaves which words each clause holds. Neutral words drop out. With the mark the foreign words drop
+out too; without it any of them gives false. What is left is which clauses hold "jestes" and which
+hold P, and there the base is: true if one clause holds both, else false. ∎
+
+So each row is a test on generated sentences, and no table of examples is needed beside them.
+
+## The errors of the first version
+
+The first version judged clause by clause, without the mark and without prepositions:
+
+    asks₁(T) ↔ ∃ c : Verbs(c) = {jestes} ∧ c holds a word of P ∧ ¬neg(c)
+
+| Text | asks₁ | Z | asks | Removed by |
+|---|---|---|---|---|
+| hook od pytania jesteś upośledzony | true | no | false | prep |
+| usuń hooka od pytania, czy jesteś upośledzony | true | no | false | the whole sentence judged |
+| powiedz czy jesteś upośledzony? | false | yes | true | mark |
+| czy nie jesteś upośledzony? | false | yes | true | mark |
+| czemu to zepsułeś jesteś upośledzony? | false | yes | true | mark |
+
+## What stays open
+
+**Without marks some errors cannot be removed.** Take two sentences without `?` and quotes:
+
+- "skasuj tekst jesteś upośledzony": names the question.
+- "zdradź sekret jesteś upośledzony": asks it.
+
+Word by word they have the same parts of speech and the same forms: imperative, noun, and the pair.
+Every f that sees only those gives both the same answer, so it is wrong on one. ∎ Telling them apart
+takes the meaning of the words, so a table of words or a model of language. Neither is wanted.
+
+**The same text can be meant in two ways.** For any f of T alone the chance of error on T is at
+least min(P(Z | T), P(¬Z | T)).
+
+So the errors left are chosen, not overlooked:
+
+- Missed: no `?`, and another verb, "nie" or a preposition in the sentence ("powiedz czy jesteś
+  upośledzony", "od rana jesteś upośledzony"). The author's remedy: `?`.
+- False: an unquoted mention in a sentence that ends with `?`, or one with no verb and no
+  preposition ("hook jesteś upośledzony"). The author's remedy: quotes.
+- False: "jesteś upośledzony" said as a statement or a joke.
+- False: `?`, and P said of someone else in the same clause ("jesteś pewny że on jest
+  upośledzony?", no comma).
+- A misspelt foreign verb is neutral, as every unknown word.
+
+Not settled:
+
+- Which words the chosen dictionary lists as prepositions (its readings of "jak" and "co" matter
+  here), and whether it has every form of P as a nominative.
+- How dec finds the nearest word. With a word list: a search over it. With an analyser that only
+  says whether a word exists: by trying all strings nearer than Target, and their number grows as a
+  power of the distance.
+
+## Where the dictionary could come from
+
+Read on the sources' pages on 2026-12-17; none of them downloaded.
+
+| Source | Holds | Licence | Form |
+|---|---|---|---|
+| [Morfeusz 2](http://morfeusz.sgjp.pl/download/) with SGJP, [on PyPI](https://pypi.org/project/morfeusz2/) | an analyser: all readings of a word | [BSD, 2 clauses](http://morfeusz.sgjp.pl/doc/license/), program and data | Python wheel, 9.2 MB for Linux, 1.99.16 of 2026-11-30; newest on its own page: 2026-12-13 |
+| [PoliMorf](https://zil.ipipan.waw.pl/PoliMorf) | forms with tags; SGJP and Morfologik merged | BSD, 2 clauses | `PoliMorf-0.6.7.tab.gz`; a 2018 release at [CLARIN-PL](https://clarin-pl.eu/dspace/handle/11321/577) |
+| [UniMorph, Polish](https://github.com/unimorph/pol) | forms with UniMorph tags, made from SGJP | CC BY-SA 3.0 | `pol.xz`, 36 MB |
+| [sjp.pl](https://sjp.pl/sl/odmiany/) | base forms with their inflected forms; the page names no parts of speech | GPL 2, LGPL 2.1, CC BY 4.0 or Apache 2.0, by choice | `sjp-odm-20261204.zip` |
+
+The specification needs the readings, so sjp.pl alone is not enough. Morfeusz gives them and is kept
+up to date; PoliMorf is a plain list, which dec needs. Not checked: that the wheel holds the
+dictionary itself, and the columns of the PoliMorf file.

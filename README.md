@@ -103,6 +103,10 @@ and `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000`.
 
     Says N ∧ ¬K N ∧ ¬N
 
+[`docs/question.md`](docs/question.md):
+
+    2r < D = 1  →  r = 0
+
 ## Checks
 
 `uv run mypy` and `uv run pytest` pass before every commit. Except `e79b410`.
