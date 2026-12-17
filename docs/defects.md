@@ -2570,3 +2570,6 @@ What went right, kept to be done again.
   test_the_author_wondering drew from four fixed phrases ("chce wiedziec", "pytam", ...), so a
   program that knows those four passes it; the property-testing skill, loaded, says that this is
   still a list of examples.
+
+- [D-0390] merdiformator-common-tools; reasoning; open: The agent did not see that its property test
+  was a table of cases; the user had to point at it.
