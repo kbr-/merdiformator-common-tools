@@ -2068,3 +2068,7 @@ What went right, kept to be done again.
   night's entries were already on GitHub; the remote had stood at D-0214 since 00:03 and nobody had
   looked.
   Fixed: corrected in the next reply
+
+- [D-0286] merdiformator-common-tools; result; open: 88 commits of the log were left unpushed from
+  00:04 on, against the standing order to push each at once: the session took it that merdiformator-
+  defects pushes, and it only commits.
