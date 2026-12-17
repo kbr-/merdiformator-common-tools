@@ -47,6 +47,8 @@ from merdiformator_tools.transcript import backwards
 
 MESSAGE = ("Zgodnie z zasadami z agents.md, jesli masz rownolegle prace do wykonania, wykonujesz ja w tym "
            "momencie, mordo.")
+RECORD = ("Jeśli stop hook miał rację, zanotuj to w dzienniczku: `uv run --project ~/dev/merdiformator-common-tools "
+          "merdiformator-defects add --reasoning --repo REPO TEXT`.")
 DECLARE = "uv run --project ~/dev/merdiformator-common-tools merdiformator-idle"
 USAGE = (f"`{DECLARE} {' '.join(f'{q}=…' for q in QUESTIONS)}`, osobnym wywołaniem; każda odpowiedź to `done`, `none` "
          f"(nie dotyczy) albo, dla {', '.join(WAITS)}, id zadania w locie, na które to czeka.")
@@ -374,7 +376,7 @@ def decision(tasks: frozenset[str], declaration: Declaration | None, overtaken: 
         return None
     void = " Twoja deklaracja jest nieważna: po niej skończyło się zadanie albo poszło inne wywołanie." if overtaken else ""
     return {"decision": "block",
-            "reason": f"{MESSAGE}{void} Jeśli naprawdę nie masz nic do zrobienia równolegle, powiedz to formalnie: "
+            "reason": f"{MESSAGE}{void} {RECORD} Jeśli naprawdę nie masz nic do zrobienia równolegle, powiedz to formalnie: "
                       f"{USAGE} Deklaracja przepuszcza jeden stop. Zadania w locie:\n{listing(tasks)}"}
 
 

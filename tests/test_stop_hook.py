@@ -44,7 +44,11 @@ def test_every_stop_is_blocked_while_tasks_run_unless_declared_for_exactly_them(
         assert answer["reason"].startswith(hook.MESSAGE) and "merdiformator-idle" in answer["reason"]
         assert all(task in answer["reason"] for task in tasks)
         assert hook.decision(tasks, hook.Declaration(tasks, "c")) is None  # declared for exactly these tasks
-        assert hook.decision(tasks, hook.Declaration(tasks, "c"), overtaken=True) is not None
+        overtaken = hook.decision(tasks, hook.Declaration(tasks, "c"), overtaken=True)
+        assert overtaken is not None
+        for blocked in (answer, overtaken):  # whenever it blocks, it asks for the entry if it was right
+            assert "Jeśli stop hook miał rację, zanotuj to w dzienniczku" in blocked["reason"]
+            assert "merdiformator-defects add --reasoning" in blocked["reason"]
         assert hook.decision(tasks, hook.Declaration(tasks | {"shell:1"}, "c")) is not None  # for other tasks: no
         assert hook.decision(tasks, hook.Declaration(frozenset(), "c")) is not None
 
