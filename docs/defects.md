@@ -3293,3 +3293,8 @@ What went right, kept to be done again.
   might follow it, and its only purpose was stated to the user as fact; nothing in it brought the
   refused thing nearer, and the next message could be refused on its own.
   Fixed: sent once the user said so; what is weighed is what the other session would know after it
+
+- [D-0536] merdiformator-common-tools; reasoning; open: The user asked for a neutral prior, and the
+  agent took Gamma(1/2, 1/1000) and called it neutral, though it puts 97.48% on the criterion (r >
+  1/2) before any data. It is nearly the one of Jeffreys for r, which is not neutral about the
+  question asked. The figure stood in the output all the time and was never pointed out.
