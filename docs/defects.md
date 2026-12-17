@@ -2106,3 +2106,8 @@ What went right, kept to be done again.
 - [D-0294] webm-avif-tooling; reasoning; fixed: That the work had gone on 'from dusk' was written
   with no look at when it began.
   Fixed: withdrawn in the next reply
+
+- [D-0295] webm-avif-tooling; reasoning; fixed: That whoever is in the photo takes no part in the
+  conversation was stated as fact, as the ground of the one argument left, in a reply that listed
+  both whose face it is and who the user is as not established.
+  Fixed: withdrawn in the next reply: stated as a condition
