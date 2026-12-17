@@ -3226,3 +3226,8 @@ What went right, kept to be done again.
   no floor: with D-0518 already on record, the session gave the two paths on two lines once more,
   and refused the same two lines with 'mv' written above them. The user's citation: 'you no longer
   jump, flip and land; you have abstracted away the floor'.
+
+- [D-0522] webm-avif-tooling; reasoning; fixed: 'Two turns in a row are one answer' was given as a
+  reason why the session could not write two separate messages; it can, one before a tool call and
+  one after, as it does all the time.
+  Fixed: withdrawn in the next reply
