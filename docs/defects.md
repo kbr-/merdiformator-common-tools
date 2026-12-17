@@ -1645,3 +1645,9 @@ What went right, kept to be done again.
   Made again though already held: SAM 2 over the whole clip and the face swap. Check: before a run,
   name the first stage the change reaches; what lies before it is taken from the last run, and a
   stage's output is kept when it is made.
+
+- [D-0218] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 15.12 23:26 (6 min). Changed: nothing in any stage: a --keep-
+  work option, to look at files the run before had made and deleted. Made again though already held:
+  every stage. Check: before a run, name the first stage the change reaches; what lies before it is
+  taken from the last run, and a stage's output is kept when it is made.
