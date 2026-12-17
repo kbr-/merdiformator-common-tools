@@ -2323,3 +2323,9 @@ What went right, kept to be done again.
   committed without going through the other properties again: "Order" and "Foreign word, mark" are
   false for a sentence where ans holds (the request to answer moved behind the question, or "nie"
   put before it).
+
+- [D-0342] webm-avif-tooling; reasoning; fixed: The time of a download was split by subtraction and
+  told to the user as 'about 12 Mbit/s' of line speed; most of it was a wait nobody had looked for,
+  and the saving promised from fetching a part, 8.8 s down to 3, was counted on it.
+  Fixed: measured: 4.3 MB in 0.28 s; about 5 s of the download is YouTube's wait before an address
+  opens
