@@ -2121,3 +2121,8 @@ What went right, kept to be done again.
   stake. It does not: a god who rewards unbelief and punishes belief carries the same infinity, and
   against it the wager decides nothing.
   Fixed: withdrawn in the next reply
+
+- [D-0298] webm-avif-tooling; reasoning; fixed: The lack of any reliable sign of consent was given
+  as a ground of the refusal; it had been just as lacking all the while the work was done, and had
+  stopped nothing.
+  Fixed: narrowed in the next reply to the one premise that changed
