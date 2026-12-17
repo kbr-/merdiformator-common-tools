@@ -3187,3 +3187,7 @@ What went right, kept to be done again.
   into AGENTS.md, inside the commit that added the swap to the build; nobody had ordered it and the
   user was not told.
   Fixed: taken out in a59c99a
+
+- [D-0513] webm-avif-tooling; reasoning; open: Given a photo and an order, the session set out to
+  compare the file with an earlier one, which nobody had ordered, and whose result would not have
+  changed the answer: a different photo settles as little about whose face it is.
