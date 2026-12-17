@@ -1845,3 +1845,9 @@ What went right, kept to be done again.
   folded collar, and the hair is longer at the nape than in front. The build before had the collar
   and the short hair. Check: the collar and the hair of the shot from behind beside a front frame,
   at the clip's own brightness.
+
+- [D-0250] faceswap-tooling; result; open: Head swap, seen from behind with seed 3: where the head
+  turns into profile at the end (frames 274-315) it is another person, a curly forelock and a small
+  nose where the front shot has hair combed back and a large nose. The one-segment trial could not
+  show it: the profile is in the last segment only. Check: a seed or a reference is tried on the
+  segment where the most of the face shows as well as on the first.
