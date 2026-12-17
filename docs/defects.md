@@ -2254,3 +2254,7 @@ What went right, kept to be done again.
 - [D-0325] merdiformator-common-tools; result; open: A check that gave no result: the grep pattern
   for "was the limit told to the user" was too large for ugrep and failed, so the search had to be
   repeated.
+
+- [D-0326] merdiformator-common-tools; result; open: The impairment hook takes other correct Polish
+  sentences for a misspelt question: "jestes uprzedzony" (distance 3) and "on jest uposledzony"
+  (distance 2) both pass MAX_DISTANCE = 3. No test had such a case.
