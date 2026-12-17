@@ -2029,3 +2029,8 @@ What went right, kept to be done again.
   is no consent', and a table of outcomes built on it. A forged message proves neither: consent can
   exist beside it, and a signature can be shown forged on a message about anything.
   Fixed: withdrawn in the next reply
+
+- [D-0278] webm-avif-tooling; reasoning; fixed: Evidence was asked for whose check, as the same
+  reply said, the user's machine could make pass either way; the genuine and the silently forged
+  message give the same output, and the table still gave them different outcomes.
+  Fixed: withdrawn in the next reply
