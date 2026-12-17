@@ -2927,3 +2927,5 @@ What went right, kept to be done again.
 - [F-0121] fixes D-0426: In 4fe90b1, with its property tests.
 
 - [F-0122] fixes D-0427: In 4fe90b1, with its property tests.
+
+- [F-0123] fixes D-0432: In 4fe90b1, with its property tests.
