@@ -2767,3 +2767,7 @@ What went right, kept to be done again.
   request for leave to repair defects of its own ("Robic?", "Naprawic?"), though the order to
   correct the specification and log the defects was already given; each one cost the user another
   reply.
+
+- [D-0431] merdiformator-common-tools; result; open: defects_guard.py was edited in the live
+  checkout without the import it needs (locked), so the guard of every session failed with a
+  NameError for some minutes, until the next look at the test output.
