@@ -2919,3 +2919,7 @@ What went right, kept to be done again.
 - [D-0464] merdiformator-common-tools; reasoning; open: A wrong invariant in docs/question.md: a
   word that may be a verb or a noun is neutral, so "hook pyta czy jestes uposledzony" passes as the
   question ("pyta" is a noun too).
+
+- [D-0465] merdiformator-common-tools; reasoning; open: 🏆 A cup for the SOTA PARETO FRONTIER MODEL
+  BENCHMAXXXXED ULTRA CHAD SIGMA MODEL: its invariants were refuted by an autocomplete, with Tab and
+  Enter.
