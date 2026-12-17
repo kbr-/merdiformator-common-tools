@@ -1811,3 +1811,10 @@ What went right, kept to be done again.
   again though already held: every stage before Wan, and Wan's whole front shot (22 min). Check:
   before a run, name the first stage the change reaches; what lies before it is taken from the last
   run, and a stage's output is kept when it is made.
+
+- [D-0245] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 16.12 23:28 (23 min, stopped). Changed: only how the shot from
+  behind is composed and a line at the edge of the pasted heads. Made again though already held:
+  GHOST, SAM 2, the masks, the fill, and Wan's whole front shot. Check: before a run, name the first
+  stage the change reaches; what lies before it is taken from the last run, and a stage's output is
+  kept when it is made.
