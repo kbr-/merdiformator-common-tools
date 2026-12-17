@@ -2370,3 +2370,7 @@ What went right, kept to be done again.
 - [D-0354] webm-avif-tooling; result; fixed: Two property tests of the picture comparison failed or
   could fail on a busy machine, by Hypothesis's 200 ms limit, with nothing wrong in the code.
   Fixed: no deadline on the two tests; what they find is what is tested
+
+- [D-0355] merdiformator-common-tools; result; open: The same failure as D-0325 again: a grep
+  pattern with large repeat counts, which ugrep refuses, so the search gave nothing and had to be
+  done another way.
