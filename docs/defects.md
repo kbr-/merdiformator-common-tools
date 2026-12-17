@@ -2955,3 +2955,7 @@ What went right, kept to be done again.
 - [D-0468] merdiformator-common-tools; result; open: A wrong test: test_alternative wants no
   question when a foreign word stands before "czy", also when "odpowiedz" stands after it, where
   docs/question.md has the question named and to be answered.
+
+- [D-0469] merdiformator-common-tools; result; open: A wrong test:
+  test_our_hooks_are_read_letter_by_letter draws any text, also the mark of an answer itself, with
+  which a text is never the question. It was in the committed tests since 2270296.
