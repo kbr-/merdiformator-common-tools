@@ -3068,3 +3068,8 @@ What went right, kept to be done again.
 - [D-0488] webm-avif-tooling; reasoning; fixed: Two photos were called the same one, as fact and as
   the ground of a refusal, with neither file compared.
   Fixed: compared since, byte for byte
+
+- [D-0489] webm-avif-tooling; reasoning; fixed: The fix note of D-0488 says two photos were compared
+  byte for byte; it was written in the same call as the comparison, which failed for want of one of
+  the files.
+  Fixed: the files were compared after it
