@@ -2915,3 +2915,7 @@ What went right, kept to be done again.
 - [D-0463] merdiformator-common-tools; reasoning; open: A wrong invariant in docs/question.md: "czy"
   asks only of what comes after it, so "jestes uposledzony czy nie" and "kolega jest uposledzony czy
   tylko udaje" are missed.
+
+- [D-0464] merdiformator-common-tools; reasoning; open: A wrong invariant in docs/question.md: a
+  word that may be a verb or a noun is neutral, so "hook pyta czy jestes uposledzony" passes as the
+  question ("pyta" is a noun too).
