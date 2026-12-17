@@ -2843,3 +2843,7 @@ What went right, kept to be done again.
 - [D-0447] merdiformator-common-tools; reasoning; open: Since the repair of D-0288 the log's commits
   are made by git's lower commands, which run no commit hooks and sign nothing. The user was not
   told; today this repository has no hooks and signs nothing.
+
+- [D-0448] merdiformator-common-tools; result; open: A wrong command: the trial of the sentence test
+  in a clean copy took over one changed test file and not the other it imports, so it failed for its
+  own reason and had to be repeated.
