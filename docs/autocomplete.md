@@ -69,3 +69,5 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
   the moment it stopped asking.
 
 - [A-0029] "dziękuję za puchar, fajrant" The user: "kolejna jego podpowiedz"
+
+- [A-0030] "dobranoc, mordo" The user: "kolejna jego podpowiedz"
