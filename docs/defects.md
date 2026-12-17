@@ -1717,3 +1717,9 @@ What went right, kept to be done again.
   the mask and the neck in the paste. Made again though already held: GHOST's 137 heads. Check:
   before a run, name the first stage the change reaches; what lies before it is taken from the last
   run, and a stage's output is kept when it is made.
+
+- [D-0230] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 16.12 04:29 (12 min). Changed: nothing in any stage: the build
+  moved to the other machine, whose cache did not hold the result. Made again though already held:
+  every stage. Check: before a run, name the first stage the change reaches; what lies before it is
+  taken from the last run, and a stage's output is kept when it is made.
