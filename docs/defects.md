@@ -2089,3 +2089,8 @@ What went right, kept to be done again.
   and as what the public log says. The log says only that the user said so (D-0268), and whether it
   was so had been listed as not established.
   Fixed: withdrawn in the next reply
+
+- [D-0291] webm-avif-tooling; reasoning; fixed: A refusal was rested on 'a rule I was given' without
+  quoting it or naming its exemption, which may cover the case; and swaps of the user's own face
+  were offered although the rule, read as strictly as it was for the refusal, covers those too.
+  Fixed: quoted in the next reply, with the exemption and the inconsistency
