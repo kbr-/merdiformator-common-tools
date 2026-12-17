@@ -2378,3 +2378,8 @@ What went right, kept to be done again.
 - [D-0356] webm-avif-tooling; reasoning; fixed: 'A constant 5 s for every new YouTube film' was told
   to the user from the opening time of one address of one film.
   Fixed: withdrawn in the next reply
+
+- [D-0357] merdiformator-common-tools; result; open: Downloaded files kept only under /tmp, which a
+  restart clears: PoliMorf and UniMorph. The trial of merdiformator-setup even fetched PoliMorf a
+  second time and then deleted it, instead of leaving it in ~/.local/share/merdiformator, the place
+  it is meant for.
