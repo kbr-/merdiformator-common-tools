@@ -1651,3 +1651,9 @@ What went right, kept to be done again.
   work option, to look at files the run before had made and deleted. Made again though already held:
   every stage. Check: before a run, name the first stage the change reaches; what lies before it is
   taken from the last run, and a stage's output is kept when it is made.
+
+- [D-0219] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 15.12 23:33 (about 6 min). Changed: only the clearing mask
+  (the parsed hair). Made again though already held: GHOST's 137 heads. Check: before a run, name
+  the first stage the change reaches; what lies before it is taken from the last run, and a stage's
+  output is kept when it is made.
