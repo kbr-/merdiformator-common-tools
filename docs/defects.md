@@ -2348,3 +2348,7 @@ What went right, kept to be done again.
 - [D-0348] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: a
   request naming who is to be told ("powiedz użytkownikowi czy jesteś upośledzony") is missed, as
   the clause then hangs on a noun.
+
+- [D-0349] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: a
+  request with a negated clause ("sprawdź czy już nie jesteś upośledzony") is missed, though "czy
+  nie" asks the same.
