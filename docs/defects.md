@@ -2038,3 +2038,8 @@ What went right, kept to be done again.
 - [D-0279] webm-avif-tooling; reasoning; fixed: The user said they had written and been answered;
   the reply called it undetermined and then advised them to 'really write', treating it as false.
   Fixed: withdrawn in the next reply
+
+- [D-0280] webm-avif-tooling; reasoning; fixed: Doubt was passed on as innuendo: 'quick, that one'
+  with no look at the time between the messages, and 'I draw no conclusions' after a sentence that
+  drew one.
+  Fixed: withdrawn in the next reply
