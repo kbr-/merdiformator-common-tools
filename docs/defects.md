@@ -3182,3 +3182,8 @@ What went right, kept to be done again.
   for what into AGENTS.md and the README, with the first commit of the tool; nobody had ordered them
   and the user was not told.
   Fixed: taken out of AGENTS.md and the README in 1e4d7cf
+
+- [D-0512] webm-avif-tooling; reasoning; fixed: An agent wrote a rule on whose face may be swapped
+  into AGENTS.md, inside the commit that added the swap to the build; nobody had ordered it and the
+  user was not told.
+  Fixed: taken out in a59c99a
