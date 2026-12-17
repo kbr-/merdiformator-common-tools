@@ -10,6 +10,7 @@ from functools import cache
 import os
 from pathlib import Path
 
+from merdiformator_tools import defect_posterior
 from merdiformator_tools.defects import Counters, answer_line
 from merdiformator_tools.dictionary import load, stripped
 from merdiformator_tools.question import Reader, sent_by_a_hook
@@ -50,5 +51,5 @@ def instruction(counters: Counters) -> str:
     """What the agent is told when the question comes: the model's figure and the sentence to answer with."""
     return (f"{MARK} Padło pytanie, czy jesteś upośledzony. Model z merdiformator-common-tools "
             f"(merdiformator-defects stats: {counters.deliveries} oddanych rzeczy, {counters.breaks} wpadek, "
-            f"kryterium rounds 2, prior Gamma(1/2, 1/1000)). "
+            f"kryterium rounds 2, prior {defect_posterior.written()} z data/prior.txt). "
             f"Odpowiedz tymi trzema zdaniami, dosłownie, każde w osobnej linii:\n{answer_line(counters)}")

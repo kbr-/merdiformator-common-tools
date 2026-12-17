@@ -29,10 +29,16 @@ its continued fraction (Lentz's method) above; quantiles by bisection on it, dow
 
 import argparse
 from dataclasses import dataclass
+from fractions import Fraction
 from math import exp, inf, lgamma, log
+from pathlib import Path
+import re
 import sys
 
-DEFAULT_PRIORS = ("vague=0.5,0.001",)
+import mpmath
+
+# One decimal number: the chance, before any data, that a task costs 2+ rounds on average (r > 1/2).
+PRIOR_FILE = Path(__file__).resolve().parents[2] / "data" / "prior.txt"
 
 
 @dataclass(frozen=True)
@@ -178,6 +184,27 @@ def criteria(rounds: float, tail_rounds: int) -> list[Criterion]:
     ]
 
 
+def prior() -> Fraction:
+    """The number in ``PRIOR_FILE``, exactly as it is written there."""
+    text = PRIOR_FILE.read_text().strip()
+    if not re.fullmatch(r"0\.\d*[1-9]\d*", text):
+        raise ValueError(f"{PRIOR_FILE}: one decimal number between 0 and 1 is wanted, such as 0.001, not {text!r}")
+    return Fraction(text)
+
+
+def written() -> str:
+    """The same number, as Polish writes it."""
+    prior()
+    return PRIOR_FILE.read_text().strip().replace(".", ",")
+
+
+def the_prior() -> tuple[str, Gamma]:
+    """The prior on r: Gamma(1/2, b) with P(r > 1/2) = erfc(√(b/2)) equal to ``prior()``."""
+    p = prior()
+    with mpmath.workdps(40):
+        return "prior", Gamma(0.5, float(2 * mpmath.erfinv(1 - mpmath.mpf(p.numerator) / p.denominator) ** 2))
+
+
 def parse_prior(text: str) -> tuple[str, Gamma]:
     """``NAME=SHAPE,RATE`` as a named Gamma(SHAPE, RATE) prior."""
     name, sep, params = text.partition("=")
@@ -216,7 +243,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--deliveries", type=int, required=True, help="work handed over as done (N)")
     parser.add_argument("--breaks", type=int, required=True, help="breaks in it the user had to correct (K)")
     parser.add_argument("--prior", type=parse_prior, action="append",
-                        help=f"a prior NAME=SHAPE,RATE, repeatable (default: {' '.join(DEFAULT_PRIORS)})")
+                        help=f"a prior NAME=SHAPE,RATE, repeatable (default: the one of {PRIOR_FILE.name})")
     parser.add_argument("--rounds", type=float, default=2.0,
                         help="criterion rounds N: a task costs N+ rounds on average (default 2)")
     parser.add_argument("--tail-rounds", type=int, default=3,
@@ -232,7 +259,7 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("--tail-rounds must be at least 1")
     if args.deliveries < 0 or args.breaks < 0:
         parser.error("--deliveries and --breaks must be non-negative")
-    priors: list[tuple[str, Gamma]] = args.prior or [parse_prior(p) for p in DEFAULT_PRIORS]
+    priors: list[tuple[str, Gamma]] = args.prior or [the_prior()]
     sys.stdout.write(report(priors, args.deliveries, args.breaks, args.level, args.rounds, args.tail_rounds) + "\n")
 
 

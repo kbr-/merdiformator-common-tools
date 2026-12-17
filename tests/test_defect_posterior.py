@@ -80,7 +80,7 @@ def test_the_multiplier_is_unbounded_from_one_breaks_per_delivery() -> None:
 
 
 def test_a_session_of_8_deliveries_and_5_breaks(capsys: pytest.CaptureFixture[str]) -> None:
-    main(["--deliveries", "8", "--breaks", "5"])
+    main(["--deliveries", "8", "--breaks", "5", "--prior", "vague=0.5,0.001"])
     out = capsys.readouterr().out.splitlines()
     after = next(row for row in out if row.startswith("vague after"))
     assert after.startswith("vague after: Gamma(5.5, 8.001); mean r 0.69")

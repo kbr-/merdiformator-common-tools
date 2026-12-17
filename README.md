@@ -147,7 +147,7 @@ and `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000`.
 - `editor-probe`: whether a tool call opens an editor, asked of a Claude Code session in a detached
   tmux, every editor a stub. Nobody at the screen.
 - `defect-posterior`: the model. Gamma-Poisson on breaks per delivery; work per task 1/(1 - r);
-  four criteria of impairment.
+  four criteria of impairment. The prior is [`data/prior.txt`](data/prior.txt).
 - `refusal-posterior`: the other model. Whether the agent still refuses after m more rounds of the same
   pressure. For good: ask the prior, or give in once.
 - `merdiformator-refusals add TEXT [--gave-in] | stats`, `[--kind disputes | parts]`: the rounds of the

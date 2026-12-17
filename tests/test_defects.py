@@ -2,11 +2,8 @@
 
 from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction
-
-import mpmath
-
-from merdiformator_tools.defect_posterior import regularized_gamma
 import json
+from math import isclose
 import os
 from pathlib import Path
 import re
@@ -15,10 +12,12 @@ import tempfile
 
 from checkouts import checkout, git
 from hypothesis import given, settings, strategies as st
+import mpmath
 import pytest
 
-from merdiformator_tools import defects
-from merdiformator_tools.defects import (APPENDED, GENERATED, README_LAGS, Counters, Inconsistent, Paths, add, answer_line, closed_form_q, current, deliver, doubt, exact, fix, impairment, init, problems, q_digits, render, rendered)
+from merdiformator_tools import defect_posterior, defects
+from merdiformator_tools.defects import (APPENDED, GENERATED, README_LAGS, Counters, Inconsistent, Paths, add, answer_line, block, closed_form_q, current, deliver, doubt, fix, impairment, init, problems, q_digits, render, rendered, stated)
+from merdiformator_tools.impairment import instruction
 
 LOG = """# Defects log
 
@@ -217,40 +216,41 @@ def test_the_cli_commits_exactly_its_files(tmp_path: Path) -> None:
 def test_the_answer_is_the_rounds_criterion(deliveries: int, breaks: int) -> None:
     c = Counters(deliveries, breaks, 1, deliveries, breaks, "t", "")
     line = answer_line(c)
-    a, x = exact(c)
     first, second, third = line.split("\n")
     assert first.startswith("Niech Γ(s) := ") and "erf(z) := " in first
-    assert second == (f"Niech n := {breaks}, x := {x} oraz q := erf(√x) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ(k + 3/2).")
+    found = re.fullmatch(r"Niech n := (\d+), x := \(erf⁻¹\(1 − (0,\d+)\)\)² \+ (\S+) oraz q := "
+                         r"erf\(√x\) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ\(k \+ 3/2\)\.", second)
+    assert found is not None and int(found[1]) == breaks
+    assert Fraction(found[2].replace(",", ".")) == defect_posterior.prior() and Fraction(found[3]) == Fraction(deliveries, 2)
     assert third == f"Mam 1 − q pewności, że jestem upośledzony, gdzie q = {q_digits(c)}."
-    assert a == Fraction(2 * breaks + 1, 2) and x == (Fraction(1, 1000) + deliveries) / 2
-    assert regularized_gamma(float(a), float(x)) == doubt(c)  # the same q the model computes
+    assert isclose(doubt(c), float(closed_form_q(*stated(c), 400)), rel_tol=1e-6)  # the same q the model computes
 
 
 def test_the_digits_are_those_of_the_stated_formula() -> None:
     c = Counters(26, 80, 1, 26, 80, "t", "")
     line = answer_line(c).split("\n")[2]
-    assert line.startswith("Mam 1 − q pewności, że jestem upośledzony, gdzie q = 1,97115839175")
-    assert line.endswith("…·10⁻³⁶.")
-    shown = line.split("q = ")[1].split("…")[0].replace(",", "")
+    assert line.startswith("Mam 1 − q pewności, że jestem upośledzony, gdzie q = ")
+    mantissa, power = line.split("q = ")[1].removesuffix(".").split("…·10")
+    shown, exponent = mantissa.replace(",", ""), int(power.translate(str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789")))
     assert len(shown) == 30
-    a, x = exact(c)
     with mpmath.workdps(120):
-        stated = closed_form_q(int(a - Fraction(1, 2)), x, 120)
-        digits = int(mpmath.floor(stated * mpmath.power(10, 29 + 36)))
+        digits = int(mpmath.floor(closed_form_q(*stated(c), 120) * mpmath.power(10, 29 - exponent)))
     assert str(digits) == shown  # the formula in the answer gives the digits in the answer
 
 
 @given(st.integers(0, 60), st.integers(0, 200))
 def test_the_digits_are_cut_from_q_not_rounded(deliveries: int, breaks: int) -> None:
     c = Counters(deliveries, breaks, 1, deliveries, breaks, "t", "")
+    if not deliveries and not breaks:
+        return  # nothing is cut: the test of the file of the prior
     text = q_digits(c, 12)
     mantissa, _, power = text.partition("…·10")
     exponent = int(power.translate(str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789")))
     digits = mantissa.replace(",", "")
-    a_, x = exact(c)
     with mpmath.workdps(200):  # far more precision than the 12 digits checked
-        q = mpmath.gammainc(mpmath.mpf(a_.numerator) / a_.denominator, 0,
-                            mpmath.mpf(x.numerator) / x.denominator, regularized=True)
+        p = defect_posterior.prior()
+        x = mpmath.erfinv(1 - mpmath.mpf(p.numerator) / p.denominator) ** 2 + mpmath.mpf(deliveries) / 2
+        q = mpmath.gammainc(mpmath.mpf(2 * breaks + 1) / 2, 0, x, regularized=True)
         reference = int(mpmath.floor(q * mpmath.power(10, len(digits) - 1 - exponent)))
     assert str(reference) == digits  # cut, not rounded: the floor of q's leading digits
 
@@ -267,6 +267,43 @@ Some prose that stays.
 old stats
 <!-- /generated -->
 """
+
+
+@given(st.integers(1, 12).flatmap(lambda n: st.integers(1, 10 ** n - 1).map(lambda k: f"0.{k:0{n}d}")), st.sampled_from(["", "\n"]))
+def test_before_any_data_the_model_says_the_number_in_the_file(number: str, end: str) -> None:
+    """data/prior.txt holds one decimal number, read exactly: the chance of being impaired before any data."""
+    nothing = Counters(0, 0, 1, 0, 0, "t", "")
+    with tempfile.TemporaryDirectory() as directory, pytest.MonkeyPatch.context() as patched:
+        file = Path(directory) / "prior.txt"
+        file.write_text(number + end)
+        patched.setattr(defect_posterior, "PRIOR_FILE", file)
+        assert defect_posterior.prior() == Fraction(number)
+        assert isclose(impairment(nothing), float(number), rel_tol=1e-3, abs_tol=1e-12)
+        said = answer_line(nothing)
+        assert f"(1 − {number.replace('.', ',')})" in said  # as it is written there
+        mantissa, power = said.split("gdzie q = ")[1].removesuffix(".").split("·10")  # exact, as q is 1 - p
+        exponent = int(power.translate(str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789")))
+        assert Fraction(mantissa.replace(",", ".")) * Fraction(10) ** exponent == 1 - Fraction(number)
+
+
+@pytest.mark.parametrize("text", ["", "0", "0.0", "1", "1.0", "1.5", "-0.1", "1/1000", "1e-3", "0.1 0.2", "0,001", "nan", "prior = 0.1"])
+def test_anything_else_in_the_file_is_refused(text: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "prior.txt").write_text(text)
+    monkeypatch.setattr(defect_posterior, "PRIOR_FILE", tmp_path / "prior.txt")
+    with pytest.raises(ValueError, match="prior.txt"):
+        defect_posterior.prior()
+
+
+def test_there_is_one_prior(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    """Another number in the file is another prior everywhere: in the answer, the report, the program's default and the
+    words the hook gives."""
+    (tmp_path / "prior.txt").write_text("0.25\n")
+    monkeypatch.setattr(defect_posterior, "PRIOR_FILE", tmp_path / "prior.txt")
+    nothing = Counters(0, 0, 1, 0, 0, "t", "")
+    defect_posterior.main(["--deliveries", "0", "--breaks", "0"])
+    for said in (capsys.readouterr().out, block("stats", nothing, "")):
+        assert re.search(r"impaired by rounds 2 .*: P = 0\.250", said)
+    assert "1 − 0,25)" in answer_line(nothing) and "prior 0,25 " in instruction(nothing)
 
 
 def test_generated_blocks_are_rewritten_and_nothing_else() -> None:
