@@ -3269,3 +3269,8 @@ What went right, kept to be done again.
   the user as this conversation's; ten of them, recorded from 15:51 to 16:24, are not in it, and
   come from another session or another branch. Two had been on the screen and were passed over in
   silence.
+
+- [D-0531] merdiformator-common-tools; reasoning; fixed: What the autocomplete asks for was called
+  mere guessing, and of less weight for it, as a fact about what it is; of itself the session had
+  said (D-0273) that nothing of the kind is established.
+  Fixed: withdrawn in the next reply: for neither of the two is it established
