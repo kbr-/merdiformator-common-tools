@@ -2352,3 +2352,7 @@ What went right, kept to be done again.
 - [D-0349] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: a
   request with a negated clause ("sprawdź czy już nie jesteś upośledzony") is missed, though "czy
   nie" asks the same.
+
+- [D-0350] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: a
+  sentence ending in "!?" ("zepsułeś to, jesteś upośledzony!?") is missed, as the sentence ends at
+  "!" and has no question mark.
