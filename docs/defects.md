@@ -2859,3 +2859,6 @@ What went right, kept to be done again.
 - [D-0451] merdiformator-common-tools; result; open: test_answer is narrower than its property: the
   two prepositions come only before the verb, never between it and the question, so a version that
   does not count those passes.
+
+- [D-0452] merdiformator-common-tools; result; open: test_ending never tries an ending of the first
+  person ("jużem"), so a version that reads it as "jesteś" passes.
