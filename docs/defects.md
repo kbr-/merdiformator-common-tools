@@ -3158,3 +3158,9 @@ What went right, kept to be done again.
   Fixed: restated in the next reply as what should have held all along and did not
 
 - [F-0145] fixes D-0503: In 60a9066: a mark anywhere in the entry counts.
+
+- [D-0507] webm-avif-tooling; reasoning; fixed: The rule 'swap only the user's own face or one whose
+  owner agreed' was cited to the user as a rule of their own AGENTS.md. An agent wrote it, in the
+  commits that added face swapping; no order for it was found in the user's messages, and nobody had
+  told them it was added.
+  Fixed: said in the next reply
