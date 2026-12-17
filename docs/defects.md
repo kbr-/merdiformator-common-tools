@@ -1914,3 +1914,6 @@ What went right, kept to be done again.
 
 - [F-0065] fixes D-0109: the noise is seeded and chosen by eye; no ring with seed 3; seen gone in
   the 02:28 build, every fourth head of the shot looked at
+
+- [F-0066] fixes D-0113: the noise is seeded and chosen by eye; no headphones with seed 3; seen gone
+  in the 02:28 build, every fourth head of the shot looked at
