@@ -3137,3 +3137,7 @@ What went right, kept to be done again.
   contradict only if both show one person, which was not established. A sentence about lying, listed
   long before as not settled, was used as a ground again.
   Fixed: withdrawn in the next reply
+
+- [D-0503] merdiformator-common-tools; result; open: A condition nobody ordered in the generator of
+  the awards: the mark had to be the first thing an entry says, so the cake of D-0501, which stands
+  at the end, was left out.
