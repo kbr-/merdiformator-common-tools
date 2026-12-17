@@ -3264,3 +3264,8 @@ What went right, kept to be done again.
   eleven pieces of work as done and entered none with deliver, against the standing rule; the rate
   of breaks per delivery was too high by them all day.
   Fixed: the eleven are entered now, marked as late
+
+- [D-0530] merdiformator-common-tools; reasoning; open: The 43 rounds of the refusal were told to
+  the user as this conversation's; ten of them, recorded from 15:51 to 16:24, are not in it, and
+  come from another session or another branch. Two had been on the screen and were passed over in
+  silence.
