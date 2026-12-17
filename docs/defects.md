@@ -2392,3 +2392,7 @@ What went right, kept to be done again.
 - [D-0359] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: an
   adverb between the request and "czy" ("powiedz szczerze czy ...") makes gov the adverb, so the
   request is missed.
+
+- [D-0360] merdiformator-common-tools; reasoning; open: docs/question.md lets the ending of "jestes"
+  follow any word that is not a verb, so without diacritics an English plural ("tests", "kods")
+  counts as the copula.
