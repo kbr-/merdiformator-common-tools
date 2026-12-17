@@ -2528,3 +2528,7 @@ What went right, kept to be done again.
 
 - [D-0379] merdiformator-common-tools; reasoning; open: The agent did not see that the gap it had
   just described was a defect; the user had to tell it to log the gymnastics.
+
+- [D-0380] webm-avif-tooling; result; fixed: Stickers: the edge of the black bar was in the pattern
+  followed, and is in every frame, so the emoji stayed after its head had left.
+  Fixed: bars are left out of the pattern and the picture is carried on over them; property test
