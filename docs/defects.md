@@ -2629,3 +2629,7 @@ What went right, kept to be done again.
 - [F-0109] fixes D-0389: In 5323af2, with property tests on invented words.
 
 - [F-0110] fixes D-0397: In 5323af2, with property tests on invented words.
+
+- [D-0403] merdiformator-common-tools; reasoning; open: One more case table proposed: a set A of
+  names of the agent ("merdiformatorek", "morda", ...), called a parameter so as not to look like a
+  table, right after the user had refused case tables and the agent had logged two entries about it.
