@@ -3015,3 +3015,7 @@ What went right, kept to be done again.
 
 - [D-0482] merdiformator-common-tools; result; open: Waiting for nothing again: a background command
   polls with sleep for the end of the broken versions, whose own task announces it.
+
+- [D-0483] merdiformator-common-tools; reasoning; open: Asked for an automation that takes the cups
+  out of the log, the agent first searched the log for the cups by hand and printed them: nothing in
+  the work needs to know which they are, and the output cost tokens for nothing.
