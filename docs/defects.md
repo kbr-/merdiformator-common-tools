@@ -2585,3 +2585,6 @@ What went right, kept to be done again.
 - [D-0393] webm-avif-tooling; reasoning; open: Emoji ordered to fit heads were made up to 1.9 times
   as wide as the head and covered most of the scene: to hide a strip of chin they were enlarged by a
   third, though the chin was no fault.
+
+- [D-0394] webm-avif-tooling; reasoning; open: The clip with the oversized emoji was handed over as
+  good: it was looked at for whether the heads were covered, never for what was left of the scene.
