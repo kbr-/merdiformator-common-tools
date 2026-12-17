@@ -284,21 +284,21 @@ def test_generated_blocks_are_rewritten_and_nothing_else() -> None:
     assert rendered("# no markers\n", c, "") == "# no markers\n"
 
 
-WORDS = st.lists(st.sampled_from(["🏆", "cup", "<!-- /generated -->", "<!-- generated: awards -->", "[x](y)", "-", ">", "żółw"]), max_size=5).map(" ".join)
+WORDS = st.lists(st.sampled_from(["🏆", "🎂", "cup", "<!-- /generated -->", "<!-- generated: awards -->", "[x](y)", "-", ">", "żółw"]), max_size=5).map(" ".join)
 HEADS = st.sampled_from(["", "[D-0007] some-repo; reasoning; open: ", "[D-0012] r; result; fixed: "])
 
 
 @st.composite
 def entries(draw: st.DrawFn) -> tuple[bool, str]:
-    """An entry of the log, and whether it is an award: marked with a cup as the first thing it says."""
+    """An entry of the log, and whether it is an award: marked with a cup or a cake as the first thing it says."""
     award = draw(st.booleans())
-    first = ("🏆 " if award else "no ") + draw(WORDS)
+    first = (draw(st.sampled_from(["🏆 ", "🎂 "])) if award else "no ") + draw(WORDS)
     more = draw(st.lists(st.tuples(st.sampled_from(["  ", "  - "]), WORDS).map(lambda line: f"{line[0]}x {line[1]}"), max_size=3))
     return award, "\n".join([f"- {draw(HEADS)}{first}", *more])
 
 
 @given(st.lists(entries(), max_size=6), st.lists(entries(), max_size=3), st.sampled_from(["", "# Defects log\n\n## Worked\n\n"]))
-def test_every_cup_is_awarded_once(old: list[tuple[bool, str]], new: list[tuple[bool, str]], head: str) -> None:
+def test_every_award_is_shown_once(old: list[tuple[bool, str]], new: list[tuple[bool, str]], head: str) -> None:
     """The section holds each marked entry as it stands in the log, once, in its order, with a link to its line, and
     nothing else; and as the log only grows, what it holds never changes."""
     c = Counters(0, 0, 1, 0, 0, "t", "")
@@ -311,10 +311,10 @@ def test_every_cup_is_awarded_once(old: list[tuple[bool, str]], new: list[tuple[
         held = once.split("<!-- generated: awards -->\n")[1].removesuffix("<!-- /generated -->\n\nafter\n")
         found = []
         for text in held.rstrip("\n").split("\n\n") if held else []:
-            link = re.search(r"\[🏆\]\(docs/defects\.md\?plain=1#L(\d+)\)", text)
+            link = re.search(r"\[(🏆|🎂)\]\(docs/defects\.md\?plain=1#L(\d+)\)", text)
             assert link is not None
-            text = text.replace(link[0], "🏆", 1).replace("&lt;!--", "<!--")
-            assert "\n".join(log.split("\n")[int(link[1]) - 1:]).startswith(text)  # the link is to the entry itself
+            text = text.replace(link[0], link[1], 1).replace("&lt;!--", "<!--")
+            assert "\n".join(log.split("\n")[int(link[2]) - 1:]).startswith(text)  # the link is to the entry itself
             found.append(text)
         return found, held
     before, held = shown(old)

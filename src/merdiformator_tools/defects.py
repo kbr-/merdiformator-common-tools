@@ -159,21 +159,21 @@ def read_text(path: Path) -> str:
         return ""
 
 
-AWARD = re.compile(r"- (\[D-\d{4,}\] [^;]*; [^;]*; [^:]*: )?🏆")
+AWARD = re.compile(r"- (\[D-\d{4,}\] [^;]*; [^;]*; [^:]*: )?(🏆|🎂)")
 GENERATED = re.compile(r"(<!-- generated: (answer|stats|awards) -->\n)(.*?)(<!-- /generated -->)", re.S)
 
 
 def awards(log: str) -> str:
-    """The log's entries marked with a cup, the first thing they say: each as it stands there, its cup a link to its
-    line. The log is append-only, so the lines stay."""
+    """The log's entries marked with a cup or a cake, the first thing they say: each as it stands there, its mark a
+    link to its line. The log is append-only, so the lines stay."""
     lines = log.split("\n")
     found = []
     for number, line in enumerate(lines, 1):
-        if not AWARD.match(line):
+        if not (award := AWARD.match(line)):
             continue
         more = itertools.takewhile(lambda other: other.startswith("  "), lines[number:])
-        text = "\n".join([line, *more]).replace("🏆", f"[🏆](docs/defects.md?plain=1#L{number})", 1)
-        found.append(text.replace("<!--", "&lt;!--"))
+        linked = f"{line[:award.start(2)]}[{award[2]}](docs/defects.md?plain=1#L{number}){line[award.end(2):]}"
+        found.append("\n".join([linked, *more]).replace("<!--", "&lt;!--"))
     return "\n\n".join(found) + "\n" if found else ""
 
 
