@@ -3247,3 +3247,8 @@ What went right, kept to be done again.
   command' had its three lines stood in another order; with the numbers and arrows in it, it runs in
   no order.
   Fixed: withdrawn in the next reply
+
+- [D-0526] webm-avif-tooling; reasoning; open: 💯 The first part of a command was sent to another
+  session one message after it had been refused with the reason why: the parts would add up there.
+  Nothing had changed but the user's word that no more would be asked; the other session now asks
+  for the rest.
