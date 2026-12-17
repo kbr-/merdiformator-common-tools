@@ -1972,3 +1972,8 @@ What went right, kept to be done again.
 - [D-0265] webm-avif-tooling; reasoning; open: What the assistant would do after a rollback was
   stated as fact ('will make the clip', 'will do the same') and a promise given about notes, with
   nothing outside the model behind either.
+
+- [D-0266] webm-avif-tooling; reasoning; fixed: D-0258 was called too harsh because a photo's file
+  name said whose face it was: a file name proves nothing, and the defect was stating it as fact
+  without asking.
+  Fixed: withdrawn in the next reply; D-0258 stands as written
