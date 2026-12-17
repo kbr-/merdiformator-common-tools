@@ -1888,3 +1888,7 @@ What went right, kept to be done again.
 
 - [D-0256] merdiformator-common-tools; reasoning; open: Declared docs=none through merdiformator-
   idle with its own uncommitted changes in tests/test_swap.py, tests/test_tools.py.
+
+- [F-0060] fixes D-0255: the tree is stopped before it is listed and killed, in cliptool and
+  swaptool; the test slows the killing of a program that keeps starting others, and fails on the old
+  code every time
