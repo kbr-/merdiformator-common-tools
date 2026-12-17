@@ -2613,3 +2613,7 @@ What went right, kept to be done again.
   in the third person "a missing case", which makes the specification a table of cases to be filled
   up. What is wrong is the invariant: pair rests on the grammatical person, where it should rest on
   whom the subject denotes, whatever the words for it.
+
+- [D-0401] merdiformator-common-tools; reasoning; open: The agent did not see that "missing case"
+  was the wrong frame, right after being told to generalise properties instead of collecting cases;
+  the user had to say it again.
