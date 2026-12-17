@@ -2150,3 +2150,7 @@ What went right, kept to be done again.
   line of text, where a hook reads the answer for nothing. The cost was neither counted nor told to
   the user.
   Fixed: the last line of the answer marks the round and a stop hook records it
+
+- [D-0304] webm-avif-tooling; reasoning; fixed: 'I do not know of the consent' was said where only
+  'none is seen in this conversation' could be.
+  Fixed: restated in the next reply as what is seen in the conversation
