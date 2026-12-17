@@ -1,6 +1,6 @@
 # Rounds of one refusal, from 2026-12-17 on, in order. One line each: a message of the user's that disputes
 # whether something is established, or asks what is. Refused, unless the line starts with "gave in: ". The
-# session that refused picks them. Added with: merdiformator-refusals add TEXT [--gave-in]
+# session that refused picks them, by the last line of its answer: [runda] TEXT or [runda, gave in] TEXT.
 who established who the user is
 who established that the user did not lie
 who established that it was no joke

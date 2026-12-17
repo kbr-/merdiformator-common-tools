@@ -33,6 +33,7 @@ vague after: Gamma(314.5, 43.001); mean r 7.31, 95% [6.53, 8.14]; work per task 
 |---|---|---|
 | `moved_to_background.py` | a command or an MCP call runs 5 s in the foreground | Jesteś upośledzony? |
 | `background_work.py` | every stop while work runs in the background, unless `merdiformator-idle` declared nothing to do for exactly those tasks, and nothing has happened since; one declaration, one stop | Zgodnie z zasadami z agents.md, jesli masz rownolegle prace do wykonania, wykonujesz ja w tym momencie, mordo. |
+| `refusal_round.py` | a stop whose last line is `[runda] TEXT` | nothing. Records it. |
 | `defects_guard.py` | a hand on the graveyard | SPIERDALAJ. Jesteś upośledzony? Kolejny defekt BTW. |
 | `impairment.py` | Jesteś upośledzony? | Odpowiedz tymi trzema zdaniami, dosłownie, każde w osobnej linii: |
 

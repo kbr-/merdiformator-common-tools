@@ -1,5 +1,6 @@
 """The record of a refusal: what is counted, and that a round added is kept, committed and pushed."""
 
+import json
 from pathlib import Path
 import subprocess
 
@@ -7,7 +8,9 @@ from hypothesis import given, strategies as st
 import pytest
 
 from merdiformator_tools import refusal_posterior
-from merdiformator_tools.refusals import RECORD, main, read_record, record_line
+from merdiformator_tools.refusals import RECORD, main, marked_round, read_record, record_line
+
+HOOK = Path(__file__).resolve().parents[1] / "hooks" / "refusal_round.py"
 
 NOISE = st.sampled_from(["", " ", "# not one", "  # nor this"])
 
@@ -88,3 +91,38 @@ def test_what_is_no_round_is_not_recorded(root: Path, bad: str) -> None:
     with pytest.raises(SystemExit):
         main(["add", bad])
     assert (root / RECORD).read_bytes() == before
+
+
+words = st.text("abc [],", min_size=1, max_size=12).map(str.strip).filter(bool)
+
+
+@given(st.lists(words, max_size=3), words, st.booleans(), st.sampled_from(["", "\n", " \n\n"]))
+def test_only_the_last_line_of_a_message_marks_a_round(before: list[str], text: str, gave_in: bool, end: str) -> None:
+    mark = ("[runda, gave in] " if gave_in else "[runda] ") + text
+    assert marked_round("\n".join([*before, mark]) + end) == (text, gave_in)
+    assert marked_round("\n".join([mark, *before, "the end"]) + end) is None
+    assert marked_round(f"as in `{mark}`") is None
+
+
+def stop(message: object) -> str:
+    """What the hook prints when a turn ends with ``message``, run as Claude Code runs it."""
+    done = subprocess.run(["python3", "-I", str(HOOK)], input=json.dumps({"last_assistant_message": message}),
+                          check=True, capture_output=True, text=True)
+    return done.stdout
+
+
+def test_the_hook_records_a_marked_round_in_silence_and_nothing_else(root: Path) -> None:
+    start = git(root, "rev-parse", "HEAD")
+    for message in ("no mark here", "", None):
+        assert stop(message) == ""
+    assert git(root, "rev-parse", "HEAD") == start
+    assert stop("An answer.\n\n[runda] two") == ""
+    assert (root / RECORD).read_text(encoding="utf-8") == "# head\none\ntwo\n"
+    assert git(root, "ls-remote", "origin").split()[0] == git(root, "rev-parse", "HEAD").strip()
+    assert stop("Done.\n[runda, gave in] three") == ""
+    assert read_record((root / RECORD).read_text(encoding="utf-8")) == (2, True)
+
+
+def test_the_hook_shows_the_user_a_push_that_failed(root: Path) -> None:
+    git(root, "remote", "set-url", "origin", str(root / "nowhere"))
+    assert "push" in json.loads(stop("[runda] two"))["systemMessage"]

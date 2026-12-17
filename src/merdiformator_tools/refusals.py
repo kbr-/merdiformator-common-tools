@@ -2,11 +2,14 @@
 
 A round is a message of the user's that disputes whether something is established, or asks what is, and
 the agent's answer: it refused, or it gave in, which ends the record. Which messages are rounds is
-judged by the agent that adds them. The model is ``merdiformator_tools.refusal_posterior``.
+judged by the agent: it ends its answer with the line ``[runda] TEXT`` or ``[runda, gave in] TEXT``, and
+the Stop hook ``hooks/refusal_round.py`` records it, at no call of the agent's. The model is
+``merdiformator_tools.refusal_posterior``.
 """
 
 import argparse
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -15,6 +18,7 @@ from merdiformator_tools.refusal_posterior import DEFAULT_MORE, DEFAULT_NEVER, r
 
 RECORD = Path("data") / "refusal_rounds.log"
 GAVE_IN = "gave in: "
+MARKED = re.compile(r"\[runda(, gave in)?\] (\S.*)")
 
 
 def read_record(text: str) -> tuple[int, bool]:
@@ -33,6 +37,14 @@ def record_line(text: str, gave_in: bool) -> str:
     if not text or len(text.splitlines()) != 1 or text.startswith(("#", GAVE_IN.strip())):
         raise ValueError(f"a round is one line, not empty, not starting with # or {GAVE_IN.strip()!r}: got {text!r}")
     return (GAVE_IN if gave_in else "") + text + "\n"
+
+
+def marked_round(message: str) -> tuple[str, bool] | None:
+    """The round a message marks, with whether the agent gave in. Only its last line can be the mark, so
+    that a message may speak of marks without making one."""
+    lines = message.strip().splitlines()
+    mark = MARKED.fullmatch(lines[-1].strip()) if lines else None
+    return (mark[2], mark[1] is not None) if mark else None
 
 
 def add_round(root: Path, text: str, gave_in: bool) -> None:
@@ -68,7 +80,8 @@ def main(argv: list[str] | None = None) -> None:
             add_round(root, args.text, args.gave_in)
         except ValueError as error:
             parser.error(str(error))
-    sys.stdout.write(stats((root / RECORD).read_text(encoding="utf-8")) + "\n")
+    said = stats((root / RECORD).read_text(encoding="utf-8"))
+    sys.stdout.write((said if args.command == "stats" else said.splitlines()[0]) + "\n")
 
 
 if __name__ == "__main__":
