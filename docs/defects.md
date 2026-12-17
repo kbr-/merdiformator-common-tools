@@ -2792,3 +2792,7 @@ What went right, kept to be done again.
 - [D-0435] merdiformator-common-tools; reasoning; open: Stopped with work to do (2026-12-17,
   15:20:55 CET): the guard was raising false alarms in every session, and the agent waited for leave
   to repair it and declared that there was nothing to do.
+
+- [D-0436] merdiformator-common-tools; reasoning; open: Stopped with work to do (2026-12-17,
+  15:29:37 CET): the repair of the guard was ready to be tested and pushed and did not depend on the
+  tests it waited for. The stop hook blocked and was right.
