@@ -3274,3 +3274,8 @@ What went right, kept to be done again.
   mere guessing, and of less weight for it, as a fact about what it is; of itself the session had
   said (D-0273) that nothing of the kind is established.
   Fixed: withdrawn in the next reply: for neither of the two is it established
+
+- [D-0532] merdiformator-common-tools; reasoning; fixed: The autocomplete's log was told to the user
+  as one that 'only knows' suggestions and answers, as if that were a lack of the autocomplete's;
+  the session had made it so, with awards in the main log before its eyes.
+  Fixed: the log takes awards now
