@@ -1729,3 +1729,9 @@ What went right, kept to be done again.
   cached swap had no review sheets, so it was made again to get them. Made again though already
   held: every stage. Check: before a run, name the first stage the change reaches; what lies before
   it is taken from the last run, and a stage's output is kept when it is made.
+
+- [D-0232] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 16.12 05:11 (13 min). Changed: the mask and the fill on the
+  shoulders, and the enhancer left out. Made again though already held: GHOST's 137 heads. Check:
+  before a run, name the first stage the change reaches; what lies before it is taken from the last
+  run, and a stage's output is kept when it is made.
