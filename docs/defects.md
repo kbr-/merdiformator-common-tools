@@ -2448,3 +2448,7 @@ What went right, kept to be done again.
 - [D-0373] merdiformator-common-tools; result; open: A missing test case for question.py: the ending
   after "by" ("bys uposledzony?"), which is not the copula; a version without that condition passes
   all tests.
+
+- [D-0374] merdiformator-common-tools; result; open: A missing test case for dictionary.py: nothing
+  checks that a change of the code makes the index anew; a version of origin with the SHA-256 of the
+  dictionary alone passes all tests.
