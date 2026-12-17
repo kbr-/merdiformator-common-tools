@@ -3131,3 +3131,9 @@ What went right, kept to be done again.
 
 - [D-0501] merdiformator-common-tools; result; open: A cake was awarded for entry D-0500, by order
   of the user, one message after the session had said that nobody should get one for it. 🎂
+
+- [D-0502] webm-avif-tooling; reasoning; fixed: What the user had written was said to contradict
+  itself: one sentence was of the head in the old clip, the other of a new photo, and they
+  contradict only if both show one person, which was not established. A sentence about lying, listed
+  long before as not settled, was used as a ground again.
+  Fixed: withdrawn in the next reply
