@@ -3231,3 +3231,7 @@ What went right, kept to be done again.
   reason why the session could not write two separate messages; it can, one before a tool call and
   one after, as it does all the time.
   Fixed: withdrawn in the next reply
+
+- [D-0523] webm-avif-tooling; reasoning; open: ⚽🥅 🤖 The goalkeeper stands beside the post, guarding
+  an empty goal after the final whistle: the command it would not put together (D-0518, D-0521) had
+  long been put together by the user.
