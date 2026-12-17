@@ -2839,3 +2839,7 @@ What went right, kept to be done again.
 - [D-0446] merdiformator-common-tools; reasoning; open: The other tests were run twice in a copy of
   the repository that could not pass them, first without its environment, then with it linked in:
   one minute of computing for failures that said nothing of the change.
+
+- [D-0447] merdiformator-common-tools; reasoning; open: Since the repair of D-0288 the log's commits
+  are made by git's lower commands, which run no commit hooks and sign nothing. The user was not
+  told; today this repository has no hooks and signs nothing.
