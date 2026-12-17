@@ -2383,3 +2383,8 @@ What went right, kept to be done again.
   restart clears: PoliMorf and UniMorph. The trial of merdiformator-setup even fetched PoliMorf a
   second time and then deleted it, instead of leaving it in ~/.local/share/merdiformator, the place
   it is meant for.
+
+- [D-0358] webm-avif-tooling; reasoning; fixed: The user asked for local files and other sites as
+  sources 'unless we have it already'; we had, and instead of saying so the session set out to
+  download from another site and make a clip as a trial nobody ordered.
+  Fixed: stopped by the user; answered from what is held
