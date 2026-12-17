@@ -2076,3 +2076,7 @@ What went right, kept to be done again.
 - [D-0287] merdiformator-common-tools; result; fixed: The test of the refusal model's limit took a
   guessed tolerance, at a count of rounds where lgamma's rounding error is of the order of one.
   Fixed: m = 10^9 and a tolerance worked out beside it
+
+- [D-0288] merdiformator-common-tools; result; open: The README's line about refusal-posterior went
+  out in the commit of D-0287: add commits the whole README, not only its generated blocks, and it
+  was run over an uncommitted change there.
