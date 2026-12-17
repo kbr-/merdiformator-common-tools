@@ -3316,3 +3316,7 @@ What went right, kept to be done again.
 - [D-0540] merdiformator-common-tools; result; open: A command that would mark D-0536 and D-0537 as
   fixed also when the tests before it had failed: the commit hung on the tests, the marking did not.
   Stopped before it got there.
+
+- [D-0541] merdiformator-common-tools; reasoning; open: Defect numbers guessed again before the log
+  gave them (as in D-0353 and D-0391), this time in a script that marks entries as fixed; they came
+  out right by luck, and an entry of another session in between would have been marked instead.
