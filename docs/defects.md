@@ -1880,3 +1880,8 @@ What went right, kept to be done again.
   Check: a digest is made of something only after what it reads was read.
   Fixed: the version script fails where git cannot read the code; tests with a missing file and a
   missing folder
+
+- [D-0255] webm-avif-tooling; result; open: A program killed for running past its time could leave
+  others it started alive, holding the GPU: its descendants were listed and then killed, and one
+  started in between lived on; seen as a test that failed once in a loaded run. The same code stands
+  in faceswap-tooling. Check: the kill is tried on a program that keeps starting others.
