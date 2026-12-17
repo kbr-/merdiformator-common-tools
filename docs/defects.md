@@ -2623,3 +2623,5 @@ What went right, kept to be done again.
   Fixed: said in the next message; the old behaviour is put back into the new code and tested
 
 - [F-0107] fixes D-0377: In 5323af2, with property tests on invented words.
+
+- [F-0108] fixes D-0387: In 5323af2, with property tests on invented words.
