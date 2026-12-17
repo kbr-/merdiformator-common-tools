@@ -1832,3 +1832,10 @@ What went right, kept to be done again.
   again though already held: every stage before Wan, twice. Check: before a run, name the first
   stage the change reaches; what lies before it is taken from the last run, and a stage's output is
   kept when it is made.
+
+- [D-0248] faceswap-tooling; reasoning; open: Whole computation run again for a small part of it:
+  the head swap of the Richmond clip, 17.12 00:33 (17 min). Changed: only the seeds and TF32,
+  checked on the whole clip twice to find one head of 137 different. Made again though already held:
+  every stage before Wan, once more than needed. Check: before a run, name the first stage the
+  change reaches; what lies before it is taken from the last run, and a stage's output is kept when
+  it is made.
