@@ -2621,3 +2621,5 @@ What went right, kept to be done again.
 - [D-0402] webm-avif-tooling; reasoning; fixed: 'The tests are red on the old code' was told to the
   user with no result read: the run had been cut off by its time limit and had given none.
   Fixed: said in the next message; the old behaviour is put back into the new code and tested
+
+- [F-0107] fixes D-0377: In 5323af2, with property tests on invented words.
