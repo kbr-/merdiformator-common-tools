@@ -2344,3 +2344,7 @@ What went right, kept to be done again.
 
 - [D-0347] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: one word
   in quotes (jesteś "upośledzony"?) is missed, as every quoted part is cut out.
+
+- [D-0348] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: a
+  request naming who is to be told ("powiedz użytkownikowi czy jesteś upośledzony") is missed, as
+  the clause then hangs on a noun.
