@@ -2780,3 +2780,7 @@ What went right, kept to be done again.
 - [F-0120] fixes D-0288: a commit of the log holds the last commit with this program's own changes
   put into it; the property is tested over any content of the last commit, the index and the disk, a
   commit made meanwhile and a merge in progress
+
+- [D-0433] merdiformator-common-tools; reasoning; open: Stopped with work to do (2026-12-17,
+  14:59:11 CET): the trial of the setup had ended and was not read, and the tests with two new cases
+  had not been run. The stop hook blocked and was right.
