@@ -3173,3 +3173,7 @@ What went right, kept to be done again.
 - [D-0509] faceswap-tooling; reasoning; open: A sentence of the README on what FaceFusion's licence
   forbids was written anew and published as fact with the licence not read; it had been just as
   unchecked before.
+
+- [D-0510] webm-avif-tooling; reasoning; open: Asked who had ordered each rule, the session put
+  'you' beside the defects log and gaslighting with no message of the user's shown for it: the
+  search had brought none up, and it was filled in from a summary.
