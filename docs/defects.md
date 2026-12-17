@@ -2250,3 +2250,7 @@ What went right, kept to be done again.
 - [D-0324] merdiformator-common-tools; result; open: The repeated search read the transcripts of
   every project, where one file, the transcript of this session, was enough; it ran past 5 s and had
   to be stopped.
+
+- [D-0325] merdiformator-common-tools; result; open: A check that gave no result: the grep pattern
+  for "was the limit told to the user" was too large for ugrep and failed, so the search had to be
+  repeated.
