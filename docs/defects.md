@@ -3100,3 +3100,8 @@ What went right, kept to be done again.
   pictures are held in the model, as fact about its own insight, which was neither tried nor can be
   told from its own report.
   Fixed: withdrawn in the next reply: no tool at hand shows them, the rest is not established
+
+- [D-0495] merdiformator-common-tools; reasoning; fixed: In a farewell the user was told that the
+  day's commits were pushed and nothing was left running, with neither looked at; an entry of this
+  log had been waiting to be pushed.
+  Fixed: looked at and pushed in the next turn
