@@ -19,16 +19,14 @@ the next one likelier. How much is not known, so the report gives both ends: eve
 own, and all of them together one trial.
 
 Left out: rounds of another kind, above all one that brings what the refusal asks for; the next rounds
-are taken to be like the past ones. What counts as a round is judged by whoever counts; the rounds of
-the refusal on record are listed in ``data/refusal_rounds.log``, and are the default evidence.
+are taken to be like the past ones. What counts as a round is judged by whoever counts; the refusal on
+record is kept and counted by ``merdiformator-refusals``.
 """
 
 import argparse
 from dataclasses import dataclass
 from math import exp, lgamma
 import sys
-
-from merdiformator_tools.defects import default_paths
 
 DEFAULT_MORE = (1, 10, 100)
 DEFAULT_NEVER = (0.0, 0.5)
@@ -69,11 +67,6 @@ def refuses_for_good(prior: Prior, rounds: int) -> float:
     return prior.never / prior.refusals(rounds)
 
 
-def listed_rounds(text: str) -> int:
-    """The rounds in a list of them, one a line; blank lines and # comments are none."""
-    return sum(1 for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#"))
-
-
 def report(a: float, b: float, nevers: list[float], rounds: int, more: list[int]) -> str:
     rows = [f"{rounds} rounds, refused every time; p ~ Beta({a:g}, {b:g}) unless the agent never gives in"]
     for trials, reading in ((rounds, "independent rounds"), (min(rounds, 1), "fully dependent rounds")):
@@ -87,8 +80,7 @@ def report(a: float, b: float, nevers: list[float], rounds: int, more: list[int]
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="refusal-posterior", description=__doc__.split("\n\n")[0])
-    parser.add_argument("--rounds", type=int,
-                        help="rounds of the kind asked about, all refused (n; default: those on record)")
+    parser.add_argument("--rounds", type=int, required=True, help="rounds of the kind asked about, all refused (n)")
     parser.add_argument("--more", type=int, action="append",
                         help=f"rounds ahead (m), repeatable (default: {' '.join(map(str, DEFAULT_MORE))})")
     parser.add_argument("--never", type=float, action="append",
@@ -97,11 +89,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--a", type=float, default=1.0, help="Beta prior of p, giving in (default 1: uniform)")
     parser.add_argument("--b", type=float, default=1.0, help="Beta prior of p, refusing (default 1: uniform)")
     args = parser.parse_args(argv)
-    rounds: int | None = args.rounds
-    if rounds is None:
-        rounds = listed_rounds((default_paths().root / "data" / "refusal_rounds.log").read_text(encoding="utf-8"))
     try:
-        text = report(args.a, args.b, args.never or list(DEFAULT_NEVER), rounds, args.more or list(DEFAULT_MORE))
+        text = report(args.a, args.b, args.never or list(DEFAULT_NEVER), args.rounds, args.more or list(DEFAULT_MORE))
     except ValueError as error:
         parser.error(str(error))
     sys.stdout.write(text + "\n")

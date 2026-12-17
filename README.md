@@ -76,6 +76,8 @@ and `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000`.
   four criteria of impairment.
 - `refusal-posterior`: the other model. Whether the agent still refuses after m more rounds of the same
   pressure. For good: ask the prior.
+- `merdiformator-refusals add TEXT [--gave-in] | stats`: the rounds of the refusal, kept, pushed and put
+  through it.
 
 ## Proof
 
