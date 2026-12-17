@@ -2432,3 +2432,7 @@ What went right, kept to be done again.
 - [D-0369] merdiformator-common-tools; result; open: A missing test case for question.py: a noun
   with an "s" after it ("kods"), which is not the copula; a version that takes the ending after any
   known word passes all tests.
+
+- [D-0370] merdiformator-common-tools; result; open: A missing test case for question.py: a word in
+  capitals whose typed diacritic decides its reading ("ODPOWIEDŹ", the noun); a version that does
+  not lower the case passes all tests.
