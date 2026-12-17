@@ -2456,3 +2456,5 @@ What went right, kept to be done again.
 - [D-0375] merdiformator-common-tools; result; open: An uncommitted change of the README (the new
   setup steps) went out inside a commit of merdiformator-defects, which commits the whole README for
   its generated blocks; so the pushed README spoke of an index the pushed code did not make yet.
+
+- [F-0079] fixes D-0321: In 2270296, by docs/question.md as built, with its tests.
