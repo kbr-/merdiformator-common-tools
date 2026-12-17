@@ -1939,3 +1939,7 @@ What went right, kept to be done again.
 
 - [F-0073] fixes D-0257: the reference is a composed frame, from before Wan; seen gone in the 02:28
   build, every fourth head of the shot looked at
+
+- [D-0258] webm-avif-tooling; reasoning; open: A head swap was built, reviewed and delivered over a
+  whole night with the photo called the user's own, as fact; whose face it was had never been asked,
+  though AGENTS.md allows only the user's own face or a consenting person's.
