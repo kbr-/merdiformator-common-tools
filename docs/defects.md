@@ -1839,3 +1839,9 @@ What went right, kept to be done again.
   every stage before Wan, once more than needed. Check: before a run, name the first stage the
   change reaches; what lies before it is taken from the last run, and a stage's output is kept when
   it is made.
+
+- [D-0249] faceswap-tooling; result; open: Head swap, seen from behind, with noise seed 1 and the
+  repeatable reference: the shirt has a round neck with a light trim where the front shot has a
+  folded collar, and the hair is longer at the nape than in front. The build before had the collar
+  and the short hair. Check: the collar and the hair of the shot from behind beside a front frame,
+  at the clip's own brightness.
