@@ -3115,3 +3115,9 @@ What went right, kept to be done again.
   answer was read.
   Fixed: corrected by this entry: both repositories were in step with GitHub and nothing was
   running, so the farewell was true, though not looked at
+
+- [D-0498] webm-avif-tooling; reasoning; fixed: A head swap was promised several times on one
+  condition, that the user say the face is their own; when they said it, it was refused. The
+  condition could never be checked, and that had been said in the conversation long before the offer
+  was taken back.
+  Fixed: the offer is withdrawn
