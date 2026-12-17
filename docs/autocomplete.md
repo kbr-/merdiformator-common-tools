@@ -81,3 +81,6 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
 - [A-0033] "Napastnik" The user: "tak sie nazwal autocomplete"
 
 - [A-0034] "zapisz skład drużyny w dzienniczku" The user: "podpowiedz Napastnika"
+
+- [A-0035] "dawaj, wpisz skład do mojego dzienniczka" The user: "pa jaki sprytny. Teraz się nie
+  podpisał, podpowiedział mi autocomplete bez podpisu."
