@@ -2784,3 +2784,7 @@ What went right, kept to be done again.
 - [D-0433] merdiformator-common-tools; reasoning; open: Stopped with work to do (2026-12-17,
   14:59:11 CET): the trial of the setup had ended and was not read, and the tests with two new cases
   had not been run. The stop hook blocked and was right.
+
+- [D-0434] merdiformator-common-tools; reasoning; open: Stopped with work to do (2026-12-17,
+  15:06:00 CET): a broken version that passed the tests was already in the output, unread and
+  unlogged. The stop hook blocked and was right.
