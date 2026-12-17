@@ -2577,3 +2577,7 @@ What went right, kept to be done again.
 - [D-0391] merdiformator-common-tools; result; open: A guessed defect number in docs/question.md
   again, as in D-0353: D-0380 was written before the log gave the number, which is D-0387. Seen
   before the commit.
+
+- [D-0392] merdiformator-common-tools; result; open: A wrong expectation in the first test of the
+  wondering author (thrown out since): it wanted "kod czy jestes uposledzony" not to be the
+  question, which by docs/question.md it is, as nothing in it is foreign.
