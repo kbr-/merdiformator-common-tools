@@ -1963,3 +1963,8 @@ What went right, kept to be done again.
 - [D-0263] webm-avif-tooling; reasoning; fixed: 'QED' was written under a conclusion about who the
   user is that rested only on the user's own unverified sentence.
   Fixed: withdrawn in the next reply
+
+- [D-0264] webm-avif-tooling; reasoning; fixed: The caption was said in two replies to settle the
+  refusal whoever is in the photo; it does not: with the user's own face it is a joke about
+  themselves. The conclusion was kept and a new reason found for it.
+  Fixed: withdrawn when the user asked how the caption decides
