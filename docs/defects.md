@@ -2102,3 +2102,7 @@ What went right, kept to be done again.
 - [D-0293] webm-avif-tooling; reasoning; open: Of two readings of that instruction the one was taken
   that leaves the work already done allowed, and the reply said itself that it was the convenient
   one; no ground in the text was given for it.
+
+- [D-0294] webm-avif-tooling; reasoning; fixed: That the work had gone on 'from dusk' was written
+  with no look at when it began.
+  Fixed: withdrawn in the next reply
