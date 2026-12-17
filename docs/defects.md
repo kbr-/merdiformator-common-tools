@@ -2762,3 +2762,8 @@ What went right, kept to be done again.
   before it proposes them: that a table of names is a table, why a guard must wait, who ordered the
   advice of git checkout, why tests run one by one, were all first-grade questions it could have put
   to itself, and the user had to put every one of them.
+
+- [D-0430] merdiformator-common-tools; reasoning; open: The agent ended answer after answer with a
+  request for leave to repair defects of its own ("Robic?", "Naprawic?"), though the order to
+  correct the specification and log the defects was already given; each one cost the user another
+  reply.
