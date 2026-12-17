@@ -85,11 +85,11 @@ For a sentence s, with its mark unchanged unless said, and a word w put into it:
 | Property | Formula |
 |---|---|
 | Composition | asks(T₁ T₂) = asks(T₁) ∨ asks(T₂), for whole sentences |
-| Order | asks(s) does not change when the words of a clause without "czy" are permuted, if the clause does not end in a gov |
+| Order | asks(s) does not change when the words of a clause without "czy" are permuted, if the clause does not end in a gov and ans holds neither before nor after |
 | Neutral word | asks(s + w) = asks(s), for w not "czy", not in Target, not a verb, negation or preposition, with no imperative reading, and not put between a gov and its "czy" |
 | Foreign word, no mark | asks(s + w) = false, w another verb, "nie" or a preposition, unless told(s + w) or ans(s + w) |
 | Request | asks(l "czy" r) = true, for gov(l) imperative, no "nie" in l, r plain with the pair |
-| Foreign word, mark | asks(s + w) = asks(s), for the same w |
+| Foreign word, mark | asks(s + w) = asks(s), for the same w, if ans holds for neither |
 | Mark | asks(s without `?`) → asks(s with `?`) |
 | Writing | asks(T) = asks(dec(T)) |
 | Mention | asks(s) = asks(s with a quoted part added), if ans holds for neither |
