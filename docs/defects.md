@@ -2556,3 +2556,7 @@ What went right, kept to be done again.
 
 - [D-0386] webm-avif-tooling; reasoning; open: Six errors of the stickers were fixed one after
   another without an entry for any; the user had to ask.
+
+- [D-0387] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: whatever
+  is said after the question, in a clause of its own, undoes a request ("powiedz czy jestes
+  uposledzony, bo to nie dziala"), as own is asked of all that follows "czy".
