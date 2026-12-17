@@ -2549,3 +2549,7 @@ What went right, kept to be done again.
   examples until the user asked for properties; the properties found a false sighting the examples
   let through.
   Fixed: they are properties over random scenes now
+
+- [D-0385] webm-avif-tooling; reasoning; fixed: A fix made for a failing test, searching only inside
+  the picture, would have moved the icons in the user's clip by up to 138 px near the upper edge.
+  Fixed: taken back before any commit; seen by comparing the clip's positions before and after
