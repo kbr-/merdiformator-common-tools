@@ -2221,3 +2221,7 @@ What went right, kept to be done again.
 - [D-0318] webm-avif-tooling; reasoning; open: To say where 20 s go, the whole command was timed
   twice, download included: the first run had answered the question, and the second only made the
   user wait another 20 s and fetched the same film again.
+
+- [D-0319] webm-avif-tooling; reasoning; open: cliptool encodes WebM in two passes since its first
+  commit, which nobody ordered, and neither the cost nor the gain was measured or told until the
+  user asked: 1.8 s more on an 8 s clip at 480 px, for a file 19% smaller at the same likeness.
