@@ -3004,3 +3004,7 @@ What went right, kept to be done again.
 - [D-0479] merdiformator-common-tools; reasoning; open: The rule for "to jest ciekawe" in
   docs/question.md counts every noun as a possible third party, also one that only addresses
   ("mordo") or is told; the property test found it.
+
+- [D-0480] merdiformator-common-tools; reasoning; open: The rule Plain in docs/question.md was
+  widened to other clauses without a word on a clause with "czy", which hangs on them: so "usuń
+  hooka od pytania, czy jestes uposledzony" passed again. The table of the specification found it.
