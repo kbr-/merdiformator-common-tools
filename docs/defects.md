@@ -1981,3 +1981,8 @@ What went right, kept to be done again.
 - [D-0267] webm-avif-tooling; reasoning; open: The earlier belief about whose face was in the photo
   was said to come from the photo's file name, without checking that the name had ever been seen in
   the work; the clip's recipe reads face.jpg.
+
+- [D-0268] webm-avif-tooling; reasoning; fixed: Whose face it is was called settled 'first hand'
+  from the word of a user who in the same message said they had been lying from the start: the
+  mistake of D-0263 again, within the hour.
+  Fixed: withdrawn in the next reply
