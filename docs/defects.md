@@ -3341,3 +3341,5 @@ What went right, kept to be done again.
 - [D-0544] merdiformator-common-tools; reasoning; open: To put a drawing into the log the agent
   began to build an exception (blocks between ``` lines) to its own unordered wrapping, in place of
   asking who had ordered the wrapping and taking it out; the user had to ask.
+
+- [D-0545] merdiformator-common-tools; result; open: An edit that replaced everything between two functions of defects.py took out a third one, next_id, which another session had put there since; merdiformator-defects and merdiformator-autocomplete were broken for every session until it was put back, some minutes.
