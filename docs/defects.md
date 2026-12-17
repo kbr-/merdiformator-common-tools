@@ -1902,3 +1902,6 @@ What went right, kept to be done again.
 
 - [F-0061] fixes D-0097: the background beside the head is the shot's own, collected from its other
   frames; seen gone in the 02:28 build, every fourth head of the shot looked at
+
+- [F-0062] fixes D-0098: only the new person is put in, at one exposure in linear light, down to the
+  collar; seen gone in the 02:28 build, every fourth head of the shot looked at
