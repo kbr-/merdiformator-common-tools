@@ -2335,3 +2335,6 @@ What went right, kept to be done again.
 
 - [D-0344] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: the
   question with no verb at all ("ty upośledzony?") is missed.
+
+- [D-0345] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: the
+  question to several agents, in the plural ("jesteście upośledzeni?"), is missed.
