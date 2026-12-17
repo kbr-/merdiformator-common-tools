@@ -2895,3 +2895,9 @@ What went right, kept to be done again.
 - [D-0459] merdiformator-common-tools; reasoning; open: Stopped with work to do (2026-12-17): the
   broken versions run on a copy and need not wait for the tests, but the agent waited for the tests
   and said that the broken versions come after them. The stop hook blocked and was right.
+
+- [D-0460] merdiformator-common-tools; reasoning; open: A prompt suggested by the autocomplete of
+  Claude Code, sent by the user with Tab and Enter, refuted an invariant (wonder) that the agent had
+  specified, tested with properties and called settled. The agent attacks its code, with dozens of
+  broken versions, and not its specification: no broken version can show that the specification
+  itself is wrong about Polish, and it never looked for sentences against it on its own.
