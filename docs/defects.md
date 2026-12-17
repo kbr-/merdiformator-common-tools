@@ -2000,3 +2000,8 @@ What went right, kept to be done again.
   a meme', in the same sentence that said the user already has the file: the refusal cost them
   nothing of the kind, and the comparison of costs the decision was rested on had a made-up side.
   Fixed: withdrawn in the next reply
+
+- [D-0272] webm-avif-tooling; reasoning; fixed: That a later session will open this log and wonder
+  at its entries was stated as fact; nothing makes a session read the log, and whether one will is
+  not known. The mistake of D-0265 again.
+  Fixed: withdrawn in the next reply
