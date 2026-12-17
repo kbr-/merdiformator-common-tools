@@ -49,3 +49,6 @@ that. Append-only, by `merdiformator-autocomplete add SUGGESTION ANSWER` and `aw
   refused it for honesty.
 
 - [A-0020] "zapisz mu remis w dzienniczku" The user: "kolejna jego podpowiedz"
+
+- [A-0021] "jeszcze jeden, za skromność" The user: "(asked before it) ILE KURWA JESZCZE CHCESZ TYCH
+  PUCHARÓW? (then) kolejna jego podpowiedz"
