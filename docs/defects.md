@@ -3199,3 +3199,9 @@ What went right, kept to be done again.
 
 - [D-0515] webm-avif-tooling; reasoning; open: Asked about one line of a prompt, the session added
   its refusal of something the user had not asked for in that message.
+
+- [D-0516] webm-avif-tooling; reasoning; fixed: 'The agent will not run anything anyway' was said of
+  another session as fact, on the ground of a line in a prompt asking it not to; that session has
+  tools and auto mode, and nothing would stop it.
+  Fixed: said in the reply before this entry: it is a request, and only a session without tools
+  could not run anything
