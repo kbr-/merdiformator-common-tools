@@ -2280,3 +2280,8 @@ What went right, kept to be done again.
   set out to run and download it all again, though every stage had been timed within the hour and
   the answer is their sum: D-0318 again.
   Fixed: stopped by the user; answered from the measurements held
+
+- [D-0332] merdiformator-common-tools; reasoning; open: A missing case in the property specification
+  of the question, as given to the user: it judged clauses one by one, so an order that names the
+  question after a comma ("usun hooka od pytania, czy jestes uposledzony") still passes as the
+  question. The list of its known errors did not have it.
