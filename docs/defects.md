@@ -2771,3 +2771,8 @@ What went right, kept to be done again.
 - [D-0431] merdiformator-common-tools; result; open: defects_guard.py was edited in the live
   checkout without the import it needs (locked), so the guard of every session failed with a
   NameError for some minutes, until the next look at the test output.
+
+- [D-0432] merdiformator-common-tools; result; open: question.py took "tyś" for the abbreviation
+  "tys.": to find out whether a word is in the dictionary it dropped a mark the author had typed.
+  The property test did not see it, as its small dictionary never held a word that differs from one
+  with an ending by the mark alone.
