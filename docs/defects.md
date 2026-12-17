@@ -2258,3 +2258,7 @@ What went right, kept to be done again.
 - [D-0326] merdiformator-common-tools; result; open: The impairment hook takes other correct Polish
   sentences for a misspelt question: "jestes uprzedzony" (distance 3) and "on jest uposledzony"
   (distance 2) both pass MAX_DISTANCE = 3. No test had such a case.
+
+- [D-0327] merdiformator-common-tools; result; open: The impairment hook takes a denial or a mention
+  of the question for the question: "nie jestes uposledzony" and an order about the hook that names
+  the question without quotes both pass, at distance 0.
