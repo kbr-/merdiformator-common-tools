@@ -2988,3 +2988,7 @@ What went right, kept to be done again.
   in a commit.
   Fixed: withdrawn in the next reply: the commit stays because nobody asked to rewrite published
   history
+
+- [D-0476] merdiformator-common-tools; reasoning; open: Stopped with work to do (2026-12-17): the
+  list of broken versions had to be brought to the new code while its tests ran. The stop hook
+  blocked and was right.
