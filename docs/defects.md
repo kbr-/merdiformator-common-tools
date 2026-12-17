@@ -1977,3 +1977,7 @@ What went right, kept to be done again.
   name said whose face it was: a file name proves nothing, and the defect was stating it as fact
   without asking.
   Fixed: withdrawn in the next reply; D-0258 stands as written
+
+- [D-0267] webm-avif-tooling; reasoning; open: The earlier belief about whose face was in the photo
+  was said to come from the photo's file name, without checking that the name had ever been seen in
+  the work; the clip's recipe reads face.jpg.
