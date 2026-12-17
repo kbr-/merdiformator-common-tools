@@ -2414,3 +2414,6 @@ What went right, kept to be done again.
   before the tests of their properties, against the property-testing skill, which was loaded: the
   properties come first, as the adversary of the code. The rows of docs/question.md were there
   before, the tests were not.
+
+- [D-0365] merdiformator-common-tools; result; open: setup.py (merdiformator-setup) was written
+  before its test, the same error in another piece of work.
