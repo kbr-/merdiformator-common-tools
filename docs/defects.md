@@ -2217,3 +2217,7 @@ What went right, kept to be done again.
   the frame
 
 - [F-0076] fixes D-0315: captions are drawn on the file's own times; regression test
+
+- [D-0318] webm-avif-tooling; reasoning; open: To say where 20 s go, the whole command was timed
+  twice, download included: the first run had answered the question, and the second only made the
+  user wait another 20 s and fetched the same film again.
