@@ -2175,3 +2175,8 @@ What went right, kept to be done again.
   lines: a jump in loudness was taken, and told to the user, as the start of the voice, though the
   transcript put one word 0.3 s later.
   Fixed: timed by the mouth: 0:55.68 and 0:58.6
+
+- [D-0310] webm-avif-tooling; result; open: cliptool cuts missed a cut between two dark shots, a
+  drummer at 1:03.063 and a walking man at 1:03.096, and reported one 0.2 s later inside the second
+  shot, where a fast pan scores higher; a clip cut there would have ended on six frames of the wrong
+  shot.
