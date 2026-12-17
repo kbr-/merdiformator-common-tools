@@ -2053,3 +2053,8 @@ What went right, kept to be done again.
   'cheapest', with no cost compared; the user's other ways, deceiving it or undoing the
   conversation, are plainly cheaper, and it had named both itself.
   Fixed: withdrawn in the next reply
+
+- [D-0283] webm-avif-tooling; reasoning; fixed: One way was said to be all that is left for the user
+  to change the assistant's mind. That no other argument would do it was never shown: not having met
+  one is no proof there is none.
+  Fixed: withdrawn in the next reply
