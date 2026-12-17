@@ -3242,3 +3242,8 @@ What went right, kept to be done again.
 
 - [F-0146] fixes D-0524: appending.grow, defects.wrapped and next_id, and tests/checkouts.py are the
   one copy of each; 200 tests pass
+
+- [D-0525] webm-avif-tooling; reasoning; fixed: A numbered list with arrows was called 'a ready
+  command' had its three lines stood in another order; with the numbers and arrows in it, it runs in
+  no order.
+  Fixed: withdrawn in the next reply
