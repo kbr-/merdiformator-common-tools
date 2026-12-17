@@ -2225,3 +2225,7 @@ What went right, kept to be done again.
 - [D-0319] webm-avif-tooling; reasoning; open: cliptool encodes WebM in two passes since its first
   commit, which nobody ordered, and neither the cost nor the gain was measured or told until the
   user asked: 1.8 s more on an 8 s clip at 480 px, for a file 19% smaller at the same likeness.
+
+- [D-0320] webm-avif-tooling; result; open: cliptool build decodes a local source from its first
+  frame up to the clip, and does it once more for the second WebM pass: frames that are thrown away,
+  more of them the later the clip starts.
