@@ -2701,3 +2701,8 @@ What went right, kept to be done again.
   than they say: the request and the words after the predicate are drawn with one reading only, so
   versions pass that judge a word with several ("imperative or particle", "noun or particle")
   wrongly.
+
+- [D-0421] merdiformator-common-tools; reasoning; open: Mental gymnastics: from using one core of 16
+  the agent went straight to using all 16 at normal priority (load of its own, 5 min of CPU in 38
+  s), so that the machine of the user was of no use to them meanwhile; nothing was left free and
+  nobody was asked.
