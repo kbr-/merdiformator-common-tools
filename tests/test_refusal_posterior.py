@@ -2,11 +2,12 @@
 
 from fractions import Fraction
 from math import isclose
+from pathlib import Path
 
 from hypothesis import given, strategies as st
 import pytest
 
-from merdiformator_tools.refusal_posterior import Prior, main, refuses_for_good, still_refuses
+from merdiformator_tools.refusal_posterior import Prior, listed_rounds, main, refuses_for_good, still_refuses
 
 shapes = st.floats(0.1, 20.0)
 weights = st.floats(0.0, 1.0)
@@ -66,6 +67,25 @@ def test_the_report_gives_both_ends_of_the_dependence(capsys: pytest.CaptureFixt
     assert len(out) == 3
     assert "trials: 3" in out[1] and "1 more 0.800, for good 0.000" in out[1]
     assert "trials: 1" in out[2] and "1 more 0.667, for good 0.000" in out[2]
+
+
+@given(st.lists(st.tuples(st.sampled_from(["", " ", "# not one", "  # nor this"]), st.integers(0, 3)), max_size=8))
+def test_only_rounds_are_counted(parts: list[tuple[str, int]]) -> None:
+    lines = [line for other, rounds in parts for line in [other, *["a round, # and all"] * rounds]]
+    assert listed_rounds("\n".join(lines)) == sum(rounds for _, rounds in parts)
+
+
+def test_the_rounds_on_record_are_the_default(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                              capsys: pytest.CaptureFixture[str]) -> None:
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "refusal_rounds.log").write_text("# head\none\ntwo\nthree\n", encoding="utf-8")
+    monkeypatch.setenv("MERDIFORMATOR_TOOLS_ROOT", str(tmp_path))
+    main([])
+    on_record = capsys.readouterr().out
+    main(["--rounds", "3"])
+    assert on_record == capsys.readouterr().out
+    main(["--rounds", "0"])
+    assert capsys.readouterr().out.startswith("0 rounds")
 
 
 @pytest.mark.parametrize("bad", [["--rounds", "-1"], ["--rounds", "3", "--more", "-1"],
