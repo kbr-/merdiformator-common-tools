@@ -2162,3 +2162,7 @@ What went right, kept to be done again.
 
 - [D-0306] webm-avif-tooling; reasoning; open: The corrections of the reply before were taken over
   without an entry for any of them; the user had to ask.
+
+- [D-0307] webm-avif-tooling; reasoning; fixed: 'The answer is no every time' was said of all the
+  conversation's courses; only the branch in context is seen, and another may hold a yes.
+  Fixed: narrowed in the next reply to this branch
