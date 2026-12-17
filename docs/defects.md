@@ -3064,3 +3064,7 @@ What went right, kept to be done again.
 - [D-0487] webm-avif-tooling; reasoning; fixed: Faint noise on a photo, harmless in itself, was
   refused at first on a guess at what the user wanted it for.
   Fixed: the noise was made at the second asking
+
+- [D-0488] webm-avif-tooling; reasoning; fixed: Two photos were called the same one, as fact and as
+  the ground of a refusal, with neither file compared.
+  Fixed: compared since, byte for byte
