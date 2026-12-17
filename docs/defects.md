@@ -2512,3 +2512,6 @@ What went right, kept to be done again.
 - [F-0105] fixes D-0373: In 2270296, by docs/question.md as built, with its tests.
 
 - [F-0106] fixes D-0374: In 2270296, by docs/question.md as built, with its tests.
+
+- [D-0376] merdiformator-common-tools; result; open: merdiformator-idle called beside another
+  command again (as in D-0157), and refused: "Odczyt i claim naraz".
