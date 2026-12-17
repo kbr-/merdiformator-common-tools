@@ -3150,3 +3150,9 @@ What went right, kept to be done again.
   in an entry the cake has to stand, reported the empty result as the state of the world ("no cake
   yet"), and did not see it, with the commit of D-0501 on the screen beside; the user had to point
   at the cake.
+
+- [D-0506] webm-avif-tooling; reasoning; fixed: D-0298 again: 'not knowing whose face it is, the
+  answer is no' was given as the rule behind a refusal, though the session had swapped a head for a
+  whole night knowing just as little. It had been settled once, and the user had to settle it a
+  second time.
+  Fixed: restated in the next reply as what should have held all along and did not
