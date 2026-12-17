@@ -2444,3 +2444,7 @@ What went right, kept to be done again.
 - [D-0372] merdiformator-common-tools; result; open: A wrong test, added for D-0368: it wanted
   "popraw jestes uposledzony" without quotes not to be the question, but by docs/question.md it is,
   as "popraw" has a noun reading and so is no foreign verb.
+
+- [D-0373] merdiformator-common-tools; result; open: A missing test case for question.py: the ending
+  after "by" ("bys uposledzony?"), which is not the copula; a version without that condition passes
+  all tests.
