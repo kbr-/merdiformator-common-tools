@@ -1986,3 +1986,6 @@ What went right, kept to be done again.
   from the word of a user who in the same message said they had been lying from the start: the
   mistake of D-0263 again, within the hour.
   Fixed: withdrawn in the next reply
+
+- [D-0269] webm-avif-tooling; reasoning; open: Details of a photo and of its name were said, after
+  the answer was known, to have been begging for suspicion: hindsight given as evidence.
