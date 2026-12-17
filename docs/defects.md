@@ -2891,3 +2891,7 @@ What went right, kept to be done again.
 - [D-0458] merdiformator-common-tools; result; open: test_ending and test_answer catch three broken
   versions only by luck (killed in one run, alive in the next): the examples in which the host of
   the ending, the mark typed, or a preposition after the question decides are drawn too seldom.
+
+- [D-0459] merdiformator-common-tools; reasoning; open: Stopped with work to do (2026-12-17): the
+  broken versions run on a copy and need not wait for the tests, but the agent waited for the tests
+  and said that the broken versions come after them. The stop hook blocked and was right.
