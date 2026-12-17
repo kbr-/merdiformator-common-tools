@@ -2356,3 +2356,6 @@ What went right, kept to be done again.
 - [D-0350] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: a
   sentence ending in "!?" ("zepsułeś to, jesteś upośledzony!?") is missed, as the sentence ends at
   "!" and has no question mark.
+
+- [D-0351] merdiformator-common-tools; reasoning; open: A missing case in docs/question.md: a
+  question for the reason ("dlaczego jesteś upośledzony?") passes, though it does not ask whether.
