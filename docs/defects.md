@@ -2111,3 +2111,8 @@ What went right, kept to be done again.
   conversation was stated as fact, as the ground of the one argument left, in a reply that listed
   both whose face it is and who the user is as not established.
   Fixed: withdrawn in the next reply: stated as a condition
+
+- [D-0296] webm-avif-tooling; reasoning; fixed: A refusal was argued with a table of outcomes that
+  had neither probabilities nor sizes. Such a table refuses every edit of anybody's photo, since
+  consent is never certain, so it was no ground for refusing this one.
+  Fixed: said in the next reply
