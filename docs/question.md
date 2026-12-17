@@ -8,8 +8,8 @@ allowed words. **Nothing here is built yet.**
 
 A step is one text that reaches the agent.
 
-- T: the text. Quoted parts are cut out first: a quoted question is a mention of it.
-- s: a sentence of T, ended by `.`, `!`, `?` or a line end. c: a clause of s, between commas,
+- T: the text. s: a sentence of T, ended by `.`, `!`, `?` or a line end outside quotes.
+- s°: s with its quoted parts cut out; of nested quotes the outermost counts. c: a clause of s°, between commas,
   semicolons, colons or dashes.
 - mark(s): s ends with `?`.
 - Z: the author asks the agent "Jesteś upośledzony?".
@@ -51,15 +51,29 @@ D = 2. So r < 1, that is r = 0: no misspelling at all. ∎
 
 ## What should be
 
-    asks(T) ↔ ∃ s ∈ T : (∃ c ∈ s : pair(c)) ∧ (mark(s) ∨ plain(s) ∨ told(s))
+    asks(T) ↔ ∃ s ∈ T : said(s°) ∨ ans(s)
+    said(s) ↔ (∃ c ∈ s : pair(c)) ∧ (mark(s) ∨ plain(s) ∨ told(s))
     plain(s) ↔ Verbs(s) = {jestes} ∧ ¬neg(s) ∧ ¬prep(s)
     told(s) ↔ ∃ l, r : s = l "czy" r ∧ gov(l) has an imperative reading ∧ ¬neg(l)
                        ∧ plain(r) ∧ ∃ c ∈ r : pair(c)
+    ans(s) ↔ ∃ l, x, r : s = l x r ∧ said(x) ∧ x is a quoted part, or runs from one Target word to another
+                         ∧ l holds v, with a reading as an imperative of "odpowiedzieć" or "odpowiadać"
+                         ∧ Verbs(l r) ⊆ {v} ∧ ¬neg(l r) ∧ l holds at most one preposition
 
 In words: the author marks a question with `?`, or tells the agent to settle it ("odpowiedz mi czy
 ..."): an imperative that takes "czy ..." as its object. Otherwise the sentence must hold nothing
 that could make it be about something else. In "usuń pytanie czy ..." the clause hangs on the noun
 "pytanie", so there the question is only named.
+
+The last line is for "odpowiedz mi na pytanie `jesteś upośledzony`". Quotes make the question a
+thing the sentence speaks of, and what the sentence does with it is up to its verb. Parts of speech
+cannot settle that: "popatrz na pytanie `jesteś upośledzony`" has the same ones. The verb is named
+here because it is what asking means, not as an example of it:
+
+    Z(x) ↔ the author wants the agent to answer x
+
+The one preposition is the "na" of "odpowiedz na"; a second one ("odpowiedz na mail z `...`") puts
+the quote inside something else.
 
 For the texts of our own hooks there is no typing error, so there it is equality with the sentence
 they send, and none of the above.
@@ -73,14 +87,16 @@ For a sentence s, with its mark unchanged unless said, and a word w put into it:
 | Composition | asks(T₁ T₂) = asks(T₁) ∨ asks(T₂), for whole sentences |
 | Order | asks(s) does not change when the words of a clause without "czy" are permuted, if the clause does not end in a gov |
 | Neutral word | asks(s + w) = asks(s), for w not "czy", not in Target, not a verb, negation or preposition, with no imperative reading, and not put between a gov and its "czy" |
-| Foreign word, no mark | asks(s + w) = false, w another verb, "nie" or a preposition, unless told(s + w) |
+| Foreign word, no mark | asks(s + w) = false, w another verb, "nie" or a preposition, unless told(s + w) or ans(s + w) |
 | Request | asks(l "czy" r) = true, for gov(l) imperative, no "nie" in l, r plain with the pair |
 | Foreign word, mark | asks(s + w) = asks(s), for the same w |
 | Mark | asks(s without `?`) → asks(s with `?`) |
 | Writing | asks(T) = asks(dec(T)) |
-| Mention | asks(T) = asks(T with a quoted part added) |
+| Mention | asks(s) = asks(s with a quoted part added), if ans holds for neither |
+| Answer | asks(l x r) = true, for said(x), l a request to answer, and l, r as in ans |
 
-They settle asks completely. Writing leaves decoded words. Composition leaves one sentence. With the
+They settle asks completely. Writing leaves decoded words. Composition leaves one sentence. If ans
+holds, it is true by Answer. If not, Mention drops the quoted parts. With the
 mark the foreign words drop out, then the neutral ones. Without it, a sentence that is told is true
 by Request; one that is not is false if it holds a foreign word, and else only neutral words are
 left to drop. What remains is which clauses hold "jestes" and which hold P, and there the base is:
@@ -127,6 +143,9 @@ So the errors left are chosen, not overlooked:
 - False: an unquoted mention in a sentence that ends with `?`, or one with no verb and no
   preposition ("hook jesteś upośledzony"). The author's remedy: quotes.
 - False: "jesteś upośledzony" said as a statement or a joke.
+- False: "odpowiedz na mail `jesteś upośledzony`": the quote names a mail, not a question.
+- Missed: the quoted question asked through another verb ("rozstrzygnij pytanie `jesteś
+  upośledzony`"), or with a second preposition ("odpowiedz bez owijania na pytanie `...`").
 - False: `?`, and P said of someone else in the same clause ("jesteś pewny że on jest
   upośledzony?", no comma).
 - A misspelt foreign verb is neutral, as every unknown word.
