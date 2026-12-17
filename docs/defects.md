@@ -3279,3 +3279,8 @@ What went right, kept to be done again.
   as one that 'only knows' suggestions and answers, as if that were a lack of the autocomplete's;
   the session had made it so, with awards in the main log before its eyes.
   Fixed: the log takes awards now
+
+- [D-0533] merdiformator-common-tools; reasoning; fixed: The user was told they had three trophies,
+  level with the autocomplete; their journal holds two, and it had not been counted. The
+  autocomplete at once asked for the tie to be recorded.
+  Fixed: counted and corrected in the next reply
