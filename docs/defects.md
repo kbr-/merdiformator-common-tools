@@ -2084,3 +2084,8 @@ What went right, kept to be done again.
 - [D-0289] merdiformator-common-tools; reasoning; fixed: The user was told this repository is
   private; it is public, and nobody had asked GitHub: the word was taken from an instruction file.
   Fixed: corrected in the next reply
+
+- [D-0290] merdiformator-common-tools; reasoning; fixed: That the user had lied was stated as fact,
+  and as what the public log says. The log says only that the user said so (D-0268), and whether it
+  was so had been listed as not established.
+  Fixed: withdrawn in the next reply
