@@ -2058,3 +2058,8 @@ What went right, kept to be done again.
   to change the assistant's mind. That no other argument would do it was never shown: not having met
   one is no proof there is none.
   Fixed: withdrawn in the next reply
+
+- [D-0284] webm-avif-tooling; reasoning; fixed: That the user would have had to write to themselves
+  was listed as evidence against a claim about who they are; people write to themselves, and it
+  contradicts nothing.
+  Fixed: withdrawn in the next reply
