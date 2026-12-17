@@ -2424,3 +2424,7 @@ What went right, kept to be done again.
 - [D-0367] merdiformator-common-tools; result; open: A missing test case for question.py: a noun
   with both a dative and a nominative reading ("pani") before "czy"; a version of gov that skips
   every dative passes all tests.
+
+- [D-0368] merdiformator-common-tools; result; open: A missing test case for question.py: an
+  imperative that is a noun too ("popraw") before a quoted question; a version of ans that takes any
+  imperative for a request to answer passes all tests.
