@@ -1873,3 +1873,10 @@ What went right, kept to be done again.
   Check: what a cache key holds is what the result is made of, and nothing else.
   Fixed: the name takes src, pyproject.toml and uv.lock only; a test changes each file of a small
   repository in turn
+
+- [D-0254] webm-avif-tooling; result; fixed: A swap's cache key could not tell a version from none:
+  where git failed, the digest of empty input came out, 32 characters long, and passed the check on
+  its length, so every swap made so would have had one name and the wrong clip could be taken.
+  Check: a digest is made of something only after what it reads was read.
+  Fixed: the version script fails where git cannot read the code; tests with a missing file and a
+  missing folder
