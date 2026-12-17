@@ -2238,3 +2238,7 @@ What went right, kept to be done again.
 - [D-0321] merdiformator-common-tools; result; open: An invented number in the impairment hook:
   MAX_DISTANCE = 3 in impairment.py. The order asked for a Levenshtein comparison and gave no limit;
   the 3 was chosen by the agent, with no reason written beside it.
+
+- [D-0322] merdiformator-common-tools; reasoning; open: The invented MAX_DISTANCE = 3 was not seen
+  as a defect by the agent, also not when other invented numbers were logged (D-0130, D-0170,
+  D-0180); the user had to point at it.
