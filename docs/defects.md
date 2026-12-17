@@ -1892,3 +1892,10 @@ What went right, kept to be done again.
 - [F-0060] fixes D-0255: the tree is stopped before it is listed and killed, in cliptool and
   swaptool; the test slows the killing of a program that keeps starting others, and fails on the old
   code every time
+
+- [D-0257] faceswap-tooling; result; open: Head swap, seen from behind, taken after the finished
+  front frame: the hair comes out like wet plastic, black with hard highlights. The reference is
+  Wan's own output, its hair already smoothed, and Wan smooths it again. The trial of the last
+  segment alone looked right, and the whole shot did not: each segment goes on from the one before,
+  and the first had curls. Check: what a generator made is not given to it as the reference; a trial
+  of a later segment shows the reference, not what the whole shot will hold.
