@@ -1863,3 +1863,7 @@ What went right, kept to be done again.
   every cached swap, where its docstring promises the review sheets: the filter *.review/*** takes
   the work folder too. 7.3 GB on the local disk, and the finished build hung for over 5 minutes on
   the copy. Check: what a build brings back is listed with its size.
+
+- [F-0059] fixes D-0252: only *.review/*.png comes back; a test with the work folder beside the
+  sheets fails on the old filter; the local copies, about 9 GB, are deleted, their originals being
+  on the host
