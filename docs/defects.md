@@ -3363,3 +3363,5 @@ What went right, kept to be done again.
   ```
 
 - [F-0151] fixes D-0543: In ad4ece6: an entry and its commit hold the text as given, with a property test.
+
+- [D-0547] merdiformator-common-tools; reasoning; open: Declared diff=none through merdiformator-idle with its own uncommitted changes in notebook.html, tasks/index.json, tools/mr-review.
