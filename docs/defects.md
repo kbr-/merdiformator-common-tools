@@ -3367,3 +3367,5 @@ What went right, kept to be done again.
 - [D-0547] merdiformator-common-tools; reasoning; open: Declared diff=none through merdiformator-idle with its own uncommitted changes in notebook.html, tasks/index.json, tools/mr-review.
 
 - [D-0548] math; reasoning; open: Ended the turn while the test suite and the hash check ran in the background, with independent work left: the commit message and the comparison of the tool changes with main.
+
+- [D-0549] math; reasoning; open: Started the full test suite only if none was running, and the check matched its own shell, so nothing started; then waited on a file that run would have written.
