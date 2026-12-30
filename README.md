@@ -161,7 +161,7 @@ and `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS=5000`.
 
 ## Programs
 
-- `merdiformator-defects add | fix | deliver | stats | answer | check | init`: the only hand allowed
+- `merdiformator-defects add | fix | deliver | undeliver | stats | answer | check | init`: the only hand allowed
   on the graveyard. Locked, atomic, append-only, committed.
 - `merdiformator-idle docs=… tests=… diff=… commit=… defects=…`: the one way out of the stop hook's
   loop: `done`, `none` or the task it waits on, five times, checked; a declaration, appended and

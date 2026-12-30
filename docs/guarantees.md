@@ -89,12 +89,16 @@ these hold, each with its proof in the code and its tests:
 3. The counters' invariant:
 
        G (breaks − seed.breaks = number of ids [D-n] in the log
-          ∧ deliveries − seed.deliveries = lines in the ledger)
+          ∧ deliveries − seed.deliveries = deliveries standing in the ledger)
 
-   By induction: `init` establishes it (no ids, an empty ledger); each `add`, `fix` and `deliver`
-   runs under the lock (A3), checks the invariant first and refuses if it fails, and writes the log,
-   the ledger and the counters so that it holds again; any other write breaks the hash and falls
-   under (2).
+   A delivery stands from its line on, until a later line withdraws it (`undeliver`), naming the
+   line's number; a line that withdraws anything else fails `check`. So each withdrawal takes away
+   one delivery, each delivery is taken away at most once, and deliveries ≥ seed.deliveries.
+
+   By induction: `init` establishes it (no ids, an empty ledger); each `add`, `fix`, `deliver` and
+   `undeliver` runs under the lock (A3), checks the invariant first and refuses if it fails, and
+   writes the log, the ledger and the counters so that it holds again; any other write breaks the
+   hash and falls under (2).
 
 4. Append-only:
 

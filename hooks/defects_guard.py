@@ -27,7 +27,8 @@ SCOLD = "SPIERDALAJ. Jesteś upośledzony? Kolejny defekt BTW."
 
 def denial(what: str, recorded: str) -> str:
     return (f"{SCOLD} Dziennik defektów i jego liczniki zmienia tylko CLI: `{CLI} add --repo REPO "
-            f"[--reasoning] [--fixed NOTE] TEXT`, `{CLI} fix ID NOTE`, `{CLI} deliver TEXT`. "
+            f"[--reasoning] [--fixed NOTE] TEXT`, `{CLI} fix ID NOTE`, `{CLI} deliver TEXT`, "
+            f"`{CLI} undeliver SELECTOR NOTE`. "
             f"Zablokowane: {what}. {recorded}")
 
 

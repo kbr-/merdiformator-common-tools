@@ -16,7 +16,7 @@ import mpmath
 import pytest
 
 from merdiformator_tools import defect_posterior, defects
-from merdiformator_tools.defects import (APPENDED, GENERATED, README_LAGS, Counters, Inconsistent, Paths, add, answer_line, block, closed_form_q, current, deliver, doubt, fix, impairment, init, problems, q_digits, render, rendered, stated)
+from merdiformator_tools.defects import (APPENDED, GENERATED, README_LAGS, Counters, Inconsistent, Paths, add, answer_line, block, closed_form_q, current, deliver, doubt, fix, impairment, init, problems, q_digits, render, rendered, stated, undeliver)
 from merdiformator_tools.impairment import instruction
 
 LOG = """# Defects log
@@ -123,6 +123,73 @@ def test_deliveries_go_to_the_ledger_and_the_counter(tmp_path: Path) -> None:
     assert deliver(paths, "the model") == 17
     assert len(paths.ledger.read_text().splitlines()) == 2
     assert problems(paths) == []
+
+
+def test_a_withdrawal_is_a_line_of_its_own(tmp_path: Path) -> None:
+    paths = started(tmp_path)
+    deliver(paths, "the stop hook")
+    deliver(paths, "the model")
+    before = paths.ledger.read_text()
+    assert undeliver(paths, "stop hook", "part of\tthe\nmodel") == 16
+    after = paths.ledger.read_text()
+    assert after.startswith(before) and after[len(before):].split("\t")[1:] == ["withdrawn", "1", "part of the model\n"]
+    assert problems(paths) == []
+    assert undeliver(paths, "2", "by its line") == 15
+
+
+# Texts that hold each other, repeat, look like numbers, and look like a withdrawal.
+PIECES = st.sampled_from(["a", "a b", "b", "a\twithdrawn\t1\tx", "withdrawn", "1", "2"])
+STEPS = st.lists(st.tuples(st.sampled_from(["deliver", "undeliver"]), PIECES), max_size=9)
+
+
+@settings(max_examples=60, deadline=None)
+@given(STEPS)
+def test_the_deliveries_are_those_nobody_withdrew(steps: list[tuple[str, str]]) -> None:
+    """Beside a list of the lines and whether each still counts, kept without reading the ledger."""
+    with tempfile.TemporaryDirectory() as directory:
+        paths = started(Path(directory))
+        lines: list[str | None] = []  # the text of a delivery that counts; None: withdrawn, or a withdrawal
+        for what, text in steps:
+            before = paths.ledger.read_text() if paths.ledger.exists() else ""
+            if what == "deliver":
+                deliver(paths, text)
+                lines.append(" ".join(text.split()))
+            else:
+                wanted = " ".join(text.split())
+                named = [n for n, held in enumerate(lines, 1) if held is not None
+                         and (n == int(wanted) if wanted in ("1", "2") else wanted in held)]
+                if len(named) == 1:
+                    undeliver(paths, text, "why")
+                    lines[named[0] - 1] = None
+                    lines.append(None)
+                else:
+                    with pytest.raises(ValueError):
+                        undeliver(paths, text, "why")
+                    assert (paths.ledger.read_text() if paths.ledger.exists() else "") == before
+            assert (paths.ledger.read_text() if paths.ledger.exists() else "").startswith(before)
+            assert current(paths).deliveries == 15 + sum(held is not None for held in lines)
+            assert problems(paths) == []
+
+
+@pytest.mark.parametrize("selector, note", [("", "why"), (" ", "why"), ("one", ""), ("one", " \n"), ("absent", "why"),
+                                            ("0", "why"), ("16", "why")])
+def test_a_withdrawal_of_nothing_changes_nothing(tmp_path: Path, selector: str, note: str) -> None:
+    paths = started(tmp_path)
+    deliver(paths, "one")
+    before = [path.read_bytes() for path in paths.protected()]
+    with pytest.raises(ValueError):
+        undeliver(paths, selector, note)
+    assert [path.read_bytes() for path in paths.protected()] == before
+
+
+@pytest.mark.parametrize("line", ["t\twithdrawn\t3\tx", "t\twithdrawn\t2\tx", "t\twithdrawn\t0\tx", "t\twithdrawn\tone\tx",
+                                  "t\tdropped\t1\tx", "t\ta\tb", "t", ""])
+def test_a_line_that_is_neither_is_found(tmp_path: Path, line: str) -> None:
+    """Though the count of deliveries that stand is the one the counters hold."""
+    paths = started(tmp_path)
+    deliver(paths, "one")
+    replace(paths.ledger, paths.ledger.read_text() + line + "\n")
+    assert any("line 2 of the ledger" in problem for problem in problems(paths))
 
 
 def replace(path: Path, text: str) -> None:
@@ -462,7 +529,7 @@ def everyones(root: Path) -> dict[tuple[str, str], tuple[str, str | None]]:
     return {where: what for where, what in found.items() if where[1] not in of_the_log}
 
 
-operations = st.lists(st.sampled_from(["add", "fix", "deliver", "render"]), min_size=1, max_size=3)
+operations = st.lists(st.sampled_from(["add", "fix", "deliver", "undeliver", "render"]), min_size=1, max_size=3)
 
 
 @settings(deadline=None, max_examples=30)
@@ -491,6 +558,9 @@ def test_the_cli_changes_nothing_of_anyone_elses_anywhere(committed: Files, stag
                 fix(paths, add(paths, "r", f"To fix, {number}."), "done")
             elif operation == "deliver":
                 deliver(paths, f"Thing {number}.")
+            elif operation == "undeliver":
+                deliver(paths, f"Not a thing, {number}.")
+                undeliver(paths, f"Not a thing, {number}.", "it was not")
             else:
                 render(paths)
         assert everyones(root) == before

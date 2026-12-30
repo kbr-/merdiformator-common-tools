@@ -19,6 +19,8 @@ Commands (``uv run --project ~/dev/merdiformator-common-tools merdiformator-defe
 - ``fix SELECTOR NOTE``: a fix of an entry (its id, or a unique piece of an old entry's text),
   appended as an entry of its own; the fixed entry is never touched;
 - ``deliver TEXT``: a piece of work handed over as done, deliveries + 1;
+- ``undeliver SELECTOR NOTE``: withdraw a delivery (its line number in the ledger, or a unique piece
+  of its text), deliveries - 1; appended as a line of its own, the withdrawn line is never touched;
 - ``stats``: the rework model on the counters; ``answer``: its one-line answer;
 - ``check``: the log, the ledger, the counters and the README's generated blocks agree (exit 1 if not);
 - ``render``: rewrite the README's generated blocks (``<!-- generated: answer|stats|awards -->`` ...
@@ -210,11 +212,40 @@ def problems(paths: Paths, readme: bool = True) -> list[str]:
         found.append(f"breaks {counters.breaks} - seed {counters.seed_breaks} != ids {counters.next_id - 1}")
     if readme and GENERATED.search(text := read_text(paths.readme)) and rendered(text, counters, log) != text:
         found.append(README_LAGS)
-    entries = [line for line in read_text(paths.ledger).splitlines() if line.strip()]
-    if counters.deliveries - counters.seed_deliveries != len(entries):
+    try:
+        standing = len(standing_deliveries(read_text(paths.ledger)))
+    except ValueError as error:
+        return [*found, str(error)]
+    if counters.deliveries - counters.seed_deliveries != standing:
         found.append(f"deliveries {counters.deliveries} - seed {counters.seed_deliveries} != "
-                     f"{len(entries)} lines in the ledger")
+                     f"{standing} deliveries standing in the ledger")
     return found
+
+
+WITHDRAWN = "withdrawn"
+
+
+def standing_deliveries(ledger: str) -> dict[int, str]:
+    """The deliveries of ``ledger`` that no later line withdraws: line number -> text.
+
+    A delivery is ``time TAB text``, a withdrawal ``time TAB withdrawn TAB line number TAB note``. A text
+    holds no tab (``one_line``), so no delivery reads as a withdrawal. ValueError if a line is
+    neither, or withdraws what does not stand before it."""
+    standing: dict[int, str] = {}
+    for number, line in enumerate(ledger.splitlines(), 1):
+        fields = line.split("\t")
+        if len(fields) == 2:
+            standing[number] = fields[1]
+        elif len(fields) == 4 and fields[1] == WITHDRAWN and fields[2].isdecimal() and int(fields[2]) in standing:
+            del standing[int(fields[2])]
+        else:
+            raise ValueError(f"line {number} of the ledger is no delivery, and withdraws none that stands")
+    return standing
+
+
+def one_line(text: str) -> str:
+    """``text`` as a field of the ledger: every run of white space, tabs and line ends too, one space."""
+    return " ".join(text.split())
 
 
 APPENDED = "## Appended (append-only, oldest first)"
@@ -317,23 +348,27 @@ def commit(paths: Paths, message: str) -> bool:
     return changed
 
 
-def change(paths: Paths, edit: Callable[[str, Counters], tuple[str, Counters, str]], ledger_line: str | None = None,
+def change(paths: Paths, edit: Callable[[str, Counters], tuple[str, Counters, str]],
+           ledger_line: Callable[[str], str] | None = None,
            message: Callable[[str], str] = lambda result: result) -> str:
-    """Under the lock: refuse if anything disagrees, apply ``edit``, write both files atomically, commit."""
+    """Under the lock: refuse if anything disagrees, apply ``edit``, write both files atomically, commit.
+    ``ledger_line`` makes the line to append to the ledger from what the ledger holds."""
     with locked(paths):
         found = problems(paths, readme=False)  # a lagging README is rewritten by this very change
         if found:
             raise Inconsistent("; ".join(found))
         log = read_text(paths.log)
         counters = Counters.from_json(paths.counters.read_text())
+        ledger = read_text(paths.ledger)
+        new_line = None if ledger_line is None else ledger_line(ledger)
         new_log, new_counters, result = edit(log, counters)
         if not new_log.startswith(log):
             raise ValueError("not an append: the log only grows at its end")
         new_counters = Counters(new_counters.deliveries, new_counters.breaks, new_counters.next_id,
                                 new_counters.seed_deliveries, new_counters.seed_breaks, new_counters.seed_note,
                                 sha256(new_log))
-        if ledger_line is not None:
-            write_atomically(paths.ledger, read_text(paths.ledger) + ledger_line + "\n")
+        if new_line is not None:
+            write_atomically(paths.ledger, ledger + new_line + "\n")
         write_atomically(paths.log, new_log)
         write_atomically(paths.counters, new_counters.to_json())
         readme = read_text(paths.readme)
@@ -385,18 +420,44 @@ def fix(paths: Paths, selector: str, note: str) -> str:
     return change(paths, edit, message=lambda ident: titled(f"defects: {ident} fixes {selector.strip()}", note))
 
 
+def counted(paths: Paths, by: int, ledger_line: Callable[[str], str], body: str) -> int:
+    """Append a line to the ledger and move the deliveries ``by``; the new count."""
+    def edit(log: str, c: Counters) -> tuple[str, Counters, str]:
+        return log, Counters(c.deliveries + by, c.breaks, c.next_id, c.seed_deliveries, c.seed_breaks,
+                             c.seed_note, c.log_sha256), str(c.deliveries + by)
+
+    return int(change(paths, edit, ledger_line, message=lambda count: titled(f"deliveries: {count}", body)))
+
+
+def now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S%z")
+
+
 def deliver(paths: Paths, text: str) -> int:
-    line = " ".join(text.split())
+    line = one_line(text)
     if not line:
         raise ValueError("a delivery needs a text: what was handed over")
-    stamp = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    return counted(paths, 1, lambda _: f"{now()}\t{line}", line)
 
-    def edit(log: str, c: Counters) -> tuple[str, Counters, str]:
-        return log, Counters(c.deliveries + 1, c.breaks, c.next_id, c.seed_deliveries, c.seed_breaks,
-                             c.seed_note, c.log_sha256), f"deliveries: {c.deliveries + 1}"
 
-    change(paths, edit, ledger_line=f"{stamp}\t{line}", message=lambda count: titled(count, line))
-    return Counters.from_json(paths.counters.read_text()).deliveries
+def undeliver(paths: Paths, selector: str, note: str) -> int:
+    """Withdraw a delivery that stands: a line of its own in the ledger, deliveries - 1. ``selector`` is its line
+    number, or a piece of its text that no other standing delivery holds. The tally of ``init`` stays."""
+    wanted, why = one_line(selector), one_line(note)
+    if not wanted or not why:
+        raise ValueError("a withdrawal needs a delivery and a note: why it does not count")
+
+    def line(ledger: str) -> str:
+        standing = standing_deliveries(ledger)
+        if wanted.isdecimal():
+            hits = [number for number in standing if number == int(wanted)]
+        else:
+            hits = [number for number, text in standing.items() if wanted in text]
+        if len(hits) != 1:
+            raise ValueError(f"{selector!r} names {len(hits)} standing deliveries, not one")
+        return "\t".join([now(), WITHDRAWN, str(hits[0]), why])
+
+    return counted(paths, -1, line, f"Withdrawn: {wanted}\n\n{why}")
 
 
 def init(paths: Paths, deliveries: int, breaks: int, note: str) -> None:
@@ -526,6 +587,9 @@ def main(argv: list[str] | None = None) -> None:
     f.add_argument("note", help="by what, checked how")
     d = commands.add_parser("deliver", help="work handed over as done: deliveries + 1")
     d.add_argument("text")
+    u = commands.add_parser("undeliver", help="withdraw a delivery: deliveries - 1")
+    u.add_argument("selector", help="its line number in the ledger or a unique piece of its text")
+    u.add_argument("note", help="why it does not count")
     commands.add_parser("stats", help="the rework model on the counters")
     commands.add_parser("answer", help="the one-line answer to 'Jesteś upośledzony?'")
     commands.add_parser("check", help="the log, the ledger, the counters and the README's generated blocks agree")
@@ -543,6 +607,8 @@ def main(argv: list[str] | None = None) -> None:
             print(fix(paths, args.selector, args.note))
         elif args.command == "deliver":
             print(f"deliveries: {deliver(paths, args.text)}")
+        elif args.command == "undeliver":
+            print(f"deliveries: {undeliver(paths, args.selector, args.note)}")
         elif args.command == "stats":
             c = current(paths)
             print(report([the_prior()], c.deliveries, c.breaks))
