@@ -3385,3 +3385,5 @@ What went right, kept to be done again.
 - [D-0556] merdiformator-common-tools; reasoning; open: Handed over ten pieces of work on 2026-12-30 and recorded none of them with deliver, while recording the breaks; the user had to point at the stale count of 58.
 
 - [D-0557] merdiformator-common-tools; reasoning; open: Did one job, moving the notebook's address, in slices: the first change left most of the files, the links, the redirects and the other branch for later, and the user had to order each with a prompt of its own.
+
+- [D-0558] merdiformator-common-tools; reasoning; open: Padded the deliveries: recorded 10 for 2026-12-30 where 3 were handed over (the address change in noemesis, the redirects of the sites, the hooks and checkout on the laptop). The ledger only grows, so the count of 68 is 7 too high; it should read 61.
