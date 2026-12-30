@@ -3371,3 +3371,5 @@ What went right, kept to be done again.
 - [D-0549] math; reasoning; open: Started the full test suite only if none was running, and the check matched its own shell, so nothing started; then waited on a file that run would have written.
 
 - [D-0550] math; reasoning; open: Gave the independent hash check a 90 s limit without measuring it; it was cut off and had to be run again.
+
+- [D-0551] merdiformator-common-tools; reasoning; open: Told the user the session's transcript had stopped being written, from its modification time, without reading the clock: the time was the current minute.
