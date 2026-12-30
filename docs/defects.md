@@ -3375,3 +3375,5 @@ What went right, kept to be done again.
 - [D-0551] merdiformator-common-tools; reasoning; open: Told the user the session's transcript had stopped being written, from its modification time, without reading the clock: the time was the current minute.
 
 - [D-0552] merdiformator-common-tools; reasoning; open: Put the answer to 'Jesteś upośledzony?' twice before a tool call, where it was kept and shown only as a summary; the user had to point at it.
+
+- [D-0553] merdiformator-common-tools; reasoning; open: Told the user that Claude Code replaces text before a tool call with a summary, as a fact, before the docs were read: it is the API's progress updates on the newer models.
