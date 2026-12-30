@@ -3373,3 +3373,5 @@ What went right, kept to be done again.
 - [D-0550] math; reasoning; open: Gave the independent hash check a 90 s limit without measuring it; it was cut off and had to be run again.
 
 - [D-0551] merdiformator-common-tools; reasoning; open: Told the user the session's transcript had stopped being written, from its modification time, without reading the clock: the time was the current minute.
+
+- [D-0552] merdiformator-common-tools; reasoning; open: Put the answer to 'Jesteś upośledzony?' twice before a tool call, where it was kept and shown only as a summary; the user had to point at it.
