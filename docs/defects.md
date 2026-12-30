@@ -3379,3 +3379,5 @@ What went right, kept to be done again.
 - [D-0553] merdiformator-common-tools; reasoning; open: Told the user that Claude Code replaces text before a tool call with a summary, as a fact, before the docs were read: it is the API's progress updates on the newer models.
 
 - [D-0554] math; reasoning; open: Ran the timing-sensitive test suite beside a hash check that kept a CPU busy; one Lean test timed out and had to be run again alone.
+
+- [D-0555] math; reasoning; open: Asked for the third time whether to commit the same address change with --no-verify, after two yeses to the same question and an order to do it on main-local.
