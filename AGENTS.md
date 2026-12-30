@@ -10,6 +10,20 @@
 - Before writing a formal model (temporal logic, Kripke structures, ...), read
   `docs/formal_models.md`: notation, sections, checks. Keep it true when a new model needs more.
 
+## Text before a tool call can be lost
+
+On the newer models (Opus 5.5 and 5.6 among them) the API returns text between tool calls that is
+longer than a sentence or two as a [progress
+update](https://platform.claude.com/docs/en/build-with-claude/thinking/progress-updates): a
+`thinking` block that holds a summary. Claude Code shows it marked `· summary`, and its transcript
+holds only the summary: the words as written are nowhere in it. In one session with Opus 5.6, 18
+such texts were replaced and 42 kept; none of the 34 texts in messages without a tool call was.
+
+- What the user must get word for word (the answer to "Jesteś upośledzony?", a quotation, a command)
+  goes into the message that ends the turn, with no tool call after it.
+- A hook that looks in the transcript for what the agent said does not find a replaced text. A Stop
+  hook reads `last_assistant_message`.
+
 ## Attack the specification too
 
 Broken versions of the code attack the tests: they show whether the tests hold the code to the
