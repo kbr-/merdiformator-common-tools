@@ -3381,3 +3381,5 @@ What went right, kept to be done again.
 - [D-0554] math; reasoning; open: Ran the timing-sensitive test suite beside a hash check that kept a CPU busy; one Lean test timed out and had to be run again alone.
 
 - [D-0555] math; reasoning; open: Asked for the third time whether to commit the same address change with --no-verify, after two yeses to the same question and an order to do it on main-local.
+
+- [D-0556] merdiformator-common-tools; reasoning; open: Handed over ten pieces of work on 2026-12-30 and recorded none of them with deliver, while recording the breaks; the user had to point at the stale count of 58.
