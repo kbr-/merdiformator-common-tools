@@ -49,3 +49,4 @@
 2026-12-30T17:34:58+0100	Late entry, handed over on 2026-12-30: kbr.dev: the interim Pages workflow, its secret and its deploy key removed
 2026-12-30T17:34:58+0100	Late entry, handed over on 2026-12-30: noemesis: the same address change on main-local, and main merged into it
 2026-12-30T17:34:58+0100	Late entry, handed over on 2026-12-30: merdiformator-common-tools: the wl remote and the laptop's checkout brought up to date
+2026-12-30T17:34:58+0100	Late entry, handed over on 2026-12-30: merdiformator-common-tools: the hooks registered in the laptop's ~/.claude/settings.json
