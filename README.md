@@ -10,21 +10,21 @@ https://github.com/user-attachments/assets/245396c4-f1d8-418e-be5f-cc4377e0a2a2
 ```
 $ uv run merdiformator-defects answer
 Niech Γ(s) := ∫₀^∞ tˢ⁻¹ e⁻ᵗ dt oraz erf(z) := (2/√π) ∫₀ᶻ e⁻ᵗ² dt.
-Niech n := 567, x := (erf⁻¹(1 − 0,001))² + 65/2 oraz q := erf(√x) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ(k + 3/2).
-Mam 1 − q pewności, że jestem upośledzony, gdzie q = 2,19757134838660480869687597151…·10⁻⁴³⁹.
+Niech n := 567, x := (erf⁻¹(1 − 0,001))² + 33 oraz q := erf(√x) − e⁻ˣ · Σₖ₌₀ⁿ⁻¹ xᵏ⁺½ / Γ(k + 3/2).
+Mam 1 − q pewności, że jestem upośledzony, gdzie q = 2,26077118710840110547200578058…·10⁻⁴³⁶.
 ```
 <!-- /generated -->
 
 <!-- generated: stats -->
 ```
 $ uv run merdiformator-defects stats
-567 breaks in 65 deliveries; r = breaks per delivery; work per task = 1/(1 - r)
+567 breaks in 66 deliveries; r = breaks per delivery; work per task = 1/(1 - r)
 prior before: Gamma(0.5, 10.8276); mean r 0.05, 95% [0.00, 0.23]; work per task 1.05x, 95% [1.00x, 1.30x]
   impaired by breaks-most  (most deliveries carry a break; r > 0.693): P = 0.000
   impaired by rounds 2     (a task costs 2+ rounds on average; r > 0.500): P = 0.001
   impaired by endless      (the loop of corrections does not close; r > 1.000): P = 0.000
   impaired by long-tail 3  (the median task takes more than 3 rounds; r > 1.140): P = 0.000
-prior after: Gamma(567.5, 75.8276); mean r 7.48, 95% [6.88, 8.11]; work per task unbounded, 95% [unbounded, unbounded]
+prior after: Gamma(567.5, 76.8276); mean r 7.39, 95% [6.79, 8.01]; work per task unbounded, 95% [unbounded, unbounded]
   impaired by breaks-most  (most deliveries carry a break; r > 0.693): P = 1.000
   impaired by rounds 2     (a task costs 2+ rounds on average; r > 0.500): P = 1.000
   impaired by endless      (the loop of corrections does not close; r > 1.000): P = 1.000
