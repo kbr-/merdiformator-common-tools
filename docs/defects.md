@@ -3369,3 +3369,5 @@ What went right, kept to be done again.
 - [D-0548] math; reasoning; open: Ended the turn while the test suite and the hash check ran in the background, with independent work left: the commit message and the comparison of the tool changes with main.
 
 - [D-0549] math; reasoning; open: Started the full test suite only if none was running, and the check matched its own shell, so nothing started; then waited on a file that run would have written.
+
+- [D-0550] math; reasoning; open: Gave the independent hash check a 90 s limit without measuring it; it was cut off and had to be run again.
