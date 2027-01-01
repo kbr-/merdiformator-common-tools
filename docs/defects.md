@@ -3397,3 +3397,6 @@ What went right, kept to be done again.
 
 - [D-0561] media-files; reasoning; fixed: Did work nobody ordered: put a converted subtitle file beside the user's video and set out to build a second copy of the video, where the user had only reported a player's error.
   Fixed: the added file removed, the copy never made; the folder listed afterwards
+
+- [D-0562] media-files; result; fixed: Handed a repaired subtitle file back as probably fixing the user's player too, tested only in another player; the library the user's player is built on rejects that format whatever the file holds, which a test of a few seconds shows.
+  Fixed: the error reproduced in the player's own playback library with the repaired file, and the user told to use the other player
