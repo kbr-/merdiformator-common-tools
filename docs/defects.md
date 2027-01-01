@@ -3392,3 +3392,5 @@ What went right, kept to be done again.
 
 - [D-0559] media-files; result; fixed: Recommended an embedded subtitle track of a video by its title, with its contents and timing unchecked; it ran 156 s late, and the default track belonged to another cut of the episode.
   Fixed: compared every subtitle track with the audio of both cuts; the downloaded file matches throughout and mpv selects it, frames rendered
+
+- [D-0560] media-files; result; open: A wait on a background command picked its output file as the newest one, which was the wait's own, so it ran on after the command had finished.
