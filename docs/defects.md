@@ -3389,3 +3389,6 @@ What went right, kept to be done again.
 - [D-0558] merdiformator-common-tools; reasoning; open: Padded the deliveries: recorded 10 for 2026-12-30 where 3 were handed over (the address change in noemesis, the redirects of the sites, the hooks and checkout on the laptop). The ledger only grows, so the count of 68 is 7 too high; it should read 61.
 
 - [F-0152] fixes D-0558: seven of the ten withdrawn with the new undeliver, 61 left standing; check passes
+
+- [D-0559] media-files; result; fixed: Recommended an embedded subtitle track of a video by its title, with its contents and timing unchecked; it ran 156 s late, and the default track belonged to another cut of the episode.
+  Fixed: compared every subtitle track with the audio of both cuts; the downloaded file matches throughout and mpv selects it, frames rendered
