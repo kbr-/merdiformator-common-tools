@@ -3394,3 +3394,6 @@ What went right, kept to be done again.
   Fixed: compared every subtitle track with the audio of both cuts; the downloaded file matches throughout and mpv selects it, frames rendered
 
 - [D-0560] media-files; result; open: A wait on a background command picked its output file as the newest one, which was the wait's own, so it ran on after the command had finished.
+
+- [D-0561] media-files; reasoning; fixed: Did work nobody ordered: put a converted subtitle file beside the user's video and set out to build a second copy of the video, where the user had only reported a player's error.
+  Fixed: the added file removed, the copy never made; the folder listed afterwards
